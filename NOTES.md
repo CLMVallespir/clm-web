@@ -5,6 +5,11 @@
 - **16/12/2026.** Prototip del portal (v1–v4) a partir de dades reals; pla
   d'infraestructura i criteris de seguretat aprovats pel propietari; creació del
   repositori, privat durant el desenvolupament.
+- **16/12/2026 · fase 2 (aparador).** Imatges de Framer baixades (67 originals
+  arxivats fora del repositori; 36 al web, reduïdes a 1.600 px). Les 6 pàgines i
+  els 11 articles, refets amb la seva estructura. Construcció
+  (`eines/construeix.js`), proves S5/S6/S7 amb dades trampa, configuració de
+  Pages CMS (`.pages.yml`). Vista prèvia enviada al propietari.
 
 ## 2. Decisions en vigor
 
@@ -28,6 +33,18 @@
   Elna i no s'ha de llegir mai.
 - **D-09 · 16/12.** Enllaços només `https:` (més estricte que «Què fas?», que
   accepta `http:`).
+- **D-10 · 16/12.** Les pàgines de l'aparador són fragments HTML a
+  `web/pagines/`, pintats dins `web/plantilla.html`. Només el blog passa per
+  Pages CMS: és l'únic contingut que canvia sovint.
+- **D-11 · 16/12.** Adreces del blog sense accents (`/blog/memoria-…/`). Les
+  adreces antigues de Framer redirigeixen (`content/redireccions.json`).
+  L'adreça d'un article surt del nom del fitxer, normalitzat.
+- **D-12 · 16/12.** La capçalera d'article només entén «clau: valor» en una
+  línia (`eines/frontmatter.js`), sense segona dependència YAML. Un article
+  mal fet atura la construcció amb el nom del fitxer.
+- **D-13 · 16/12.** Nom de l'associació en català a les pàgines catalanes; el
+  nom registrat en francès, l'adreça registrada (Prats-de-Mollo-la-Preste),
+  RNA i SIREN només al peu.
 
 ## 3. Fonts: el que se'n sap
 
@@ -47,3 +64,19 @@
   (~1.673 vídeos, llistes = artistes).
 - **Acadèmia de Montpeller** (carta qgis2web de llengües vives): el servidor
   talla les connexions des del núvol; cal el dossier `data` per una altra via.
+
+## 4. Aparador: punts a confirmar pel propietari (16/12)
+
+- Dates d'articles dubtoses, conservades tal com eren a Framer: «Le CCCV passe
+  sur les ondes» (12/06/2025, però l'enllaç de L'Indépendant és del
+  06/12/2025); «TVallespir, un mitjà col·laboratiu a Instagram» (11/02/2024,
+  abans del començament de TVallespir, maig 2024).
+- «TVallespir s'integra a Escat Mèdia» diu «Fa tres anys»; TVallespir va
+  començar el maig del 2024.
+- Mémoire 2024-2025 (fr): «Centre Culturel Catalan du Vallespir» (forma
+  canònica: Centre Cultural Català del Vallespir) i «Céret» (Ceret).
+- «Luny de veure-ho» (Escat Mèdia): probablement «Lluny».
+- Una imatge dins «Política municipal… Part 2» no s'havia pujat mai a Framer
+  (marcador d'error): suprimida.
+- Logotip de «La Padrina de l'Empordà» = el de Contraban a Framer.
+- Traduccions franceses dels títols de secció: proposades, per revisar.

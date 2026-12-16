@@ -1,0 +1,207 @@
+// ---------------------------------------------------------------------------
+// CONSTRUEIX — fa el web estàtic a partir de web/ i content/
+//
+//   node eines/construeix.js            -> escriu el web a _site/
+//
+// Què fa, per ordre:
+//   1. llegeix els articles de content/blog/*.md i en comprova els camps
+//   2. pinta cada pàgina de web/pagines/ dins de web/plantilla.html
+//   3. pinta el blog (llista + un fitxer per article)
+//   4. escriu les redireccions de les adreces antigues de Framer
+//   5. copia estil, scripts, tipus de lletra i imatges
+// Si un article té un error, s'atura i diu quin fitxer i quin camp: no es
+// publica mai un web a mitges.
+// ---------------------------------------------------------------------------
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { escapa, urlSegura, imatgeSegura } = require('./text');
+const { llegeixCapcalera } = require('./frontmatter');
+const { markdownAHtml } = require('./markdown');
+
+const ARREL = path.join(__dirname, '..');
+
+// El menú del web: ruta, català, francès.
+const MENU = [
+  ['/', 'Inici', 'Accueil'],
+  ['/qui-sem/', 'Qui sem?', 'Qui sommes-nous ?'],
+  ['/tele/', 'TVallespir', 'TVallespir'],
+  ['/mm/', 'Mar i Muntanya', 'Mar i Muntanya'],
+  ['/agenda/', 'Què fas?', 'Agenda'],
+  ['/blog/', 'Blog', 'Blog'],
+];
+
+const MESOS_CA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+const MESOS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+function dataLlegible(iso, llengua) {
+  const [a, m, d] = iso.split('-').map(Number);
+  if (llengua === 'fr') return `${d} ${MESOS_FR[m - 1]} ${a}`;
+  const mes = MESOS_CA[m - 1];
+  return `${d} ${/^[aeiou]/.test(mes) ? "d'" : 'de '}${mes} de ${a}`;
+}
+
+// --- 1. Articles ------------------------------------------------------------
+
+function llegeixArticles(carpeta) {
+  const errors = [];
+  const articles = [];
+  for (const nom of fs.readdirSync(carpeta).filter((f) => f.endsWith('.md')).sort()) {
+    // L'adreça de l'article surt del nom del fitxer, sense accents ni espais.
+    const slug = nom.slice(0, -3).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    try {
+      if (!slug) throw new Error(`${nom}: el nom del fitxer no fa una adreça vàlida`);
+      if (articles.some((a) => a.slug === slug)) throw new Error(`${nom}: ja hi ha un article amb l'adreça /blog/${slug}/`);
+      const { camps, cos } = llegeixCapcalera(fs.readFileSync(path.join(carpeta, nom), 'utf8'), nom);
+      if (!camps.titol) throw new Error(`${nom}: falta el títol`);
+      if (!camps.autor) throw new Error(`${nom}: falta l'autor`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(camps.data || '') || isNaN(Date.parse(camps.data))) throw new Error(`${nom}: la data ha de ser AAAA-MM-DD`);
+      if (camps.imatge && !imatgeSegura(camps.imatge)) throw new Error(`${nom}: la imatge ha de ser un fitxer del web (/img/…)`);
+      if (camps.original && !urlSegura(camps.original).startsWith('https://')) throw new Error(`${nom}: l'enllaç original ha de començar per https://`);
+      const llengua = camps.llengua === 'fr' ? 'fr' : 'ca';
+      articles.push({
+        slug,
+        titol: camps.titol,
+        resum: camps.resum || '',
+        autor: camps.autor,
+        data: camps.data,
+        imatge: camps.imatge || '',
+        llengua,
+        original: camps.original || '',
+        html: markdownAHtml(cos),
+      });
+    } catch (e) {
+      errors.push(e.message);
+    }
+  }
+  if (errors.length) throw new Error('Articles amb errors:\n  - ' + errors.join('\n  - '));
+  // Més recent primer; el mateix dia, el català abans que el francès.
+  return articles.sort((a, b) => (a.data !== b.data ? (a.data < b.data ? 1 : -1) : (a.llengua === 'ca' ? -1 : 0) - (b.llengua === 'ca' ? -1 : 0)));
+}
+
+// --- Peces de pàgina ----------------------------------------------------------
+
+function menu(rutaActual) {
+  return MENU.map(([ruta, ca, fr]) => {
+    const actual = ruta === '/' ? rutaActual === '/' : rutaActual.startsWith(ruta);
+    return `<li><a href="${ruta}"${actual ? ' aria-current="page"' : ''}><span class="menu-ca">${escapa(ca)}</span>` +
+      (fr !== ca ? `<span class="menu-fr" lang="fr">${escapa(fr)}</span>` : '') + '</a></li>';
+  }).join('\n        ');
+}
+
+function omple(plantilla, valors) {
+  return plantilla.replace(/\{\{([a-z-]+)\}\}/g, (tot, clau) => {
+    if (!(clau in valors)) throw new Error(`Falta el valor «${clau}» per a la plantilla`);
+    return valors[clau];
+  });
+}
+
+function targeta(a) {
+  const img = a.imatge
+    ? `<img src="${escapa(a.imatge)}" alt="" loading="lazy">`
+    : '<span class="targeta-sense-imatge" aria-hidden="true"></span>';
+  return `<li class="targeta-article"${a.llengua === 'fr' ? ' lang="fr"' : ''}>
+  <a href="/blog/${a.slug}/">
+    <span class="targeta-imatge">${img}</span>
+    <span class="targeta-text">
+      <time datetime="${a.data}">${escapa(dataLlegible(a.data, a.llengua))}</time>
+      <span class="targeta-titol">${escapa(a.titol)}</span>
+      ${a.resum ? `<span class="targeta-resum">${escapa(a.resum)}</span>` : ''}
+    </span>
+  </a>
+</li>`;
+}
+
+function llistaArticles(articles) {
+  return `<ul class="llista-articles">\n${articles.map(targeta).join('\n')}\n</ul>`;
+}
+
+function paginaArticle(a) {
+  const fr = a.llengua === 'fr';
+  return `<article class="article"${fr ? ' lang="fr"' : ''}>
+  <header class="article-capcalera contingut-estret">
+    <p class="article-tornar"><a href="/blog/">← ${fr ? 'Tous les articles' : 'Tots els articles'}</a></p>
+    <h1>${escapa(a.titol)}</h1>
+    ${a.resum ? `<p class="article-resum">${escapa(a.resum)}</p>` : ''}
+    <p class="article-signatura">${escapa(a.autor)} · <time datetime="${a.data}">${escapa(dataLlegible(a.data, a.llengua))}</time></p>
+  </header>
+  ${a.imatge ? `<figure class="article-imatge"><img src="${escapa(a.imatge)}" alt=""></figure>` : ''}
+  <div class="article-cos contingut-estret">
+${a.html}
+  </div>
+  ${a.original ? `<p class="contingut-estret article-original"><a class="boto" href="${escapa(urlSegura(a.original))}" rel="noopener noreferrer" target="_blank">${fr ? 'Lire la publication originale' : 'Llegeix la publicació original'} ↗</a></p>` : ''}
+</article>`;
+}
+
+// --- Escriptura -------------------------------------------------------------
+
+function escriu(sortida, ruta, html) {
+  const fitxer = ruta.endsWith('.html') ? path.join(sortida, ruta) : path.join(sortida, ruta, 'index.html');
+  fs.mkdirSync(path.dirname(fitxer), { recursive: true });
+  fs.writeFileSync(fitxer, html);
+}
+
+function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {}) {
+  const web = path.join(arrel, 'web');
+  const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
+  const pagines = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
+  const articles = llegeixArticles(path.join(arrel, 'content', 'blog'));
+  const redireccions = JSON.parse(fs.readFileSync(path.join(arrel, 'content', 'redireccions.json'), 'utf8'));
+
+  if (path.basename(sortida) !== '_site') throw new Error('La carpeta de sortida ha de dir-se _site');
+  fs.rmSync(sortida, { recursive: true, force: true });
+  fs.mkdirSync(sortida, { recursive: true });
+
+  const pinta = (ruta, titol, descripcio, cos) => omple(plantilla, {
+    titol: escapa(titol),
+    descripcio: escapa(descripcio),
+    ruta: escapa(ruta),
+    menu: menu(ruta),
+    cos,
+  });
+
+  // 2. Pàgines de l'aparador
+  for (const p of pagines) {
+    const fragment = fs.readFileSync(path.join(web, 'pagines', p.fitxer), 'utf8');
+    const cos = omple(fragment, {
+      'darrers-articles': llistaArticles(articles.slice(0, 3)),
+      'tots-els-articles': llistaArticles(articles),
+    });
+    escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos));
+  }
+
+  // 3. Un fitxer per article
+  for (const a of articles) {
+    const ruta = `/blog/${a.slug}/`;
+    escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a)));
+  }
+
+  // 4. Redireccions de les adreces antigues (Framer)
+  for (const [vella, nova] of Object.entries(redireccions)) {
+    if (!urlSegura(nova).startsWith('/')) throw new Error(`Redirecció cap a fora refusada: ${nova}`);
+    if (decodeURIComponent(vella).replace(/\/?$/, '/') === nova) throw new Error(`Redirecció cap a ella mateixa: ${vella}`);
+    const desti = escapa(nova);
+    escriu(sortida, decodeURIComponent(vella), `<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${desti}"><link rel="canonical" href="${desti}"><title>Redirecció</title></head><body><p><a href="${desti}">${desti}</a></p></body></html>\n`);
+  }
+
+  // 5. Fitxers estàtics
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
+
+  return { pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length };
+}
+
+if (require.main === module) {
+  try {
+    const r = construeix();
+    console.log(`Fet: ${r.pagines} pàgines, ${r.articles} articles, ${r.redireccions} redireccions -> _site/`);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}
+
+module.exports = { construeix, llegeixArticles, dataLlegible, menu };

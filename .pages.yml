@@ -1,0 +1,47 @@
+# Pages CMS (app.pagescms.org): què es pot editar des del mòbil.
+# Només el blog. Les pàgines de l'aparador es canvien a web/pagines/.
+# Cada article desat aquí és un fitxer de content/blog/; la construcció
+# (eines/construeix.js) el comprova abans de publicar-lo.
+media:
+  input: web/img/blog
+  output: /img/blog
+content:
+  - name: blog
+    label: Blog
+    type: collection
+    path: content/blog
+    filename: "{primary}.md"
+    fields:
+      - name: titol
+        label: Títol
+        type: string
+        required: true
+      - name: resum
+        label: Subtítol (una frase)
+        type: string
+      - name: autor
+        label: Autor o autora
+        type: string
+        required: true
+        default: CLM del Vallespir
+      - name: data
+        label: Data
+        type: date
+        required: true
+      - name: imatge
+        label: Imatge principal
+        type: image
+      - name: llengua
+        label: Llengua de l'article
+        type: select
+        default: ca
+        options:
+          values:
+            - { value: ca, label: Català }
+            - { value: fr, label: Francès }
+      - name: original
+        label: Enllaç a la publicació original (https://…)
+        type: string
+      - name: body
+        label: Text
+        type: rich-text

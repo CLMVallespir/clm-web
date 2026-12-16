@@ -80,4 +80,5 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `proves/` | un fitxer per mòdul, amb dades trampa |
 | `docs/` | `SEGURETAT.md`, `ESQUEMA.md` |
 
-Proves: `node --test proves/`.
+Proves: `node --test` (troba tots els `proves/*.test.js`; amb Node 22, `node --test proves/` no funciona).
+Construcció: `node eines/construeix.js` → `_site/`.

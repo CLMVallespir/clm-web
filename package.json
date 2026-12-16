@@ -1,0 +1,13 @@
+{
+  "name": "clm-web",
+  "private": true,
+  "description": "Web de CLM (clm.cat) i portal «Catalunya Nord viva»",
+  "scripts": {
+    "construeix": "node eines/construeix.js",
+    "prova": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "marked": "18.4.2"
+  }
+}
