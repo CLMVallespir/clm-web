@@ -70,3 +70,12 @@ test('S5: miniatures locals, només d\'orígens coneguts i només imatges de ver
   assert.deepStrictEqual(fs.readdirSync(path.join(arrel, 'imatges')).length, 1);
   assert.strictEqual(tipus(Buffer.from('GIF89a')), '');
 }));
+
+test('S8: un origen d\'imatges mut no alenteix la nit (es deixa després de 3 errors)', silenci(async () => {
+  const arrel = projecte();
+  const elements = Array.from({ length: 40 }, (_, i) => el(`prova:${i}`, { imatge_font: `https://guiacatnord.cat/wp-content/uploads/${i}.jpg` }));
+  let intents = 0;
+  const baixaImatge = async () => { intents++; throw new Error('mut'); };
+  await actualitza({ arrel, fonts: [{ nom: 'm', llegeix: async () => elements }], toponimia: async () => ({}), baixaImatge });
+  assert.ok(intents <= 3 + 4, `${intents} intents`); // 3 errors + les baixades ja començades
+}));

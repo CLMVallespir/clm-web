@@ -1,9 +1,50 @@
 [
-  { "fitxer": "inici.html", "ruta": "/", "titol": "CLM · Cultures, Llengües i Memòries del Vallespir", "descripcio": "Associació del Vallespir per la llengua, el patrimoni i la cultura catalana: TVallespir, Què fas? i Mar i Muntanya, a Taula!" },
-  { "fitxer": "qui-sem.html", "ruta": "/qui-sem/", "titol": "Qui sem? · CLM", "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta." },
-  { "fitxer": "tele.html", "ruta": "/tele/", "titol": "TVallespir · CLM", "descripcio": "TVallespir, el mitjà comunitari i col·laboratiu del Vallespir, en català i en francès." },
-  { "fitxer": "mm.html", "ruta": "/mm/", "titol": "Mar i Muntanya, a Taula! · CLM", "descripcio": "Quatre festes de tardor, dos vessants de la carena: la gastronomia catalana transfronterera." },
-  { "fitxer": "agenda.html", "ruta": "/agenda/", "titol": "Què fas? L'agenda de Catalunya Nord · CLM", "descripcio": "Les activitats culturals de les cinc comarques de Catalunya Nord, en català i en francès." },
-  { "fitxer": "blog.html", "ruta": "/blog/", "titol": "Publicacions · CLM", "descripcio": "Articles, memòries d'activitats i premsa sobre el CLM i TVallespir." },
-  { "fitxer": "404.html", "ruta": "/404.html", "titol": "Pàgina no trobada · CLM", "descripcio": "Aquesta pàgina no existeix." }
+  {
+    "fitxer": "inici.html",
+    "ruta": "/",
+    "titol": "CLM · Cultures, Llengües i Memòries del Vallespir",
+    "descripcio": "Associació del Vallespir per la llengua, el patrimoni i la cultura catalana: TVallespir, Què fas? i Mar i Muntanya, a Taula!"
+  },
+  {
+    "fitxer": "qui-sem.html",
+    "ruta": "/qui-sem/",
+    "titol": "Qui sem? · CLM",
+    "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta."
+  },
+  {
+    "fitxer": "tele.html",
+    "ruta": "/tele/",
+    "titol": "TVallespir · CLM",
+    "descripcio": "TVallespir, el mitjà comunitari i col·laboratiu del Vallespir, en català i en francès."
+  },
+  {
+    "fitxer": "mm.html",
+    "ruta": "/mm/",
+    "titol": "Mar i Muntanya, a Taula! · CLM",
+    "descripcio": "Quatre festes de tardor, dos vessants de la carena: la gastronomia catalana transfronterera."
+  },
+  {
+    "fitxer": "agenda.html",
+    "ruta": "/agenda/",
+    "titol": "Què fas? L'agenda de Catalunya Nord · CLM",
+    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya Nord, en català i en francès."
+  },
+  {
+    "fitxer": "portal.html",
+    "ruta": "/catalunya-nord-viva/",
+    "titol": "Catalunya Nord viva · CLM",
+    "descripcio": "Cada poble de Catalunya Nord amb el seu nom català, el que s'hi fa avui i la seva memòria."
+  },
+  {
+    "fitxer": "blog.html",
+    "ruta": "/blog/",
+    "titol": "Publicacions · CLM",
+    "descripcio": "Articles, memòries d'activitats i premsa sobre el CLM i TVallespir."
+  },
+  {
+    "fitxer": "404.html",
+    "ruta": "/404.html",
+    "titol": "Pàgina no trobada · CLM",
+    "descripcio": "Aquesta pàgina no existeix."
+  }
 ]

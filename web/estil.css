@@ -187,3 +187,76 @@ h3 { font-size: 1.2rem; font-weight: 700; margin-top: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .socis img.logo-sobre-negre { background: #1a1a1a; }
+
+/* ==========================================================================
+   Portal «Catalunya Nord viva» (prototip v4, validat el 16/12/2026)
+   ========================================================================== */
+.visualment-amagat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.portal-cap { padding-top: 1.8rem; }
+.accent { color: var(--accent); }
+.fr-petit { display: block; font-family: var(--tipo-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.capes { display: flex; flex-direction: column; gap: .6rem; padding-top: .6rem; padding-bottom: 1rem; }
+.grup-capes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.grup-nom { font: 600 .7rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suau); min-width: 7rem; }
+.capa { font: 600 .85rem var(--tipo-ui); min-height: 44px; padding: 0 .9rem; border: 1px solid var(--vora); background: var(--fons-targeta); color: var(--tinta-suau); border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; }
+.capa i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tinta-suau); }
+.capa[aria-pressed="true"] { color: var(--tinta); border-color: var(--tinta); background: var(--fons); }
+.capa[aria-pressed="true"] i { background: var(--accent); border-color: var(--accent); }
+.capa small { font-weight: 400; color: var(--tinta-suau); }
+.portal { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .portal { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } .mapa-caixa { position: sticky; top: 1rem; } }
+.mapa-caixa { position: relative; align-self: start; border: 1px solid var(--vora); border-radius: 10px; padding: .8rem; background: var(--fons-targeta); }
+.cerca input { width: 100%; font: 16px var(--tipo-ui); min-height: 44px; padding: 0 .8rem; border: 1px solid var(--vora); border-radius: 8px; background: var(--fons); color: var(--tinta); margin-bottom: .6rem; }
+#mapa { width: 100%; height: auto; display: block; }
+#mapa path { fill: #f2efe9; stroke: #fff; stroke-width: 1; cursor: pointer; }
+[data-tema="fosc"] #mapa path { fill: #1f1c1a; stroke: #121110; }
+#mapa path:hover { fill: var(--vora); }
+#mapa path.triat { fill: var(--placeholder-fons); stroke: var(--accent); stroke-width: 2; }
+#mapa circle { fill: var(--tinta); fill-opacity: .82; stroke: var(--fons); stroke-width: 1; pointer-events: none; }
+#mapa circle.triat { fill: var(--accent); fill-opacity: 1; }
+#etiqueta { position: absolute; pointer-events: none; background: var(--banderola-fons); color: var(--banderola-text); font: 600 .8rem var(--tipo-ui); padding: .2rem .55rem; border-radius: 3px; white-space: nowrap; }
+.mapa-llegenda { font-size: .75rem; color: var(--tinta-suau); margin: .5rem 0 0; }
+#fitxa h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+#fitxa .fr { margin: .25rem 0 0; }
+.comarca { font: 600 .72rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suau); margin: 0; }
+.gentilici { font-size: .9rem; margin: .6rem 0 0; }
+.buit { color: var(--tinta-suau); font-size: .9rem; }
+.bloc-fitxa { margin-top: 1.3rem; }
+.bloc-fitxa h3 { font: 600 .8rem var(--tipo-ui); margin: 0 0 .4rem; display: flex; align-items: center; gap: .5rem; }
+.bloc-fitxa h3 b { background: var(--banderola-fons); color: var(--banderola-text); padding: .2rem .6rem .2rem .5rem; clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.bloc-fitxa h3 span { color: var(--tinta-suau); font-weight: 400; }
+.boto-mes { font: 600 .8rem var(--tipo-ui); min-height: 40px; padding: 0 .9rem; border: 1px solid var(--vora); background: var(--fons-targeta); color: var(--tinta); border-radius: 999px; cursor: pointer; margin: .5rem 0 .8rem; }
+.cartell, .vinyeta, .linia { background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; width: 100%; }
+.cartell { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: .9rem; padding: .75rem 0; border-bottom: 1px solid var(--vora); }
+.cartell-imatge { position: relative; display: block; width: 76px; height: 76px; transform: rotate(-2.5deg); box-shadow: 0 2px 6px rgb(0 0 0 / .18); background: var(--placeholder-fons); overflow: hidden; }
+.cartell-imatge img, .vinyeta-imatge img, .previa-imatge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banderola-petita { position: absolute; left: 0; bottom: 6px; background: var(--banderola-fons); color: var(--banderola-text); font: 600 9px var(--tipo-ui); padding: 2px 8px 2px 5px; clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt, .pl, .dt, .s { display: block; }
+.tt { font-weight: 600; font-size: .95rem; line-height: 1.3; }
+.pl { font: 600 .7rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suau); margin: .2rem 0 0; }
+.dt { color: var(--accent); font-weight: 600; font-size: .82rem; margin: .15rem 0 0; }
+.s { font-size: .82rem; color: var(--tinta-suau); }
+.cartell:hover .tt, .vinyeta:hover .tt, .linia:hover .tt { text-decoration: underline; }
+.mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.vinyeta { display: flex; flex-direction: column; }
+.vinyeta-imatge { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; background: var(--placeholder-fons); overflow: hidden; border-radius: 4px; }
+.vinyeta-imatge b { position: absolute; left: 6px; bottom: 6px; background: var(--banderola-fons); color: var(--banderola-text); font: 600 10px var(--tipo-ui); padding: 2px 7px; border-radius: 2px; }
+.vinyeta .tt { font-size: .82rem; margin-top: .35rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mur:has(.linia) { display: block; }
+.linia { display: block; padding: .6rem 0; border-bottom: 1px solid var(--vora); }
+.a-validar { display: inline-block; align-self: flex-start; font-size: .68rem; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); padding: 0 .3rem; margin-top: .25rem; border-radius: 2px; }
+.sense-imatge { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 1.4rem; color: #7a5f12; }
+#previa { border: 0; padding: 0; max-width: min(560px, 94vw); width: 100%; background: var(--fons); color: var(--tinta); border-radius: 10px; box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+#previa::backdrop { background: rgb(0 0 0 / .55); }
+.previa-imatge { position: relative; aspect-ratio: 16 / 10; background: var(--placeholder-fons); }
+.previa-imatge.quadrada { aspect-ratio: 4 / 3; }
+.previa-imatge iframe { width: 100%; height: 100%; border: 0; display: block; }
+.previa-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 .95rem var(--tipo-ui); min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 999px; background: var(--banderola-fons); color: var(--banderola-text); cursor: pointer; }
+.previa-cos { padding: 1.1rem 1.2rem 1.3rem; }
+.previa-cos h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); margin-top: .2rem; }
+.previa-cos p { margin: .6rem 0 0; font-size: .95rem; }
+.previa-accions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.nota-validar { font-size: .78rem !important; color: var(--tinta-suau); }
+.portal-nota { font-size: .8rem; color: var(--tinta-suau); border-top: 1px solid var(--vora); margin-top: 2rem; padding-top: 1rem; }
+.previa-accions .boto { background: transparent; color: var(--tinta); font: 600 .9rem var(--tipo-ui); cursor: pointer; }
+.previa-accions .boto-ple { background: var(--tinta); color: var(--fons); }

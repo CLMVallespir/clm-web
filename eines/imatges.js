@@ -28,21 +28,26 @@ function tipus(bytes) {
 
 const empremta = (url) => crypto.createHash('sha1').update(url).digest('hex').slice(0, 16);
 
+const FALLADES_MAX = 3; // després de 3 errors seguits, un origen es deixa per a la nit següent
+
 /** Retorna el camí local («imatges/…») o '' si no s'ha pogut. */
-async function miniatura(url, carpeta, baixaFn = baixa) {
+async function miniatura(url, carpeta, baixaFn = baixa, fallades = new Map()) {
   let origen;
   try { origen = new URL(url); } catch (e) { return ''; }
   if (origen.protocol !== 'https:' || !ORIGENS.includes(origen.hostname)) return '';
   const base = empremta(url);
   const existent = ['jpg', 'png', 'webp'].map((x) => `${base}.${x}`).find((f) => fs.existsSync(path.join(carpeta, f)));
   if (existent) return `imatges/${existent}`;
+  if ((fallades.get(origen.hostname) || 0) >= FALLADES_MAX) return '';
   try {
     const bytes = await baixaFn(url, { mida: MIDA, temps: 15000 });
+    fallades.set(origen.hostname, 0);
     const ext = tipus(bytes);
     if (!ext) return '';
     fs.writeFileSync(path.join(carpeta, `${base}.${ext}`), bytes);
     return `imatges/${base}.${ext}`;
   } catch (e) {
+    fallades.set(origen.hostname, (fallades.get(origen.hostname) || 0) + 1);
     return '';
   }
 }
@@ -51,15 +56,22 @@ async function miniatura(url, carpeta, baixaFn = baixa) {
 async function posaMiniatures(elements, carpeta, baixaFn = baixa) {
   fs.mkdirSync(carpeta, { recursive: true });
   const usades = new Set();
-  const resultat = [];
-  for (const e of elements) {
-    const { imatge_font, ...net } = e;
-    if (imatge_font) {
-      const local = await miniatura(imatge_font, carpeta, baixaFn);
-      if (local) { net.imatge = local; usades.add(path.basename(local)); }
+  const fallades = new Map();
+  const resultat = new Array(elements.length);
+  let seguent = 0;
+  // 4 baixades alhora, com a màxim
+  async function treballa() {
+    while (seguent < elements.length) {
+      const i = seguent++;
+      const { imatge_font, ...net } = elements[i];
+      if (imatge_font) {
+        const local = await miniatura(imatge_font, carpeta, baixaFn, fallades);
+        if (local) { net.imatge = local; usades.add(path.basename(local)); }
+      }
+      resultat[i] = net;
     }
-    resultat.push(net);
   }
+  await Promise.all([1, 2, 3, 4].map(treballa));
   for (const f of fs.readdirSync(carpeta)) if (!usades.has(f)) fs.rmSync(path.join(carpeta, f));
   return resultat;
 }

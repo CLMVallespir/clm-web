@@ -1,0 +1,59 @@
+'use strict';
+// El portal: dades netes, cap HTML venut des de les fonts, cap recurs de fora.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { construeix } = require('../eines/construeix');
+
+const ARREL = path.join(__dirname, '..');
+const CAMPS = new Set(['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc',
+  'descripcio_ca', 'descripcio_fr', 'url', 'imatge', 'poble', 'comarca', 'poble_estat']);
+
+function ambDades(elements) {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-portal-'));
+  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
+  fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
+  fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
+  fs.writeFileSync(path.join(t, 'dades', 'toponimia.json'), JSON.stringify({ 66049: { nom: 'Ceret', gentilicis: 'ceretans' } }));
+  construeix({ arrel: t, sortida: path.join(t, '_site') });
+  return t;
+}
+
+test('el portal es fa amb mapa, dades i miniatures', () => {
+  const t = ambDades([
+    { id: 'a:1', capa: 'agenda', font: 'Què fas?', titol: 'Festa', data_inici: '2099-01-01', poble: '66049', poble_estat: 'font', imatge: 'imatges/0123456789abcdef.jpg' },
+    { id: 'a:2', capa: 'agenda', font: 'Què fas?', titol: 'Passada', data_inici: '2001-01-01' },
+    { id: 'a:3', capa: 'memoria', font: 'TVallespir', titol: 'Vídeo', imatge: 'imatges/../../secret.jpg' },
+    { id: 'a:4', capa: 'memoria', font: 'TVallespir', titol: 'Sense fitxer', imatge: 'imatges/fedcba9876543210.jpg' },
+  ]);
+  const html = fs.readFileSync(path.join(t, '_site', 'catalunya-nord-viva', 'index.html'), 'utf8');
+  assert.strictEqual((html.match(/<path d="M/g) || []).length, 226);
+  assert.ok(html.includes('aria-label="Ceret"'));
+  const d = JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8'));
+  assert.deepStrictEqual(d.elements.map((e) => e.id), ['a:1', 'a:3', 'a:4']); // l'acte passat no hi és
+  assert.strictEqual(d.elements[1].imatge, undefined);
+  assert.strictEqual(d.elements[2].imatge, undefined);
+  assert.ok(fs.existsSync(path.join(t, '_site', 'imatges', '0123456789abcdef.jpg')));
+  assert.strictEqual(d.pobles['66049'].gent, 'ceretans');
+  for (const e of d.elements) for (const k of Object.keys(e)) assert.ok(CAMPS.has(k), `camp no previst ${k}`);
+});
+
+test('el portal es construeix encara que no hi hagi dades (abans de la primera nit)', () => {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-buit-'));
+  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  construeix({ arrel: t, sortida: path.join(t, '_site') });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8')).elements, []);
+});
+
+test('S6/S10: portal.js no fa servir HTML i només carrega YouTube sense galetes, després d\'un clic', () => {
+  const codi = fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8').replace(/(^|\s)\/\/\s.*$/gm, '');
+  for (const perill of ['.innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'setAttribute(\'style']) {
+    assert.ok(!codi.includes(perill), `portal.js conté ${perill}`);
+  }
+  const adreces = codi.match(/https:\/\/[a-z0-9.\-]+/g) || [];
+  assert.deepStrictEqual([...new Set(adreces)].sort(), ['https://www.youtube-nocookie.com']);
+  assert.ok(/addEventListener\('click', function \(\) \{ \/\/ S10|createElement\('iframe'\)/.test(fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8')));
+});
