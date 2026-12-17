@@ -1,0 +1,108 @@
+'use strict';
+// Una prova per font, amb dades trampa: HTML i scripts als textos, enllaços
+// javascript:/http:, imatges de fora, ids repetits, dates impossibles.
+const test = require('node:test');
+const assert = require('node:assert');
+const quefas = require('../fonts-dades/quefas');
+const oplc = require('../fonts-dades/oplc');
+const guiacatnord = require('../fonts-dades/guiacatnord');
+const radioarrels = require('../fonts-dades/radioarrels');
+const youtube = require('../fonts-dades/youtube');
+
+const senseScripts = (elements) => assert.ok(!/<|javascript:|http:\/\//.test(JSON.stringify(elements)), JSON.stringify(elements));
+
+test('Què fas?: agenda, classes d\'Òmnium a «aprendre», trampes netejades', () => {
+  const actes = [
+    { id: 'a', titol: '<script>alert(1)</script>Concert', estat: 'publicat', data_inici: '2026-12-20', municipi: 'Ceret', font_url: 'javascript:alert(1)', imatge_url: 'https://res.cloudinary.com/clm-agenda/image/upload/v1/a.webp' },
+    { id: 'b', titol: 'Classes de català a Illa', estat: 'publicat', data_inici: '2026-09-21', data_fi: '2027-06-30', municipi: 'Illa', associacio: 'Òmnium Catalunya Nord', categoria: 'Taller' },
+    { id: 'b', titol: 'Classes de català a Elna', estat: 'publicat', data_inici: '2026-09-21', data_fi: '2027-06-30', municipi: 'Elna' },
+    { id: 'c', titol: 'Passat', estat: 'publicat', data_inici: '2026-01-01', municipi: 'Ceret' },
+    { id: 'd', titol: 'Pendent', estat: 'pendent', data_inici: '2026-12-30', municipi: 'Ceret' },
+    { id: '', titol: 'Sense id', estat: 'publicat', data_inici: '2026-12-30', municipi: 'Lloc inventat', comarca: 'Conflent' },
+  ];
+  const r = quefas.interpreta(JSON.stringify(actes), '2026-12-17');
+  assert.strictEqual(r.length, 4);
+  senseScripts(r);
+  assert.strictEqual(r[0].titol, 'Concert');
+  assert.strictEqual(r[0].poble, '66049');
+  assert.strictEqual(r[0].poble_estat, 'font');
+  assert.ok(r[0].imatge_font.includes('/upload/w_480,h_480'));
+  assert.deepStrictEqual(r.slice(1, 3).map((e) => e.capa), ['aprendre', 'aprendre']);
+  assert.notStrictEqual(r[1].id, r[2].id);
+  assert.strictEqual(r[3].comarca, 'Conflent');
+  assert.throws(() => quefas.interpreta('{"no":"llista"}', '2026-12-17'), /no és una llista/);
+  assert.throws(() => quefas.interpreta('[]', '2026-12-17'), /cap element/);
+});
+
+const KML = (punts) => `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder><name>Liceus / Lycées</name>${punts}</Folder></Document></kml>`;
+const PUNT = (nom, desc, lon, lat, dades = '') => `<Placemark><name>${nom}</name><description><![CDATA[${desc}]]></description>${dades}<Point><coordinates>${lon},${lat},0</coordinates></Point></Placemark>`;
+
+test('OPLC: punts d\'ensenyament amb poble per coordenades', () => {
+  const r = oplc.interpretaEnsenyament(KML(PUNT('Liceu &lt;script&gt;x&lt;/script&gt;Aragó', 'Liceu / lycée<br>Opció / option<img src=x onerror=a()>', 2.8948, 42.6986)));
+  senseScripts(r);
+  assert.strictEqual(r[0].poble, '66136');
+  assert.strictEqual(r[0].categoria, 'Liceus');
+  assert.strictEqual(r[0].descripcio_ca, 'Liceu · Opció');
+  assert.strictEqual(r[0].descripcio_fr, 'lycée · option');
+  assert.throws(() => oplc.interpretaEnsenyament('<html>no</html>'), /KML/);
+  assert.throws(() => oplc.interpretaToponimia(KML(PUNT('Perpinyà', '', 2.8948, 42.6986))), /massa pocs/);
+});
+
+test('GuiaCatNord: establiments, només imatges del seu web', () => {
+  const marcador = (slug, n) => `<div style="display:none" class="wpv-addon-maps-marker" data-markertitle="Bar ${n} &lt;b&gt;" data-markerlat="42.49" data-markerlon="2.74"><div class="infowindow"><div class="imatge"><div class="default-image" style='background: url("${n === 0 ? 'https://dolent.example/a.jpg' : 'https://guiacatnord.cat/wp-content/uploads/2018/07/a.jpg'}")'></div></div><div class="marker-title"><a href="https://guiacatnord.cat/establiment/${slug}/">Bar</a></div><div class="marker-sector-nivell"><span class="sector mr-1">Bar</span><span class="nivell">Català nivell alt</span></div><div class="marker-adress address col"> Ceret</div></div></div>`;
+  const html = Array.from({ length: 60 }, (_, i) => marcador(`bar-${i}`, i)).join('\n<a class="row elemento"></a>\n');
+  const r = guiacatnord.interpreta(html);
+  assert.strictEqual(r.length, 60);
+  senseScripts(r);
+  assert.strictEqual(r[0].imatge_font, undefined);
+  assert.strictEqual(r[1].descripcio_ca, 'Català nivell alt');
+  assert.strictEqual(r[1].poble, '66049');
+  assert.throws(() => guiacatnord.interpreta(marcador('sol', 1)), /només 1/);
+});
+
+test('Ràdio Arrels: notícies amb poble proposat (a validar)', () => {
+  const rss = `<rss><channel><item><title><![CDATA[Festa a Ceret <script>x</script>]]></title><link>https://www.radioarrels.cat/noticia/12/festa</link><pubDate>Wed, 16 Dec 2026 10:38:00 +0100</pubDate><description><![CDATA[<img src="https://www.radioarrels.cat/imgMini/300/200/9" />Text <a href="javascript:x">Continua llegint</a>]]></description></item><item><title>Fora</title><link>https://dolent.example/noticia/1/x</link></item></channel></rss>`;
+  const r = radioarrels.interpretaRss(rss);
+  assert.strictEqual(r.length, 1);
+  senseScripts(r);
+  assert.deepStrictEqual([r[0].poble, r[0].poble_estat, r[0].data_inici], ['66049', 'proposat', '2026-12-16']);
+  assert.strictEqual(r[0].imatge_font, 'https://www.radioarrels.cat/imgMini/300/200/9');
+});
+
+test('S11: els pòdcasts de «Memòria» no publiquen el nom de la persona', () => {
+  const fila = (num, prog, titol, data) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1"><span>Dv</span> ${data} 12:00</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
+  const r = radioarrels.interpretaPodcasts(fila(1, 'Memòria', 'Memòria 239: Nom Cognom', '26/05/2028') + fila(2, 'Ressona', 'Concert a Ceret', '10/12/2026'), '2026-12-17');
+  assert.strictEqual(r[0].titol, 'Memòria 239');
+  assert.strictEqual(r[0].url, 'https://www.radioarrels.cat/podcast/1');
+  assert.ok(!JSON.stringify(r[0]).includes('Cognom'));
+  assert.strictEqual(r[0].data_inici, ''); // 2028: data impossible
+  assert.strictEqual(r[1].data_inici, '2026-12-10');
+  assert.strictEqual(r[1].poble, '66049');
+});
+
+test('YouTube: vídeos privats fora, el peu d\'Elna no compta (D-08)', () => {
+  const v = (id, title, description) => ({ snippet: { title, description, publishedAt: '2026-10-01T00:00:00Z', resourceId: { videoId: id }, thumbnails: { medium: { url: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` } } } });
+  const tv = youtube.interpretaTVallespir([v('a1', 'Oficis <b>de</b> Ceret', 'x'), v('a2', 'Private video', '')]);
+  assert.strictEqual(tv.length, 1);
+  senseScripts(tv);
+  const ss = youtube.interpretaSinglantana([
+    { llista: { id: 'PL1', snippet: { title: 'Grup A' } }, videos: [v('b1', 'Cançó', "Lloc de l'enregistrament: Arles\nSinglantana Sound, Elna")] },
+    { llista: { id: 'PL2', snippet: { title: 'Grup B' } }, videos: [v('b2', 'Cançó', 'Singlantana Sound, Elna')] },
+    { llista: { id: 'PL3', snippet: { title: 'Autopromo i premsa' } }, videos: [v('b3', 'x', '')] },
+  ]);
+  assert.strictEqual(ss.length, 2);
+  assert.strictEqual(ss[0].poble, '66009');
+  assert.strictEqual(ss[1].poble, undefined);
+});
+
+test('S1: la clau de YouTube no surt mai a l\'adreça', async () => {
+  const original = global.fetch;
+  const vistes = [];
+  global.fetch = async (url, op) => { vistes.push([String(url), op.headers]); return new Response('{"error":{"message":"API key not valid"}}', { status: 200 }); };
+  try {
+    await assert.rejects(youtube.llegeixTVallespir({ clau: 'CLAU-SECRETA' }), (e) => !e.message.includes('CLAU-SECRETA'));
+  } finally { global.fetch = original; }
+  assert.ok(vistes.every(([u]) => !u.includes('CLAU-SECRETA')));
+  assert.strictEqual(vistes[0][1]['X-Goog-Api-Key'], 'CLAU-SECRETA');
+  await assert.rejects(youtube.llegeixTVallespir({ clau: '' }), /falta la clau/);
+});

@@ -1,0 +1,106 @@
+# NOTES — història i decisions
+
+## 1. Cronologia
+
+- **16/12/2026.** Prototip del portal (v1–v4) a partir de dades reals; pla
+  d'infraestructura i criteris de seguretat aprovats pel propietari; creació del
+  repositori, privat durant el desenvolupament.
+- **16/12/2026 · fase 2 (aparador).** Imatges de Framer baixades (67 originals
+  arxivats fora del repositori; 36 al web, reduïdes a 1.600 px). Les 6 pàgines i
+  els 11 articles, refets amb la seva estructura. Construcció
+  (`eines/construeix.js`), proves S5/S6/S7 amb dades trampa, configuració de
+  Pages CMS (`.pages.yml`). Vista prèvia enviada al propietari.
+- **17/12/2026 · fase 3 (fonts).** Clau YouTube posada pel propietari com a
+  secret `YOUTUBE_API_KEY`. Un mòdul per font, orquestrador
+  `eines/actualitza.js`, miniatures locals, Action nocturna
+  (`.github/workflows/actualitza.yml`). 43 proves verdes. Primera lectura
+  real des del núvol de desenvolupament: OPLC 86, Ràdio Arrels 30 + 45;
+  «Què fas?» i YouTube no es poden provar des d'aquí (host bloquejat, clau
+  només a GitHub), GuiaCatNord no responia el 17/12 al matí.
+
+## 2. Decisions en vigor
+
+- **D-01 · 16/12.** Web estàtic a GitHub Pages, construït cada nit per una sola
+  Action. Cap servidor ni base de dades. Cost 0 €.
+- **D-02 · 16/12.** Mínim privilegi: cap accés a Framer ni als recursos interns
+  de l'associació. Una clau per feina, només com a secret de GitHub.
+- **D-03 · 16/12.** Els 14 criteris de `docs/SEGURETAT.md`, aprovats abans del
+  codi, són condició de publicació.
+- **D-04 · 16/12.** Carta gràfica de «Què fas?» per a tot el web (decisió del
+  propietari, que hi fa una excepció a la regla que la reservava a l'agenda).
+- **D-05 · 16/12.** Capes «Avui» (agenda, actualitat, aprendre, en català)
+  actives per defecte; arxius (memòria TVallespir, pòdcasts, música) inactius.
+- **D-06 · 16/12.** Cada contingut s'obre primer en previsualització al web, amb
+  imatge, abans d'enviar a la font.
+- **D-07 · 16/12.** Les classes d'Òmnium publicades a «Què fas?» van a la capa
+  «Aprendre», no a l'agenda.
+- **D-08 · 16/12.** El poble es busca amb la taula de pobles de «Què fas?»
+  (`mapa-dades.js`). Singlantana Sound: només el camp «Lloc de
+  l'enregistrament»; el peu de les descripcions porta l'adreça de l'associació a
+  Elna i no s'ha de llegir mai.
+- **D-09 · 16/12.** Enllaços només `https:` (més estricte que «Què fas?», que
+  accepta `http:`).
+- **D-10 · 16/12.** Les pàgines de l'aparador són fragments HTML a
+  `web/pagines/`, pintats dins `web/plantilla.html`. Només el blog passa per
+  Pages CMS: és l'únic contingut que canvia sovint.
+- **D-11 · 16/12.** Adreces del blog sense accents (`/blog/memoria-…/`). Les
+  adreces antigues de Framer redirigeixen (`content/redireccions.json`).
+  L'adreça d'un article surt del nom del fitxer, normalitzat.
+- **D-12 · 16/12.** La capçalera d'article només entén «clau: valor» en una
+  línia (`eines/frontmatter.js`), sense segona dependència YAML. Un article
+  mal fet atura la construcció amb el nom del fitxer.
+- **D-13 · 16/12.** Nom de l'associació en català a les pàgines catalanes; el
+  nom registrat en francès, l'adreça registrada (Prats-de-Mollo-la-Preste),
+  RNA i SIREN només al peu.
+- **D-14 · 17/12.** Poble segons la font: municipi o coordenades de la font
+  → «font»; deduït d'un text (títol, descripció) → «proposat», a validar.
+- **D-15 · 17/12.** Les dades viuen entre nits a la memòria cau de l'Action,
+  no al dipòsit: l'Action no té dret d'escriptura al codi (S3).
+- **D-16 · 17/12.** Pòdcasts de Ràdio Arrels: cada nit les 3 primeres pàgines
+  (45), acumulades amb les anteriors; no es recorren les 228 pàgines.
+- **D-17 · 17/12.** S11: «Memòria» es publica com a «Memòria N», amb l'enllaç
+  curt `/podcast/<núm>`, fins a l'acord escrit de Ràdio Arrels
+  (`MEMORIA_AMB_NOMS` a `fonts-dades/radioarrels.js`).
+- **D-18 · 17/12.** «Què fas?» repeteix ids (33 classes d'Òmnium) o en deixa de
+  buits: el mòdul hi afegeix una empremta estable del títol i el municipi.
+  Formes catalanes que falten a la taula de pobles: `lloc/alies.json`.
+
+## 3. Fonts: el que se'n sap
+
+- **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
+  poble amb la taula de pobles (16/12).
+- **OPLC**: dues cartes Google My Maps, KML a
+  `https://www.google.com/maps/d/kml?mid=<id>&forcekml=1`. Reutilització pendent
+  d'acord.
+- **GuiaCatNord**: WordPress + Toolset Maps, sense exportació; 168 establiments
+  als marcadors de la portada. Imatges majoritàriament 2018–2022. Reutilització
+  pendent d'acord.
+- **Ràdio Arrels**: CMS propi; `/rss` = 30 darreres notícies (sense pòdcasts);
+  `/podcasts`, `/programa/<slug>`; ids seqüencials. Autoritza la reutilització.
+  Falta la taula dels 239 episodis de «Memòria» (persona, poble).
+- **YouTube**: el flux RSS dona només 15 vídeos; cal l'API (clau). TVallespir
+  `UCkAyRT870EK8bp9t7s8oHkA`; Singlantana Sound `UCoyHlnVLHwinxloPSnDTn2Q`
+  (~1.673 vídeos, llistes = artistes).
+- **Acadèmia de Montpeller** (carta qgis2web de llengües vives): el servidor
+  talla les connexions des del núvol; cal el dossier `data` per una altra via.
+
+## 4. Aparador: punts revisats pel propietari (16/12, aplicats el 17/12)
+
+El 17/12 el propietari va aprovar totes les correccions: dates 2025-12-06 i
+2024-11-02 (dia i mes invertits a Framer), «Dos anys», «Lluny», nom canònic del
+CCCV i «Ceret» a la Mémoire, nom català a les pàgines, subtítols francesos.
+Punts inicials:
+
+- Dates d'articles dubtoses, conservades tal com eren a Framer: «Le CCCV passe
+  sur les ondes» (12/06/2025, però l'enllaç de L'Indépendant és del
+  06/12/2025); «TVallespir, un mitjà col·laboratiu a Instagram» (11/02/2024,
+  abans del començament de TVallespir, maig 2024).
+- «TVallespir s'integra a Escat Mèdia» diu «Fa tres anys»; TVallespir va
+  començar el maig del 2024.
+- Mémoire 2024-2025 (fr): «Centre Culturel Catalan du Vallespir» (forma
+  canònica: Centre Cultural Català del Vallespir) i «Céret» (Ceret).
+- «Luny de veure-ho» (Escat Mèdia): probablement «Lluny».
+- Una imatge dins «Política municipal… Part 2» no s'havia pujat mai a Framer
+  (marcador d'error): suprimida.
+- Logotip de «La Padrina de l'Empordà» = el de Contraban a Framer.
+- Traduccions franceses dels títols de secció: proposades, per revisar.

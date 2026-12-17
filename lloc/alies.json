@@ -1,0 +1,8 @@
+{
+  "_nota": "Formes catalanes que falten a la taula de «Què fas?» (lloc/mapa-dades.js, que no s'edita aquí). Clau: el nom tal com s'escriu; valor: codi INSEE. Quan s'hagin afegit a «Què fas?», es poden treure d'aquí.",
+  "alies": {
+    "Arles": "66009",
+    "Prats de Molló i la Presta": "66150",
+    "Vilafranca del Conflent": "66223"
+  }
+}

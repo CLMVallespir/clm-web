@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- S5: tot ve del mateix web; l'únic marc permès és YouTube sense galetes. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{{titol}}</title>
+  <meta name="description" content="{{descripcio}}">
+  <link rel="canonical" href="https://clm.cat{{ruta}}">
+  <link rel="icon" href="/img/logo-muntanya.jpg">
+  <link rel="preload" href="/fonts/fraunces-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/estil.css">
+  <script src="/tema.js"></script>
+  <script src="/boto-tema.js" defer></script>
+</head>
+<body>
+  <a class="salta" href="#principal">Salta al contingut</a>
+  <header class="capcalera">
+    <div class="capcalera-fila contingut-ample">
+      <a class="marca" href="/">
+        <img class="marca-logo" src="/img/logo-muntanya.jpg" alt="" width="44" height="54">
+        <span class="marca-text">
+          <span class="marca-sigla">CLM</span>
+          <span class="marca-nom">Cultures, Llengües i Memòries del Vallespir</span>
+          <span class="marca-nom-fr" lang="fr">Cultures, Langues et Mémoires du Vallespir</span>
+        </span>
+      </a>
+      <button class="boto-tema" type="button" aria-label="Canvia el tema clar o fosc">
+        <span class="tema-ca">Fosc</span><span class="tema-fr" lang="fr">Sombre</span>
+      </button>
+    </div>
+    <nav class="menu" aria-label="Menú principal">
+      <ul class="contingut-ample">
+        {{menu}}
+      </ul>
+    </nav>
+  </header>
+
+  <main id="principal">
+{{cos}}
+  </main>
+
+  <footer class="peu">
+    <div class="contingut-ample peu-graella">
+      <div>
+        <p class="peu-crida">Fes viure la llengua catalana en el dia a dia i a les xarxes!</p>
+        <p class="peu-crida-fr" lang="fr">Faites vivre la langue catalane au quotidien et sur les réseaux !</p>
+        <ul class="peu-xarxes">
+          <li><a href="https://www.facebook.com/televallespir" rel="noopener noreferrer" target="_blank">Facebook</a></li>
+          <li><a href="https://www.instagram.com/televallespir/" rel="noopener noreferrer" target="_blank">Instagram</a></li>
+          <li><a href="https://www.youtube.com/channel/UCkAyRT870EK8bp9t7s8oHkA" rel="noopener noreferrer" target="_blank">YouTube</a></li>
+          <li><a href="https://www.tiktok.com/@tvallespir" rel="noopener noreferrer" target="_blank">TikTok</a></li>
+        </ul>
+      </div>
+      <div class="peu-legal">
+        <p><strong>Cultures, Llengües i Memòries del Vallespir (CLM)</strong><br>
+        Associació regida per la llei de 1901</p>
+        <p lang="fr">Cultures, Langues et Mémoires du Vallespir<br>
+        Place d'Armes, 1, 66230 Prats-de-Mollo-la-Preste, France<br>
+        RNA W661007263 · SIREN 101 221 711</p>
+        <p>Escriu-nos: <a href="mailto:contacte@clm.cat">contacte@clm.cat</a></p>
+      </div>
+    </div>
+    <p class="peu-nota contingut-ample">Aquest web no fa servir galetes ni rastrejadors. <span lang="fr">Ce site n'utilise ni cookies ni traceurs.</span></p>
+  </footer>
+</body>
+</html>

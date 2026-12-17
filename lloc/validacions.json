@@ -1,0 +1,4 @@
+{
+  "_nota": "Pobles confirmats per una persona (S12). Clau: id de l'element. Valor: codi INSEE del poble correcte, o \"\" si l'element no és de cap poble.",
+  "validacions": {}
+}
