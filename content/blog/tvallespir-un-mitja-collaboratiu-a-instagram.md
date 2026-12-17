@@ -2,7 +2,7 @@
 titol: "TVallespir, un mitjà col·laboratiu present a Instagram"
 resum: ""
 autor: "Paola Escudero"
-data: 2024-02-11
+data: 2024-11-02
 imatge: /img/blog/tvallespir-instagram.jpg
 llengua: ca
 original: "https://open.spotify.com/episode/3vIfxg0uegf1I5ifoftGhm?si=FDBQvZ6STwWrq-ceTmCJfA"

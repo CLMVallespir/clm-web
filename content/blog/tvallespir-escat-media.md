@@ -20,13 +20,13 @@ Durant el debat, vam poder exposar la nostra visió del fet transfronterer: situ
 
 Des de l'associació fem un treball constant per envoltar-nos d'actors locals i teixir complicitats estratègiques que responguin a les necessitats culturals i lingüístiques específiques del nostre territori.
 
-> **Tres anys donant veu al territori:** Fa tres anys que generem contingut audiovisual directament a les xarxes socials. La nostra especificitat és molt clara: **donar veu directament als actors locals en lloc de parlar en nom seu**, convertint el català en una eina viva de dinamisme diari.
+> **Dos anys donant veu al territori:** Fa dos anys que generem contingut audiovisual directament a les xarxes socials. La nostra especificitat és molt clara: **donar veu directament als actors locals en lloc de parlar en nom seu**, convertint el català en una eina viva de dinamisme diari.
 
 ### Una crida oberta a la col·laboració digital al Nord
 
 La participació en aquesta jornada ha estat una oportunitat magnífica per intercanviar impressions amb institucions, finançadors i col·legues que desenvolupen projectes periodístics de caire professionalitzat. L'esdeveniment va constatar una realitat evident: la manca d'altres iniciatives similars de creadors de contingut digital operant de manera nativa a les comarques del Nord.
 
-Luny de veure-ho com un mèrit propi, aquesta solitud en l'àmbit de la creació de contingut ens interpel·la com a associació. Creiem fermament que l'espai comunicatiu de la Catalunya del Nord necessita pluralitat, noves mirades i un teixit comunitari més ampli.
+Lluny de veure-ho com un mèrit propi, aquesta solitud en l'àmbit de la creació de contingut ens interpel·la com a associació. Creiem fermament que l'espai comunicatiu de la Catalunya del Nord necessita pluralitat, noves mirades i un teixit comunitari més ampli.
 
 Per això, volem aprofitar aquest altaveu per fer una **crida oberta a qualsevol persona, col·lectiu o entitat de la Catalunya del Nord que estigui interessada en la creació de contingut audiovisual o digital en català**. Les nostres portes estan completament obertes per col·laborar, compartir aprenentatges, fer servir les nostres eines i construir sinergies en comú. Escat Mèdia és un bon punt de partida, però el futur del català a les xarxes depèn que siguem cada vegada més veus explicant el territori des de la base.
 

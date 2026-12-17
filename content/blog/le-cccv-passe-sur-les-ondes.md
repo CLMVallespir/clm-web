@@ -2,7 +2,7 @@
 titol: "Le Centre Cultural Català del Vallespir passe sur les ondes"
 resum: ""
 autor: "Publié par l'Indépendant"
-data: 2025-06-12
+data: 2025-12-06
 imatge: /img/blog/cccv-ones.jpg
 llengua: fr
 original: "https://www.lindependant.fr/2025/12/06/ceret-le-centre-cultural-catala-del-vallespir-passe-sur-les-ondes-13095667.php"

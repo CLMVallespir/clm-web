@@ -65,7 +65,12 @@
 - **Acadèmia de Montpeller** (carta qgis2web de llengües vives): el servidor
   talla les connexions des del núvol; cal el dossier `data` per una altra via.
 
-## 4. Aparador: punts a confirmar pel propietari (16/12)
+## 4. Aparador: punts revisats pel propietari (16/12, aplicats el 17/12)
+
+El 17/12 el propietari va aprovar totes les correccions: dates 2025-12-06 i
+2024-11-02 (dia i mes invertits a Framer), «Dos anys», «Lluny», nom canònic del
+CCCV i «Ceret» a la Mémoire, nom català a les pàgines, subtítols francesos.
+Punts inicials:
 
 - Dates d'articles dubtoses, conservades tal com eren a Framer: «Le CCCV passe
   sur les ondes» (12/06/2025, però l'enllaç de L'Indépendant és del
