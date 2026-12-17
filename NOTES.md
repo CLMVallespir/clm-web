@@ -10,6 +10,13 @@
   els 11 articles, refets amb la seva estructura. Construcció
   (`eines/construeix.js`), proves S5/S6/S7 amb dades trampa, configuració de
   Pages CMS (`.pages.yml`). Vista prèvia enviada al propietari.
+- **17/12/2026 · fase 3 (fonts).** Clau YouTube posada pel propietari com a
+  secret `YOUTUBE_API_KEY`. Un mòdul per font, orquestrador
+  `eines/actualitza.js`, miniatures locals, Action nocturna
+  (`.github/workflows/actualitza.yml`). 43 proves verdes. Primera lectura
+  real des del núvol de desenvolupament: OPLC 86, Ràdio Arrels 30 + 45;
+  «Què fas?» i YouTube no es poden provar des d'aquí (host bloquejat, clau
+  només a GitHub), GuiaCatNord no responia el 17/12 al matí.
 
 ## 2. Decisions en vigor
 
@@ -45,6 +52,18 @@
 - **D-13 · 16/12.** Nom de l'associació en català a les pàgines catalanes; el
   nom registrat en francès, l'adreça registrada (Prats-de-Mollo-la-Preste),
   RNA i SIREN només al peu.
+- **D-14 · 17/12.** Poble segons la font: municipi o coordenades de la font
+  → «font»; deduït d'un text (títol, descripció) → «proposat», a validar.
+- **D-15 · 17/12.** Les dades viuen entre nits a la memòria cau de l'Action,
+  no al dipòsit: l'Action no té dret d'escriptura al codi (S3).
+- **D-16 · 17/12.** Pòdcasts de Ràdio Arrels: cada nit les 3 primeres pàgines
+  (45), acumulades amb les anteriors; no es recorren les 228 pàgines.
+- **D-17 · 17/12.** S11: «Memòria» es publica com a «Memòria N», amb l'enllaç
+  curt `/podcast/<núm>`, fins a l'acord escrit de Ràdio Arrels
+  (`MEMORIA_AMB_NOMS` a `fonts-dades/radioarrels.js`).
+- **D-18 · 17/12.** «Què fas?» repeteix ids (33 classes d'Òmnium) o en deixa de
+  buits: el mòdul hi afegeix una empremta estable del títol i el municipi.
+  Formes catalanes que falten a la taula de pobles: `lloc/alies.json`.
 
 ## 3. Fonts: el que se'n sap
 

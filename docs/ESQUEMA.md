@@ -24,3 +24,18 @@ un error. Res més: un camp que no és aquí no arriba al web.
 Les capes `agenda`, `actualitat`, `aprendre` i `en-catala` són actives per
 defecte («Avui»); `memoria`, `podcasts` i `musica` són arxius, inactives per
 defecte (decisió del propietari, 16/12/2026).
+
+## Camp de pas: `imatge_font`
+
+Els mòduls de `fonts-dades/` no baixen imatges: posen l'adreça `https:` de la
+imatge original a `imatge_font`. `eines/imatges.js` la converteix en una
+miniatura local (`imatge`) i esborra `imatge_font`; aquest camp no arriba mai
+a `dades/elements.json` ni al web.
+
+## On queden les dades
+
+`node eines/actualitza.js` escriu `dades/<font>.json` (una per font),
+`dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC),
+`dades/elements.json` (la llista única per al portal) i `dades/estat.json`
+(última lectura bona i error de cada font). `dades/` i `imatges/` no van al
+dipòsit: l'Action les guarda d'una nit a l'altra a la memòria cau de GitHub.

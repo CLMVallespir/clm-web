@@ -1,0 +1,123 @@
+// ---------------------------------------------------------------------------
+// FONT YouTube — API de dades v3, amb la clé YOUTUBE_API_KEY (secret de GitHub)
+//
+//   TVallespir        un element per vídeo            -> capa «memoria»
+//   Singlantana Sound un element per llista (artista) -> capa «musica»
+//
+// La clau només viatja en una capçalera (X-Goog-Api-Key), mai a l'adreça:
+// així no surt mai en un missatge d'error ni en un registre (S1).
+// Cost aproximat: menys de 300 unitats per nit, d'un quota gratuït de 10.000.
+// Poble deduït del títol o de la descripció: estat «proposat» (S12).
+// Singlantana: només el camp «Lloc de l'enregistrament» (el peu de les
+// descripcions porta l'adreça de l'associació a Elna: no es llegeix mai, D-08).
+// ---------------------------------------------------------------------------
+
+'use strict';
+
+const { baixaText, validaLlista, textPla } = require('./comu');
+const { proposaPoble } = require('../lloc/poble');
+
+const API = 'https://www.googleapis.com/youtube/v3';
+const TVALLESPIR = 'UCkAyRT870EK8bp9t7s8oHkA';
+const SINGLANTANA = 'UCoyHlnVLHwinxloPSnDTn2Q';
+const MAX_PAGINES = 60; // 60 × 50 = 3.000 vídeos com a màxim per llista
+
+async function crida(cami, parametres, clau) {
+  if (!clau) throw new Error('YouTube: falta la clau YOUTUBE_API_KEY');
+  const qs = new URLSearchParams(parametres).toString();
+  const text = await baixaText(`${API}/${cami}?${qs}`, { capcaleres: { 'X-Goog-Api-Key': clau } });
+  const dades = JSON.parse(text);
+  if (dades.error) throw new Error(`YouTube: ${textPla(dades.error.message, 200)}`);
+  return dades;
+}
+
+async function totesLesPagines(cami, parametres, clau) {
+  const items = [];
+  let pageToken = '';
+  for (let i = 0; i < MAX_PAGINES; i++) {
+    const d = await crida(cami, { ...parametres, maxResults: '50', ...(pageToken ? { pageToken } : {}) }, clau);
+    items.push(...(d.items || []));
+    if (!d.nextPageToken) break;
+    pageToken = d.nextPageToken;
+  }
+  return items;
+}
+
+const esVisible = (s) => s && s.title && !/^(Private|Deleted) video$/.test(s.title);
+const miniatura = (s) => ((s.thumbnails || {}).medium || (s.thumbnails || {}).default || {}).url || '';
+const idVideo = (s) => ((s.resourceId || {}).videoId || '').replace(/[^A-Za-z0-9_\-]/g, '');
+
+/** TVallespir: items de playlistItems -> elements. */
+function interpretaTVallespir(items) {
+  const elements = items.map((it) => it.snippet).filter(esVisible).map((s) => {
+    const v = idVideo(s);
+    const poble = proposaPoble(s.title, s.description);
+    return {
+      id: 'youtube:' + v,
+      capa: 'memoria',
+      font: 'TVallespir',
+      titol: s.title,
+      data_inici: String(s.publishedAt || '').slice(0, 10),
+      descripcio_ca: s.description,
+      url: `https://www.youtube.com/watch?v=${v}`,
+      imatge_font: miniatura(s),
+      poble,
+      poble_estat: poble ? 'proposat' : undefined,
+    };
+  });
+  return validaLlista(elements, 'TVallespir');
+}
+
+/** On es va enregistrar un vídeo de Singlantana, segons la seva descripció. */
+function llocSinglantana(s) {
+  const d = String(s.description || '');
+  const camp = d.match(/Lloc de l.enregistrament\s*:\s*([^/\n]+)/i);
+  if (camp) return proposaPoble(camp[1]);
+  const frase = d.match(/(?:celebrat|enregistrad[ae]|rodat|representat)[^/\n.]{0,80}? a ([^/\n.]+)/i);
+  return (frase && proposaPoble(frase[1])) || proposaPoble(s.title);
+}
+
+/** Singlantana: [{ llista, videos }] -> un element per artista, al poble més repetit. */
+function interpretaSinglantana(llistes) {
+  const elements = [];
+  for (const { llista, videos } of llistes) {
+    const visibles = videos.map((it) => it.snippet).filter(esVisible);
+    if (!visibles.length || /autopromo|premsa/i.test(llista.snippet.title)) continue;
+    const vots = new Map();
+    for (const s of visibles) {
+      const p = llocSinglantana(s);
+      if (p) vots.set(p, (vots.get(p) || 0) + 1);
+    }
+    const poble = [...vots.entries()].sort((a, b) => b[1] - a[1])[0];
+    elements.push({
+      id: 'youtube:' + String(llista.id).replace(/[^A-Za-z0-9_\-]/g, ''),
+      capa: 'musica',
+      font: 'Singlantana Sound',
+      titol: llista.snippet.title,
+      descripcio_ca: `${visibles.length} ${visibles.length === 1 ? 'vídeo' : 'vídeos'} · ${visibles[0].title}`,
+      url: `https://www.youtube.com/playlist?list=${llista.id}`,
+      imatge_font: miniatura(visibles[0]),
+      poble: poble ? poble[0] : '',
+      poble_estat: poble ? 'proposat' : undefined,
+    });
+  }
+  return validaLlista(elements, 'Singlantana Sound');
+}
+
+async function llegeixTVallespir({ clau = process.env.YOUTUBE_API_KEY } = {}) {
+  const canal = await crida('channels', { part: 'contentDetails', id: TVALLESPIR }, clau);
+  const pujades = (((canal.items || [])[0] || {}).contentDetails || {}).relatedPlaylists || {};
+  if (!pujades.uploads) throw new Error('TVallespir: no es troba la llista de vídeos del canal');
+  return interpretaTVallespir(await totesLesPagines('playlistItems', { part: 'snippet', playlistId: pujades.uploads }, clau));
+}
+
+async function llegeixSinglantana({ clau = process.env.YOUTUBE_API_KEY } = {}) {
+  const llistes = await totesLesPagines('playlists', { part: 'snippet', channelId: SINGLANTANA }, clau);
+  const resultat = [];
+  for (const llista of llistes) {
+    resultat.push({ llista, videos: await totesLesPagines('playlistItems', { part: 'snippet', playlistId: llista.id }, clau) });
+  }
+  return interpretaSinglantana(resultat);
+}
+
+module.exports = { llegeixTVallespir, llegeixSinglantana, interpretaTVallespir, interpretaSinglantana, llocSinglantana };

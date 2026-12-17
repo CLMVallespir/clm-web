@@ -1,0 +1,78 @@
+# Cada nit: llegeix les fonts, prova, construeix i publica clm.cat.
+# Criteris: S3 (drets mínims, job per job), S4 (actions fixades per SHA,
+# vegeu eines/verifica-workflows.js), S9 (una font que falla no atura res).
+name: Actualitza i publica
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # 4.17 h a Perpinyà a l'hivern, 5.17 h a l'estiu
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: clm-web
+  cancel-in-progress: false
+
+jobs:
+  construeix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Dependències (versions fixades a package-lock.json)
+        run: npm ci --ignore-scripts
+
+      - name: Criteris S3 i S4 sobre aquest mateix fitxer
+        run: node eines/verifica-workflows.js
+
+      - name: Dades de l'última lectura bona (S9)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            dades
+            imatges
+          key: dades-${{ github.run_id }}
+          restore-keys: dades-
+
+      - name: Llegeix les fonts
+        run: node eines/actualitza.js
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      - name: Proves (si no passen, no es publica)
+        run: node --test
+
+      - name: Construeix el web
+        run: node eines/construeix.js
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  publica:
+    # Només quan el dipòsit sigui públic (pas a clm.cat, fase 5).
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    needs: construeix
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.desplegament.outputs.page_url }}
+    steps:
+      - id: desplegament
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

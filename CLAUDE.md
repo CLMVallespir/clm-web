@@ -81,4 +81,5 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `docs/` | `SEGURETAT.md`, `ESQUEMA.md` |
 
 Proves: `node --test` (troba tots els `proves/*.test.js`; amb Node 22, `node --test proves/` no funciona).
+Lectura de les fonts: `node eines/actualitza.js` → `dades/`, `imatges/` (en local, amb proxy: `NODE_USE_ENV_PROXY=1`).
 Construcció: `node eines/construeix.js` → `_site/`.
