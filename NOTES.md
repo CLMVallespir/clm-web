@@ -16,7 +16,11 @@
   (`.github/workflows/actualitza.yml`). 43 proves verdes. Primera lectura
   real des del núvol de desenvolupament: OPLC 86, Ràdio Arrels 30 + 45;
   «Què fas?» i YouTube no es poden provar des d'aquí (host bloquejat, clau
-  només a GitHub), GuiaCatNord no responia el 17/12 al matí.
+  només a GitHub), GuiaCatNord no responia el 17/12 al matí. Primera
+  execució de l'Action el 17/12 (fusió de la PR 1): verda, cap avís.
+- **17/12/2026 · fase 4 (portal).** Pàgina `/catalunya-nord-viva/` a partir
+  del prototip v4: mapa SVG dibuixat a la construcció, capes, fitxa de poble,
+  previsualització, vídeo només en clicar. 47 proves verdes.
 
 ## 2. Decisions en vigor
 
@@ -65,6 +69,12 @@
   buits: el mòdul hi afegeix una empremta estable del títol i el municipi.
   Formes catalanes que falten a la taula de pobles: `lloc/alies.json`.
 
+- **D-19 · 17/12.** El portal és a `/catalunya-nord-viva/`, entrada pròpia al
+  menú. El mapa és un SVG fet a la construcció (`eines/portal.js`); el navegador
+  només hi posa els cercles i la fitxa (`web/portal.js`, sense `innerHTML`).
+- **D-20 · 17/12.** Miniatures: 4 baixades alhora; un origen que falla 3 cops
+  seguits es deixa per a la nit següent (GuiaCatNord mut el 17/12 hauria
+  allargat la nit més de 40 minuts).
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense

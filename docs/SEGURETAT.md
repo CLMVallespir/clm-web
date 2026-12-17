@@ -19,7 +19,7 @@ verificació final de cada criteri es fa igualment a la fase 5.
 | S7 | Només enllaços `https:` | Proves amb `javascript:`, `data:` i `http:` | provat: `proves/text.test.js`, `proves/comu.test.js`, `proves/fonts.test.js` |
 | S8 | Cada font es llegeix amb mida màxima, temps màxim i esquema verificat | Proves amb resposta massa llarga, lenta o mal formada | provat: `proves/comu.test.js` |
 | S9 | Una font que falla conserva les últimes dades bones i no atura la publicació | Prova que simula una font fora de línia | provat: `proves/actualitza.test.js` |
-| S10 | Cap rastrejador, cap galeta, cap petició a tercers sense clic; un vídeo de YouTube només es carrega en clicar | Inspecció de xarxa d'una visita | pendent |
+| S10 | Cap rastrejador, cap galeta, cap petició a tercers sense clic; un vídeo de YouTube només es carrega en clicar | Inspecció de xarxa d'una visita | en part: `proves/portal.test.js`; inspecció de xarxa del 17/12 sense cap petició externa; falta la revisió final |
 | S11 | Dades personals: només el que les fonts ja publiquen; noms d'informants de «Memòria» només amb l'acord de Ràdio Arrels | Llista de camps publicats, revisada pel propietari | en part: noms de «Memòria» amagats (`proves/fonts.test.js`); falta la revisió del propietari |
 | S12 | Un poble proposat automàticament porta «a validar» fins que una persona el confirma a `lloc/validacions.json` | Prova sobre el fitxer de validació | provat: `proves/poble.test.js`, `proves/actualitza.test.js` |
 | S13 | L'edició del blog (Pages CMS) només per a comptes GitHub nomenats, amb doble autenticació obligatòria | Configuració del compte i del repositori | pendent |

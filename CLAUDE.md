@@ -74,7 +74,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `fonts-dades/` | un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
 | `imatges/` | miniatures generades a la construcció |
-| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?), `portal/` |
+| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal.js`) |
 | `content/blog/` | articles en Markdown (els escriu Pages CMS) |
 | `eines/` | `construeix.js`, `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |

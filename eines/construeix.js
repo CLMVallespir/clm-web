@@ -20,6 +20,7 @@ const path = require('path');
 const { escapa, urlSegura, imatgeSegura } = require('./text');
 const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
+const { dadesPortal } = require('./portal');
 
 const ARREL = path.join(__dirname, '..');
 
@@ -30,6 +31,7 @@ const MENU = [
   ['/tele/', 'TVallespir', 'TVallespir'],
   ['/mm/', 'Mar i Muntanya', 'Mar i Muntanya'],
   ['/agenda/', 'Què fas?', 'Agenda'],
+  ['/catalunya-nord-viva/', 'Catalunya Nord viva', 'Catalogne Nord vivante'],
   ['/blog/', 'Blog', 'Blog'],
 ];
 
@@ -163,12 +165,14 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
     cos,
   });
 
-  // 2. Pàgines de l'aparador
+  // 2. Pàgines de l'aparador i del portal
+  const portal = dadesPortal(arrel);
   for (const p of pagines) {
     const fragment = fs.readFileSync(path.join(web, 'pagines', p.fitxer), 'utf8');
     const cos = omple(fragment, {
       'darrers-articles': llistaArticles(articles.slice(0, 3)),
       'tots-els-articles': llistaArticles(articles),
+      mapa: portal.svg,
     });
     escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos));
   }
@@ -188,16 +192,23 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
   }
 
   // 5. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
-  return { pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length };
+  // 6. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)
+  fs.mkdirSync(path.join(sortida, 'portal'), { recursive: true });
+  fs.writeFileSync(path.join(sortida, 'portal', 'dades.json'), JSON.stringify(portal.json));
+  const usades = new Set(portal.json.elements.map((e) => e.imatge).filter(Boolean));
+  if (usades.size) fs.mkdirSync(path.join(sortida, 'imatges'), { recursive: true });
+  for (const im of usades) fs.copyFileSync(path.join(arrel, im), path.join(sortida, im));
+
+  return { pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length, elements: portal.json.elements.length };
 }
 
 if (require.main === module) {
   try {
     const r = construeix();
-    console.log(`Fet: ${r.pagines} pàgines, ${r.articles} articles, ${r.redireccions} redireccions -> _site/`);
+    console.log(`Fet: ${r.pagines} pàgines, ${r.articles} articles, ${r.redireccions} redireccions, ${r.elements} elements al portal -> _site/`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);
