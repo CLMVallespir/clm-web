@@ -2,21 +2,20 @@
    clm.cat — carta gràfica pròpia de CLM, «el teixit» (D-24, 20/12/2026)
 
    La idea: CLM teixeix. Les franges de la tela catalana del Vallespir
-   (Sant Llorenç de Cerdans) cusen les seccions; el traç del Tec, dibuixat
-   del seu curs real (IGN BD TOPO), fa de fil conductor; una mà escriu
-   algunes paraules. Fons blanc, nit de muntanya per als blocs foscos.
+   (Sant Llorenç de Cerdans) cusen les seccions; una mà escriu algunes
+   paraules. Fons blanc, nit de muntanya per als blocs foscos.
 
    Colors (els de la tela, comuns als tres projectes sense ser cap d'ells):
      vermell #c8322b · groc #f2b632 · verd #5b7b35 · blau Tec #2a6f97
      taronja #e4702b · nit #10222e
+   Icones de les xarxes: Simple Icons (CC0), dins l'HTML.
    Lletres (servides pel web, llicència OFL a /fonts/OFL.txt):
-     Bricolage Grotesque (títols) · Figtree (text; cursiva = francès)
+     Young Serif (títols, un sol gruix) · Figtree (text; cursiva = francès)
      Caveat Brush (paraules escrites a mà, poques)
    Català primer, francès a sota en cursiva. Mòbil primer, sense frameworks.
    ========================================================================== */
 
-@font-face { font-family: 'Bricolage Grotesque'; font-weight: 600; font-display: swap; src: url('/fonts/bricolage-600.woff2') format('woff2'); }
-@font-face { font-family: 'Bricolage Grotesque'; font-weight: 800; font-display: swap; src: url('/fonts/bricolage-800.woff2') format('woff2'); }
+@font-face { font-family: 'Young Serif'; font-weight: 400; font-display: swap; src: url('/fonts/young-serif-400.woff2') format('woff2'); }
 @font-face { font-family: 'Figtree'; font-weight: 400; font-display: swap; src: url('/fonts/figtree-400.woff2') format('woff2'); }
 @font-face { font-family: 'Figtree'; font-weight: 400; font-style: italic; font-display: swap; src: url('/fonts/figtree-400-italic.woff2') format('woff2'); }
 @font-face { font-family: 'Figtree'; font-weight: 600; font-display: swap; src: url('/fonts/figtree-600.woff2') format('woff2'); }
@@ -40,7 +39,7 @@
   --banderola-fons: var(--nit);
   --banderola-text: #ffffff;
   --placeholder-fons: #eef3f5;
-  --tipo-titol: 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
+  --tipo-titol: 'Young Serif', Georgia, serif;
   --tipo-ui: 'Figtree', system-ui, 'Segoe UI', sans-serif;
   --tipo-serif: var(--tipo-ui);  /* el francès: la mateixa lletra, en cursiva */
   --tipo-ma: 'Caveat Brush', 'Comic Sans MS', cursive;
@@ -67,11 +66,11 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 main { overflow-x: clip; }
-body { margin: 0; background: var(--fons); color: var(--tinta); font-family: var(--tipo-ui); font-size: 1.05rem; line-height: 1.6; transition: background-color .2s, color .2s; }
+body { font-synthesis: none; margin: 0; background: var(--fons); color: var(--tinta); font-family: var(--tipo-ui); font-size: 1.05rem; line-height: 1.6; transition: background-color .2s, color .2s; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .2em; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--blau); outline-offset: 3px; }
-h1, h2, h3 { font-family: var(--tipo-titol); font-weight: 800; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: var(--tipo-titol); font-weight: 400; line-height: 1.08; margin: 0; letter-spacing: -.015em; }
 h1 { font-size: clamp(2.3rem, 7vw, 4.2rem); }
 h2 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); }
 h3 { font-size: 1.25rem; margin-top: .9rem; }
@@ -86,13 +85,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .salta { position: absolute; left: -999px; }
 .salta:focus { left: 1rem; top: 1rem; background: var(--tinta); color: var(--fons); padding: .5rem 1rem; z-index: 10; }
 .tela { display: block; height: 10px; background: var(--tela); background-size: 420px 100%; }
-.tec { display: block; width: 100%; height: auto; }
-.tec path { fill: none; stroke: var(--blau); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-[data-tema="fosc"] .tec path { stroke: #5fa8d3; }
-.tec circle { fill: var(--fons); stroke: var(--vermell); stroke-width: 3; }
-.tec text { font-family: var(--tipo-ma); font-size: 24px; fill: var(--tinta); }
-@media (max-width: 639px) { .tec text { display: none; } .projectes img { aspect-ratio: 2 / 1; } }
-
+@media (max-width: 639px) { .projectes img { aspect-ratio: 2 / 1; } }
 /* --- Capçalera ------------------------------------------------------------ */
 .capcalera { position: relative; }
 .capcalera::before { content: ""; display: block; height: 8px; background: var(--tela); background-size: 420px 100%; }
@@ -101,7 +94,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .marca-logo { width: 42px; height: auto; }
 [data-tema="fosc"] .marca-logo { filter: invert(1); mix-blend-mode: screen; }
 .marca-text { display: flex; flex-direction: column; line-height: 1.15; }
-.marca-sigla { font: 800 1.7rem/1 var(--tipo-titol); letter-spacing: .02em; }
+.marca-sigla { font: 400 1.7rem/1 var(--tipo-titol); letter-spacing: .02em; }
 .marca-nom { font-size: .8rem; font-weight: 600; }
 .marca-nom-fr { font-family: var(--tipo-serif); font-style: italic; font-size: .8rem; color: var(--tinta-suau); }
 .boto-tema { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; font: 600 .74rem var(--tipo-ui); padding: .35rem .8rem; border: 2px solid var(--vora); border-radius: 999px; background: transparent; color: var(--tinta-suau); cursor: pointer; flex: 0 0 auto; }
@@ -122,9 +115,6 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .portada-text { position: absolute; left: 0; right: 0; bottom: clamp(1.4rem, 5vw, 3.4rem); z-index: 1; }
 .portada-text h1 { max-width: 14ch; font-size: clamp(2.4rem, 8vw, 5.4rem); line-height: .95; }
 .portada-text .fr { color: rgb(255 255 255 / .82); font-size: clamp(1rem, 2.4vw, 1.3rem); margin-bottom: 0; }
-.portada-salutacio { display: inline-block; font: 400 clamp(1.5rem, 4vw, 2.3rem)/1 var(--tipo-ma); color: var(--nit); background: var(--groc); padding: .3rem .9rem .4rem; transform: rotate(-3deg); margin-bottom: 1rem; border-radius: 4px; }
-.portada-tec { background: var(--fons); padding: 1.4rem 0 0; }
-.portada-tec p { text-align: right; margin: -.4rem 0 0; font: 400 1.2rem var(--tipo-ma); color: var(--blau); }
 
 /* --- Banderola i botons ----------------------------------------------------- */
 .banderola { display: inline-block; background: var(--banderola-fons); color: var(--banderola-text); font: 800 .72rem/1 var(--tipo-ui); text-transform: uppercase; letter-spacing: .08em; padding: .45rem .75rem; border-radius: 999px; margin: 0 0 .8rem; }
@@ -146,10 +136,10 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .projectes a:hover { transform: translateY(-4px) rotate(-.4deg); }
 .projectes a::before { content: ""; height: 12px; background: var(--fil, var(--nit)); }
 .projectes li:nth-child(2) a { --fil: var(--vermell); }
-.projectes li:nth-child(3) a { --fil: var(--tela); }
+.projectes li:nth-child(3) a { --fil: var(--groc); }
 .projectes img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; padding: 1.4rem 1.6rem .6rem; }
 .projectes .banderola { align-self: flex-start; margin: .4rem 1.2rem 0; background: var(--nit); color: #fff; }
-.projecte-nom { display: block; font: 800 1.7rem var(--tipo-titol); padding: .4rem 1.2rem 1.3rem; }
+.projecte-nom { display: block; font: 400 1.7rem var(--tipo-titol); padding: .4rem 1.2rem 1.3rem; }
 
 /* --- Temes ------------------------------------------------------------------ */
 .temes { list-style: none; padding: 0; display: grid; gap: 2rem 1.6rem; grid-template-columns: 1fr; }
@@ -187,6 +177,20 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .aparell img { border-radius: 30px; box-shadow: 0 30px 60px -30px rgb(16 34 46 / .6); }
 .aparell.ample { max-width: 820px; }
 .aparell.ample img { border-radius: var(--radi); border: 0; }
+/* Pantalles que es mouen soles: la pàgina real hi passa a poc a poc (captura desada a /img) */
+.pantalla { overflow: hidden; container-type: size; }
+.pantalla img { width: 100%; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; animation: passa var(--durada, 40s) ease-in-out infinite alternate; }
+@keyframes passa { 0%, 6% { transform: translateY(0); } 94%, 100% { transform: translateY(calc(-100% + 100cqh)); } }
+.portatil .pantalla { position: absolute; left: 21.67%; top: 20.09%; width: 56.9%; height: 49.44%; }
+.portatil .pantalla img { --durada: 55s; }
+.navegador { max-width: 900px; margin: 2.4rem auto 0; border-radius: 14px; overflow: hidden; background: var(--nit); box-shadow: 0 30px 70px -30px rgb(16 34 46 / .6); }
+.navegador-barra { display: flex; align-items: center; gap: .4rem; padding: .6rem .9rem; }
+.navegador-barra i { width: 11px; height: 11px; border-radius: 50%; background: var(--vermell); }
+.navegador-barra i:nth-child(2) { background: var(--groc); }
+.navegador-barra i:nth-child(3) { background: var(--verd); }
+.navegador-barra span { margin-left: .8rem; flex: 1; max-width: 22rem; background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .85); font-size: .8rem; border-radius: 999px; padding: .15rem .8rem; }
+.navegador .pantalla { aspect-ratio: 16 / 10; background: #fff; }
+.navegador .pantalla img { --durada: 18s; }
 .relat { max-width: 62ch; margin: 2.6rem auto 0; text-align: center; font-size: 1.12rem; }
 .relat p { margin: 0 0 1.1rem; }
 .signa { font-size: .92rem; color: var(--tinta-suau); }
@@ -194,7 +198,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .pagina-tele { --halo: rgb(16 34 46 / .22); }
 .pagina-agenda { --halo: rgb(200 50 43 / .25); }
 .pagina-mm { --halo: rgb(228 112 43 / .3); }
-.gran-enllac { display: inline-block; font: 800 clamp(1.4rem, 4.5vw, 2.4rem)/1.1 var(--tipo-titol); text-decoration: none; margin-top: 1.2rem; }
+.gran-enllac { display: inline-block; font: 400 clamp(1.4rem, 4.5vw, 2.4rem)/1.1 var(--tipo-titol); text-decoration: none; margin-top: 1.2rem; }
 .gran-enllac span { color: var(--vermell); }
 .gran-enllac:hover { text-decoration: underline; text-decoration-color: var(--vermell); }
 .festes { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; margin: 2.4rem 0 0; text-align: left; }
@@ -202,9 +206,9 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .festes li:nth-child(2) { --c: var(--blau); }
 .festes li:nth-child(3) { --c: var(--taronja); }
 .festes li:nth-child(4) { --c: var(--verd); }
-.festes strong { display: block; font: 800 1.3rem/1.15 var(--tipo-titol); margin-bottom: .2rem; }
+.festes strong { display: block; font: 400 1.3rem/1.15 var(--tipo-titol); margin-bottom: .2rem; }
 .festes .poble { display: block; font: 400 1.25rem var(--tipo-ma); color: var(--c); }
-.relat-final { font: 800 1.35rem/1.25 var(--tipo-titol); margin-top: 2rem !important; }
+.relat-final { font: 400 1.35rem/1.25 var(--tipo-titol); margin-top: 2rem !important; }
 .pagina-projecte { display: grid; gap: 2rem; }
 .projecte-imatge { margin: 0; }
 .projecte-imatge img { border-radius: var(--radi); }
@@ -214,7 +218,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .que-fem li:nth-child(2) a { --c: var(--tela); border-top: 0; box-shadow: inset 0 8px 0 0 var(--taronja); }
 .que-fem li:nth-child(3) a { --c: var(--vermell); }
 .que-fem a:hover { background: var(--vora); }
-.que-fem strong { display: block; font: 800 1.4rem var(--tipo-titol); margin-bottom: .3rem; }
+.que-fem strong { display: block; font: 400 1.4rem var(--tipo-titol); margin-bottom: .3rem; }
 .eixos { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .eixos li { background: var(--fons-suau); border-radius: 999px; padding: .35rem 1rem; font-weight: 600; font-size: .9rem; }
 .junta { list-style: none; padding: 0; display: grid; gap: 1.4rem; grid-template-columns: repeat(2, 1fr); }
@@ -232,7 +236,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .targeta-imatge img, .targeta-sense-imatge { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--placeholder-fons); }
 .targeta-text { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.1rem 1.2rem; }
 .targeta-text time { color: var(--accent); font-weight: 800; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
-.targeta-titol { font: 800 1.25rem/1.2 var(--tipo-titol); }
+.targeta-titol { font: 400 1.25rem/1.2 var(--tipo-titol); }
 .targeta-resum { color: var(--tinta-suau); font-size: .95rem; }
 [lang="fr"] .targeta-resum { font-style: italic; }
 
@@ -255,15 +259,18 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .peu::before { content: ""; display: block; height: 10px; background: var(--tela); background-size: 420px 100%; margin-bottom: 2.6rem; }
 main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .peu-graella { display: grid; gap: 1.8rem; }
-.peu-crida { font: 800 clamp(1.4rem, 3.5vw, 1.9rem)/1.15 var(--tipo-titol); margin: 0; max-width: 22ch; }
+.peu-crida { font: 400 clamp(1.4rem, 3.5vw, 1.9rem)/1.15 var(--tipo-titol); margin: 0; max-width: 22ch; }
 .peu-crida-fr { font-style: italic; color: rgb(255 255 255 / .7); margin: .4rem 0 1.1rem; }
-.peu-xarxes { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem; }
-.peu-xarxes a { display: inline-block; text-decoration: none; font-weight: 800; border-radius: 999px; padding: .4rem 1rem; color: #fff; background: var(--c); }
-.peu-xarxes li:nth-child(1) a { --c: var(--blau); }
-.peu-xarxes li:nth-child(2) a { --c: var(--taronja); }
-.peu-xarxes li:nth-child(3) a { --c: var(--vermell); }
-.peu-xarxes li:nth-child(4) a { --c: #fff; color: var(--nit); }
-.peu-xarxes a:hover { filter: brightness(1.12); }
+.xarxes-icones { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .7rem; }
+.xarxes-icones.grans { justify-content: center; gap: 1rem; margin: 2rem 0 1.4rem; }
+.xi { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--c); color: #fff; transition: transform .15s; }
+.xarxes-icones.grans .xi { width: 64px; height: 64px; }
+.xi svg { width: 46%; height: 46%; fill: currentColor; }
+.xi:hover { transform: translateY(-3px) scale(1.06); }
+.xi-facebook { --c: #0866ff; }
+.xi-instagram { --c: #e4405f; background: radial-gradient(circle at 30% 107%, #fdf497 0, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+.xi-youtube { --c: #ff0000; }
+.xi-tiktok { --c: #000; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .25); }
 .peu-legal p { margin: 0 0 .7rem; }
 .peu-legal a { text-decoration-color: var(--groc); }
 .peu-legal [lang="fr"] { font-style: italic; color: rgb(255 255 255 / .7); }
@@ -289,7 +296,15 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
   .peu-graella { grid-template-columns: 3fr 2fr; }
   .socis:has(li:nth-child(5)) { grid-template-columns: repeat(5, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Apareixen en entrar a la pantalla (navegadors que ho saben fer; els altres, sense moviment) */
+@supports (animation-timeline: view()) {
+  @keyframes apareix { from { opacity: 0; transform: translateY(28px) rotate(-.6deg); } to { opacity: 1; transform: none; } }
+  .projectes li, .temes li, .festes li, .socis li, .targeta-article, .aparell, .relat > *, .que-fem li, .junta li, .participa {
+    animation: apareix linear both; animation-timeline: view(); animation-range: entry 0% entry 60%;
+  }
+}
 .socis img.logo-sobre-negre { background: #1a1a1a; }
 
 /* ==========================================================================

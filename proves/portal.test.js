@@ -30,7 +30,7 @@ test('el portal es fa amb mapa, dades i miniatures', () => {
     { id: 'a:4', capa: 'memoria', font: 'TVallespir', titol: 'Sense fitxer', imatge: 'imatges/fedcba9876543210.jpg' },
   ]);
   const html = fs.readFileSync(path.join(t, '_site', 'catalunya-nord-viva', 'index.html'), 'utf8');
-  assert.strictEqual((html.match(/<path d="M/g) || []).length, 226);
+  assert.strictEqual((html.match(/<path d="M[^"]*" data-poble=/g) || []).length, 226); // els municipis (no les icones del peu)
   assert.ok(html.includes('aria-label="Ceret"'));
   const d = JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8'));
   assert.deepStrictEqual(d.elements.map((e) => e.id), ['a:1', 'a:3', 'a:4']); // l'acte passat no hi és
