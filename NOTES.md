@@ -21,6 +21,11 @@
 - **17/12/2026 · fase 4 (portal).** Pàgina `/catalunya-nord-viva/` a partir
   del prototip v4: mapa SVG dibuixat a la construcció, capes, fitxa de poble,
   previsualització, vídeo només en clicar. 47 proves verdes.
+- **20/12/2026 · fase 5 (revisió).** Logotips de «Què fas?» i Mar i Muntanya
+  retallats (eren minúsculs a l'Inici). Revisió de codi en dos eixos (§6),
+  4 correccions amb prova trampa, 49 proves verdes. S10 verificat (inspecció de
+  xarxa). Pas a pas S1/S13/S14 per al propietari (`docs/PASSOS-PROPIETARI.md`).
+  El propietari reobre D-04 (carta gràfica): brief nou en espera de validació.
 
 ## 2. Decisions en vigor
 
@@ -114,3 +119,55 @@ Punts inicials:
   (marcador d'error): suprimida.
 - Logotip de «La Padrina de l'Empordà» = el de Contraban a Framer.
 - Traduccions franceses dels títols de secció: proposades, per revisar.
+
+## 5. S11 · Camps publicats per font (per revisar pel propietari)
+
+Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
+
+| Font | Capa | Camps publicats | Dades de persones |
+| --- | --- | --- | --- |
+| Què fas? | agenda, aprendre | títol, dates, hora, periodicitat, categoria, lloc, descripció ca/fr, enllaç, imatge, poble o comarca | les que l'organitzador hi ha escrit |
+| OPLC | aprendre | nom del centre, tipus, descripció ca/fr, poble | cap |
+| GuiaCatNord | en català | nom del comerç, sector, nivell de català, adreça, enllaç, imatge, poble | nom del comerç (sovint el del titular) |
+| Ràdio Arrels | actualitat | títol, data, resum, enllaç, imatge, poble proposat | les de la notícia publicada |
+| Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt | «Memòria»: cap nom (D-17) |
+| TVallespir | memòria | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
+| Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, títol del primer, enllaç, imatge, poble proposat | nom artístic |
+
+## 6. Revisió de codi, fase 5 (20/12)
+
+Des del primer commit fins a `54604e2`, en dos eixos separats.
+
+**Normes (CLAUDE.md, SEGURETAT.md).** Cap infracció dura: res d'`innerHTML`,
+totes les interpolacions escapades, cap recurs de tercers, una sola dependència
+fixada. Corregit en aquesta revisió:
+- YouTube: arribar a `MAX_PAGINES` tornava una llista a mitges; ara és un error.
+- S11: un títol de «Memòria» sense dos punts hauria publicat el nom; ara «Memòria».
+- S12: `validacions.json` acceptava qualsevol codi; ara només `66xxx`.
+
+**Especificació (D-01…D-20, ESQUEMA).** Corregit: Singlantana llegia també
+«enregistrada a …» a tota la descripció, contra D-08 (el peu d'Elna podia
+comptar). Queda el títol del vídeo com a segon recurs. Obert:
+- Un acte de «Què fas?» sense poble (només comarca), sense imatge o periòdic no
+  surt enlloc del portal (`web/portal.js`, «Properes activitats»).
+- D-18: el sufix d'empremta només s'afegeix mentre l'id és repetit; quan els
+  repetits caduquen, l'id del que queda canvia. Sense efecte avui
+  (`validacions.json` és buit). La correcció és a «Què fas?»: ids únics.
+- D-20: amb 4 baixades alhora, un origen mort pot rebre fins a ~6 intents, no 3.
+- Imatges: una redirecció pot portar a un altre host https (els bytes es
+  comproven igualment).
+
+**Arquitectura (propostes, cap refosa).** Criteri: el propietari ho ha de poder
+reparar sol.
+1. La llista de capes viu en 3 llocs (`comu.js`, `web/portal.js` ×2) i a
+   ESQUEMA: un sol `capes.json` llegit per la construcció i injectat a la pàgina.
+2. Dues comprovacions `https:` diferents (`text.js`, `web/portal.js`) i la
+   mateixa expressió d'imatge dues vegades: la construcció ja filtra (S7); el
+   navegador pot quedar com a segona barrera, però amb el mateix codi comentat.
+3. `eines/portal.js` endevina el nom francès amb una expressió regular: millor
+   una columna explícita a la taula de pobles.
+4. El text `'Què fas?'` decideix la presentació a `web/portal.js`: millor la capa.
+5. Els mòduls de `fonts-dades/` no tenen la mateixa forma (`nom` a tres, no a
+   dos): una forma única `{ nom, llegeix }` faria d'una font nova un fitxer i una
+   línia a `actualitza.js`.
+6. `llegeixJson` duplicat (`actualitza.js`, `eines/portal.js`); `dins`/`dinsDe`.
