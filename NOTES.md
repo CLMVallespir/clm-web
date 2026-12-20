@@ -86,7 +86,8 @@
   espera: el propietari no té pressa.
 - **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
   escrit: no es llegeix ni es publica, i les dades desades s'esborren
-  (`EN_ESPERA` a `eines/actualitza.js`).
+  (`EN_ESPERA` a `eines/actualitza.js`). GuiaCatNord i Singlantana Sound es
+  continuen publicant sense esperar l'acord escrit (propietari, 20/12).
 - **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
   `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
   micròfon.
