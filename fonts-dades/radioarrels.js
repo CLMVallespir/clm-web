@@ -72,7 +72,8 @@ function interpretaPodcasts(html, avui) {
     let titol = cela(3);
     let enllac = url;
     if (programa === 'Memòria' && !MEMORIA_AMB_NOMS) {
-      titol = titol.replace(/\s*:.*$/, '');
+      // «Memòria 239: Nom Cognom» -> «Memòria 239»; sense dos punts, cap risc: només «Memòria».
+      titol = titol.includes(':') ? titol.replace(/\s*:.*$/, '') : 'Memòria';
       enllac = `${ARREL}/podcast/${num}`; // l'adreça llarga també porta el nom
     }
     const d = (cos.match(/(\d{2})\/(\d{2})\/(\d{4})/) || []);

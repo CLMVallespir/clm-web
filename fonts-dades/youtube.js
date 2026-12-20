@@ -39,6 +39,7 @@ async function totesLesPagines(cami, parametres, clau) {
     items.push(...(d.items || []));
     if (!d.nextPageToken) break;
     pageToken = d.nextPageToken;
+    if (i === MAX_PAGINES - 1) throw new Error(`YouTube: més de ${MAX_PAGINES} pàgines, lectura incompleta`);
   }
   return items;
 }
@@ -73,8 +74,8 @@ function llocSinglantana(s) {
   const d = String(s.description || '');
   const camp = d.match(/Lloc de l.enregistrament\s*:\s*([^/\n]+)/i);
   if (camp) return proposaPoble(camp[1]);
-  const frase = d.match(/(?:celebrat|enregistrad[ae]|rodat|representat)[^/\n.]{0,80}? a ([^/\n.]+)/i);
-  return (frase && proposaPoble(frase[1])) || proposaPoble(s.title);
+  // D-08: res més de la descripció (el peu porta l'adreça d'Elna). Només el títol.
+  return proposaPoble(s.title);
 }
 
 /** Singlantana: [{ llista, videos }] -> un element per artista, al poble més repetit. */
