@@ -84,6 +84,12 @@
   a «Properes activitats» si té imatge, no és periòdic i dura 5 dies o menys.
   La resta queda a `agenda.clm.cat`. Publicació (repositori públic, DNS) en
   espera: el propietari no té pressa.
+- **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
+  escrit: no es llegeix ni es publica, i les dades desades s'esborren
+  (`EN_ESPERA` a `eines/actualitza.js`).
+- **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
+  `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
+  micròfon.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
@@ -124,7 +130,11 @@ Punts inicials:
 - Logotip de «La Padrina de l'Empordà» = el de Contraban a Framer.
 - Traduccions franceses dels títols de secció: proposades, per revisar.
 
-## 5. S11 · Camps publicats per font (per revisar pel propietari)
+## 5. S11 · Camps publicats per font
+
+El 20/12 el propietari ha revisat les fitxes (captures) de «Què fas?»,
+GuiaCatNord i Ràdio Arrels: correctes. OPLC en espera (D-22). TVallespir i
+Singlantana no s'han pogut mostrar des del núvol (YouTube).
 
 Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
 

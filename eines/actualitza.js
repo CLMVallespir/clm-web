@@ -26,6 +26,10 @@ const { posaMiniatures } = require('./imatges');
 const ARREL = path.join(__dirname, '..');
 
 // nom del fitxer, funció de lectura, i si els elements s'acumulen d'una nit a l'altra
+// Fonts que no es publiquen fins a l'acord escrit de reutilització. Per tornar
+// a publicar-ne una, treu-la d'aquesta llista. Les seves dades desades s'esborren.
+const EN_ESPERA = ['oplc-ensenyament', 'toponimia']; // OPLC (decisió del propietari, 20/12/2026)
+
 const FONTS = [
   { nom: 'quefas', llegeix: quefas.llegeix },
   { nom: 'oplc-ensenyament', llegeix: oplc.llegeix },
@@ -41,7 +45,7 @@ const llegeixJson = (f, perDefecte) => {
 };
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
-async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toISOString().slice(0, 10), toponimia = oplc.llegeixToponimia, baixaImatge } = {}) {
+async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = oplc.llegeixToponimia, baixaImatge } = {}) {
   const dades = path.join(arrel, 'dades');
   fs.mkdirSync(dades, { recursive: true });
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
@@ -51,6 +55,11 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
 
   for (const font of fonts) {
     const fitxer = path.join(dades, `${font.nom}.json`);
+    if (enEspera.includes(font.nom)) {
+      fs.rmSync(fitxer, { force: true });
+      estat[font.nom] = { en_espera: true };
+      continue;
+    }
     const anterior = llegeixJson(fitxer, null);
     try {
       let elements = await font.llegeix({ avui });
@@ -70,7 +79,10 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
   }
 
   // Noms i gentilicis de cada poble (OPLC), amb la mateixa regla S9.
-  try {
+  if (enEspera.includes('toponimia')) {
+    fs.rmSync(path.join(dades, 'toponimia.json'), { force: true });
+    estat.toponimia = { en_espera: true };
+  } else try {
     desaJson(path.join(dades, 'toponimia.json'), await toponimia());
     estat.toponimia = { darrera_lectura_bona: ara, error: '' };
   } catch (e) {
@@ -88,8 +100,8 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
 if (require.main === module) {
   actualitza().then(({ elements, estat }) => {
     console.log(`Fet: ${elements} elements.`);
-    for (const [nom, e] of Object.entries(estat)) console.log(`  ${e.error ? '✗' : '✓'} ${nom}${e.error ? ': ' + e.error : ` (${e.elements ?? ''})`}`);
+    for (const [nom, e] of Object.entries(estat)) console.log(e.en_espera ? `  ⏸ ${nom}: en espera, no es publica` : `  ${e.error ? "✗" : "✓"} ${nom}${e.error ? ": " + e.error : ` (${e.elements ?? ""})`}`);
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 
-module.exports = { actualitza, FONTS };
+module.exports = { actualitza, FONTS, EN_ESPERA };

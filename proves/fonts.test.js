@@ -111,6 +111,7 @@ test('Revisió fase 5: trampes S11 i D-08', () => {
   const fila = (num, prog, titol) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1"><span>Dv</span> 10/12/2026 12:00</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
   const r = radioarrels.interpretaPodcasts(fila(3, 'Memòria', 'Nom Cognom, pastor a Serrallonga'), '2026-12-17');
   assert.strictEqual(r[0].titol, 'Memòria');
+  assert.strictEqual(r[0].imatge_font, 'https://www.radioarrels.cat/img/700/700/4091/force');
   assert.ok(!JSON.stringify(r[0]).includes('Cognom'));
   const v = (id, title, description) => ({ snippet: { title, description, publishedAt: '2026-10-01T00:00:00Z', resourceId: { videoId: id }, thumbnails: { medium: { url: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` } } } });
   const ss = youtube.interpretaSinglantana([

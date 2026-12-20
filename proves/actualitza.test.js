@@ -79,3 +79,18 @@ test('S8: un origen d\'imatges mut no alenteix la nit (es deixa després de 3 er
   await actualitza({ arrel, fonts: [{ nom: 'm', llegeix: async () => elements }], toponimia: async () => ({}), baixaImatge });
   assert.ok(intents <= 3 + 4, `${intents} intents`); // 3 errors + les baixades ja començades
 }));
+
+test('Fonts en espera (OPLC): no es llegeixen i les dades desades s\'esborren', async () => {
+  const fs = require('node:fs'); const path = require('node:path'); const os = require('node:os');
+  const { actualitza } = require('../eines/actualitza');
+  const arrel = fs.mkdtempSync(path.join(os.tmpdir(), 'espera-'));
+  fs.mkdirSync(path.join(arrel, 'dades'));
+  fs.writeFileSync(path.join(arrel, 'dades', 'oplc-ensenyament.json'), JSON.stringify({ font: 'oplc-ensenyament', llegit: '2026-12-17T00:00:00Z', elements: [{ id: 'oplc:1' }] }));
+  fs.writeFileSync(path.join(arrel, 'dades', 'toponimia.json'), '{"66049":{"gentilicis":"ceretans"}}');
+  let llegida = false;
+  await actualitza({ arrel, fonts: [{ nom: 'oplc-ensenyament', llegeix: async () => { llegida = true; return []; } }], toponimia: async () => { llegida = true; return {}; } });
+  assert.strictEqual(llegida, false);
+  assert.ok(!fs.existsSync(path.join(arrel, 'dades', 'oplc-ensenyament.json')));
+  assert.ok(!fs.existsSync(path.join(arrel, 'dades', 'toponimia.json')));
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'elements.json'))).elements, []);
+});

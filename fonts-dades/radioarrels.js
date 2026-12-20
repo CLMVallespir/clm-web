@@ -18,6 +18,7 @@ const { baixaText, validaLlista, textPla } = require('./comu');
 const { proposaPoble } = require('../lloc/poble');
 
 const ARREL = 'https://www.radioarrels.cat';
+const IMATGE_MEMORIA = `${ARREL}/img/700/700/4091/force`; // imatge de /programa/memoria
 const PAGINES_PODCASTS = 3;          // 15 pòdcasts per pàgina
 const MEMORIA_AMB_NOMS = false;      // S11: passa a true només amb l'acord escrit de Ràdio Arrels
 
@@ -88,6 +89,9 @@ function interpretaPodcasts(html, avui) {
       categoria: programa,
       data_inici: data,
       url: enllac,
+      // «Memòria»: la imatge del programa, amb Berenguer Ballester (propietari, 20/12).
+      // Si l'adreça canvia, la baixada falla i el portal hi posa un micròfon.
+      imatge_font: programa === 'Memòria' ? IMATGE_MEMORIA : undefined,
       poble,
       poble_estat: poble ? 'proposat' : undefined,
     });

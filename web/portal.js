@@ -67,7 +67,7 @@
     if (x.imatge && /^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(x.imatge)) {
       var i = el('img'); i.src = '/' + x.imatge; i.alt = ''; i.loading = 'lazy'; return i;
     }
-    return el('span', 'sense-imatge', '✦');
+    return el('span', 'sense-imatge', x.capa === 'podcasts' ? '🎙' : '✦');
   }
 
   // --- capes ------------------------------------------------------------------
