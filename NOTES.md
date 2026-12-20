@@ -80,6 +80,10 @@
 - **D-20 · 17/12.** Miniatures: 4 baixades alhora; un origen que falla 3 cops
   seguits es deixa per a la nit següent (GuiaCatNord mut el 17/12 hauria
   allargat la nit més de 40 minuts).
+- **D-21 · 20/12.** Al portal, un acte de «Què fas?» només surt si té poble, o
+  a «Properes activitats» si té imatge, no és periòdic i dura 5 dies o menys.
+  La resta queda a `agenda.clm.cat`. Publicació (repositori públic, DNS) en
+  espera: el propietari no té pressa.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
@@ -148,8 +152,8 @@ fixada. Corregit en aquesta revisió:
 **Especificació (D-01…D-20, ESQUEMA).** Corregit: Singlantana llegia també
 «enregistrada a …» a tota la descripció, contra D-08 (el peu d'Elna podia
 comptar). Queda el títol del vídeo com a segon recurs. Obert:
-- Un acte de «Què fas?» sense poble (només comarca), sense imatge o periòdic no
-  surt enlloc del portal (`web/portal.js`, «Properes activitats»).
+- ~~Un acte de «Què fas?» sense poble, sense imatge o periòdic no surt enlloc
+  del portal~~: el propietari ho vol així (D-21).
 - D-18: el sufix d'empremta només s'afegeix mentre l'id és repetit; quan els
   repetits caduquen, l'id del que queda canvia. Sense efecte avui
   (`validacions.json` és buit). La correcció és a «Què fas?»: ids únics.
