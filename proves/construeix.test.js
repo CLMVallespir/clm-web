@@ -59,6 +59,15 @@ test('cada imatge citada existeix', () => {
   }
 });
 
+test('cada enllaç intern porta a una pàgina que existeix', () => {
+  for (const f of pagines) {
+    for (const [, href] of fs.readFileSync(f, 'utf8').matchAll(/<a [^>]*href="(\/[^"#]*)/g)) {
+      const desti = path.join(sortida, decodeURIComponent(href));
+      assert.ok(fs.existsSync(href.endsWith('/') ? path.join(desti, 'index.html') : desti), `${f}: enllaç mort ${href}`);
+    }
+  }
+});
+
 test('els errors coneguts del web Framer no hi tornen', () => {
   const tot = pagines.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   for (const error of ['My Framer Site', 'Membres CML', 'llenga ', 'Prats-de-Molló-la-Preste', '18/04/22', 'framerusercontent', 'continuitat']) {

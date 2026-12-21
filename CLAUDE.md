@@ -21,7 +21,7 @@ que «Què fas?» (`CLMVallespir/agenda-catalogne-nord`).
 ```
 fonts (lectura sola)                       UNA SOLA ACTION, cada nit            GitHub Pages
   Què fas? events.json ─┐                  .github/workflows/actualitza.yml
-  OPLC (KML)            ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
+  OPLC (en espera)      ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
   GuiaCatNord           │    un mòdul        poble      miniatures    proves verdes                 │
   Ràdio Arrels          │    per font        validat    locals        o no es publica               ▼
   API YouTube ──────────┘    (clau = secret GitHub)                                          visitants, sense
@@ -63,22 +63,23 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 - Un poble proposat automàticament porta «a validar» fins que una persona el
   confirma a `lloc/validacions.json` (S12).
 - Noms de lloc en català (`lloc/` porta la taula de pobles de «Què fas?»).
-- Català primer, francès a sota (Georgia cursiva). Carta gràfica de «Què fas?»:
-  blanc i negre, vermell `#b5121b` (clar) i or `#fcdd09` (fosc) només com a
-  accent, Fraunces + Montserrat.
+- Català primer, francès a sota (Figtree cursiva). Carta gràfica pròpia de CLM,
+  «el teixit» (D-24, validada; la capçalera de `web/estil.css` en porta els
+  colors): fons blanc (mai crema), franges de la tela catalana, Young Serif +
+  Figtree + Caveat Brush. No es retoca sense el propietari.
 
 ## 4. Estructura
 
 | Carpeta | Paper |
 | --- | --- |
-| `fonts-dades/` | un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
+| `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
 | `imatges/` | miniatures generades a la construcció |
-| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal.js`) |
+| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `capes.json`: les capes); `pagines.json`: pàgines i menú |
 | `content/blog/` | articles en Markdown (els escriu Pages CMS) |
 | `eines/` | `construeix.js`, `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |
-| `docs/` | `SEGURETAT.md`, `ESQUEMA.md` |
+| `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md`, `CAPTURES.md` |
 
 Proves: `node --test` (troba tots els `proves/*.test.js`; amb Node 22, `node --test proves/` no funciona).
 Lectura de les fonts: `node eines/actualitza.js` → `dades/`, `imatges/` (en local, amb proxy: `NODE_USE_ENV_PROXY=1`).

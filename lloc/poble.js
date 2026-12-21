@@ -72,6 +72,7 @@ function proposaPoble(...textos) {
 function aplicaValidacio(element, validacions) {
   if (Object.prototype.hasOwnProperty.call(validacions, element.id)) {
     const insee = validacions[element.id];
+    if (insee && !NOM_CATALA.has(insee)) throw new Error(`validacions.json: «${insee}» no és un codi INSEE de Catalunya Nord (${element.id})`);
     if (insee) return { ...element, poble: insee, poble_estat: 'validat' };
     const { poble, poble_estat, ...sense } = element;
     return sense;

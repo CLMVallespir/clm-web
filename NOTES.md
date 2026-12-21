@@ -21,6 +21,16 @@
 - **17/12/2026 · fase 4 (portal).** Pàgina `/catalunya-nord-viva/` a partir
   del prototip v4: mapa SVG dibuixat a la construcció, capes, fitxa de poble,
   previsualització, vídeo només en clicar. 47 proves verdes.
+- **20/12/2026 · fase 5 (revisió).** Logotips de «Què fas?» i Mar i Muntanya
+  retallats (eren minúsculs a l'Inici). Revisió de codi en dos eixos (§6),
+  4 correccions amb prova trampa, 49 proves verdes. S10 verificat (inspecció de
+  xarxa). Pas a pas S1/S13/S14 per al propietari (`docs/PASSOS-PROPIETARI.md`).
+  El propietari reobre D-04 (carta gràfica): brief nou en espera de validació.
+
+- **21/12/2026 · carta gràfica i segona revisió.** Maqueta «el teixit» validada
+  pel propietari i integrada (D-24). Revisió del codi en tres lectures (errors,
+  normes, especificació) i de l'arquitectura (§7); correccions amb prova.
+  69 proves verdes. S10 tornat a verificar amb la carta nova.
 
 ## 2. Decisions en vigor
 
@@ -30,7 +40,7 @@
   de l'associació. Una clau per feina, només com a secret de GitHub.
 - **D-03 · 16/12.** Els 14 criteris de `docs/SEGURETAT.md`, aprovats abans del
   codi, són condició de publicació.
-- **D-04 · 16/12.** Carta gràfica de «Què fas?» per a tot el web (decisió del
+- **D-04 · 16/12 · substituïda per D-24.** Carta gràfica de «Què fas?» per a tot el web (decisió del
   propietari, que hi fa una excepció a la regla que la reservava a l'agenda).
 - **D-05 · 16/12.** Capes «Avui» (agenda, actualitat, aprendre, en català)
   actives per defecte; arxius (memòria TVallespir, pòdcasts, música) inactius.
@@ -75,6 +85,31 @@
 - **D-20 · 17/12.** Miniatures: 4 baixades alhora; un origen que falla 3 cops
   seguits es deixa per a la nit següent (GuiaCatNord mut el 17/12 hauria
   allargat la nit més de 40 minuts).
+- **D-21 · 20/12.** Al portal, un acte de «Què fas?» només surt si té poble, o
+  a «Properes activitats» si té imatge, no és periòdic i dura 5 dies o menys.
+  La resta queda a `agenda.clm.cat`. Publicació (repositori públic, DNS) en
+  espera: el propietari no té pressa.
+- **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
+  escrit: no es llegeix ni es publica, i les dades desades s'esborren
+  (`OPLC_EN_ESPERA` a `fonts-dades/index.js`). GuiaCatNord i Singlantana Sound es
+  continuen publicant sense esperar l'acord escrit (propietari, 20/12).
+- **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
+  `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
+  micròfon.
+- **D-24 · 21/12.** Carta gràfica pròpia de CLM, «el teixit», validada pel
+  propietari (maqueta v2). Substitueix D-04. Fons blanc, franges de la tela
+  catalana, Young Serif + Figtree + Caveat Brush, icones de les xarxes (Simple
+  Icons), pantalles que passen soles a Mar i Muntanya i Què fas? (captures del
+  20/12). «Què fas?» conserva la seva carta al seu propi web.
+  Tres retocs de llegibilitat aprovats el mateix dia: noms de poble de Mar i
+  Muntanya més foscos, mapa del portal blau nit en tema fosc, francès sempre en
+  cursiva.
+- **D-25 · 21/12.** Les capes del portal es defineixen en un sol lloc,
+  `web/capes.json`. Un element d'una font sense secció a la seva capa és un
+  error de lectura d'aquella font, no un element invisible.
+- **D-26 · 21/12.** Una fitxa per font a `fonts-dades/index.js` (espera, crèdit,
+  servidors d'imatges). Una pàgina i el seu lloc al menú, a `web/pagines.json`.
+  Què mostra el portal, a `web/portal-regles.js`, provat sense navegador.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
@@ -114,3 +149,83 @@ Punts inicials:
   (marcador d'error): suprimida.
 - Logotip de «La Padrina de l'Empordà» = el de Contraban a Framer.
 - Traduccions franceses dels títols de secció: proposades, per revisar.
+
+## 5. S11 · Camps publicats per font
+
+El 20/12 el propietari ha revisat les fitxes (captures) de «Què fas?»,
+GuiaCatNord i Ràdio Arrels: correctes. OPLC en espera (D-22). TVallespir i
+Singlantana no s'han pogut mostrar des del núvol (YouTube).
+
+Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
+
+| Font | Capa | Camps publicats | Dades de persones |
+| --- | --- | --- | --- |
+| Què fas? | agenda, aprendre | títol, dates, hora, periodicitat, categoria, lloc, descripció ca/fr, enllaç, imatge, poble o comarca | les que l'organitzador hi ha escrit |
+| OPLC (**en espera**, D-22: res publicat) | aprendre | nom del centre, tipus, descripció ca/fr, poble | cap |
+| GuiaCatNord | en català | nom del comerç, sector, nivell de català, adreça, enllaç, imatge, poble | nom del comerç (sovint el del titular) |
+| Ràdio Arrels | actualitat | títol, data, resum, enllaç, imatge, poble proposat | les de la notícia publicada |
+| Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt, imatge del programa (D-23) | «Memòria»: cap nom (D-17) |
+| TVallespir | memòria | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
+| Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, títol del primer, enllaç, imatge, poble proposat | nom artístic |
+
+## 6. Revisió de codi, fase 5 (20/12)
+
+Des del primer commit fins a `54604e2`, en dos eixos separats.
+
+**Normes (CLAUDE.md, SEGURETAT.md).** Cap infracció dura: res d'`innerHTML`,
+totes les interpolacions escapades, cap recurs de tercers, una sola dependència
+fixada. Corregit en aquesta revisió:
+- YouTube: arribar a `MAX_PAGINES` tornava una llista a mitges; ara és un error.
+- S11: un títol de «Memòria» sense dos punts hauria publicat el nom; ara «Memòria».
+- S12: `validacions.json` acceptava qualsevol codi; ara només `66xxx`.
+
+**Especificació (D-01…D-20, ESQUEMA).** Corregit: Singlantana llegia també
+«enregistrada a …» a tota la descripció, contra D-08 (el peu d'Elna podia
+comptar). Queda el títol del vídeo com a segon recurs. Obert:
+- ~~Un acte de «Què fas?» sense poble, sense imatge o periòdic no surt enlloc
+  del portal~~: el propietari ho vol així (D-21).
+- D-18: el sufix d'empremta només s'afegeix mentre l'id és repetit; quan els
+  repetits caduquen, l'id del que queda canvia. Sense efecte avui
+  (`validacions.json` és buit). La correcció és a «Què fas?»: ids únics.
+- D-20: amb 4 baixades alhora, un origen mort pot rebre fins a ~6 intents, no 3.
+- Imatges: una redirecció pot portar a un altre host https (els bytes es
+  comproven igualment).
+
+**Arquitectura (propostes, cap refosa).** Criteri: el propietari ho ha de poder
+reparar sol.
+1. La llista de capes viu en 3 llocs (`comu.js`, `web/portal.js` ×2) i a
+   ESQUEMA: un sol `capes.json` llegit per la construcció i injectat a la pàgina.
+2. Dues comprovacions `https:` diferents (`text.js`, `web/portal.js`) i la
+   mateixa expressió d'imatge dues vegades: la construcció ja filtra (S7); el
+   navegador pot quedar com a segona barrera, però amb el mateix codi comentat.
+3. `eines/portal.js` endevina el nom francès amb una expressió regular: millor
+   una columna explícita a la taula de pobles.
+4. El text `'Què fas?'` decideix la presentació a `web/portal.js`: millor la capa.
+5. Els mòduls de `fonts-dades/` no tenen la mateixa forma (`nom` a tres, no a
+   dos): una forma única `{ nom, llegeix }` faria d'una font nova un fitxer i una
+   línia a `actualitza.js`.
+6. `llegeixJson` duplicat (`actualitza.js`, `eines/portal.js`); `dins`/`dinsDe`.
+
+## 7. Segona revisió, 21/12 (carta gràfica inclosa)
+
+**Corregit, amb prova que fallava abans:**
+- S11: un nom de «Memòria» desat a la memòria cau abans del 20/12 s'hauria
+  continuat publicant (els pòdcasts s'acumulen); i un títol «Nom: tema» deixava
+  passar el nom. `amagaNoms` s'aplica ara a tot, llegit avui o desat.
+- Un codi mal escrit a `validacions.json` aturava tota la nit; ara avisa i
+  l'element es queda «a validar».
+- Una font que sortia de l'espera continuava constant «en espera» als registres.
+- Nom francès de Matemale (sortia «Matemala»).
+
+**Corregit a l'estil, verificat al navegador:** pàgines impreses o en PDF gairebé
+buides (l'animació d'entrada les deixava transparents); títols `####` d'un
+article amb una altra lletra; captures de pantalla tallades per a qui té les
+animacions desactivades; regles CSS que no feia servir ningú.
+
+**Arquitectura.** Aplicat tot el que es proposava: §6.1, §6.3 i §6.4 (D-25),
+§6.5 i les quatre propostes d'aquesta revisió (D-26 i `docs/CAPTURES.md`).
+Descartat: ajuntar `llegeixJson` o `dins`/`dinsDe` (només mou codi), i les icones
+de les xarxes repetides al peu i a TVallespir (dues còpies d'HTML simple).
+
+**Límit conegut.** 76 pobles surten amb el mateix nom en francès que en català
+(«Ceret»): la taula de «Què fas?» només en porta un. S'ha d'arreglar allà.

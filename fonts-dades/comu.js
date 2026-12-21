@@ -13,6 +13,7 @@
 'use strict';
 
 const { urlSegura } = require('../eines/text');
+const { capes } = require('../web/capes.json');
 
 const MIDA_MAXIMA = 8 * 1024 * 1024; // 8 MB per resposta
 const TEMPS_MAXIM = 20000;           // 20 s per resposta
@@ -68,7 +69,7 @@ function safeChar(n) {
   return n > 0 && n < 0x110000 && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : ' ';
 }
 
-const CAPES = new Set(['agenda', 'actualitat', 'aprendre', 'en-catala', 'memoria', 'podcasts', 'musica']);
+const CAPES = new Map(capes.map((c) => [c.k, c]));
 const ESTATS = new Set(['font', 'proposat', 'validat']);
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
 const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc',
@@ -86,6 +87,8 @@ function validaElement(e) {
   if (!/^[a-z]+:[A-Za-z0-9_.\-]+$/.test(e.id || '')) falla('id invàlid');
   if (!CAPES.has(e.capa)) falla(`capa desconeguda «${e.capa}»`);
   if (!e.font) falla('falta la font');
+  // Sense secció, l'element comptaria al mapa però no sortiria a cap fitxa.
+  if (!CAPES.get(e.capa).seccions.some((s) => !s.font || s.font === e.font)) falla(`la capa «${e.capa}» no té cap secció per a la font «${e.font}» (web/capes.json)`);
   const net = {};
   for (const camp of CAMPS) {
     const v = e[camp];

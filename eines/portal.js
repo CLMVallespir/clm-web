@@ -4,7 +4,8 @@
 //   mapaSvg()            els 226 pobles com a camins SVG, dibuixats aquí una
 //                        sola vegada (cap tesela, cap biblioteca de mapes)
 //   dadesPortal(arrel)   pobles (nom català, francès, comarca, gentilicis) i
-//                        elements de dades/elements.json, sense els actes passats
+//                        elements de dades/elements.json, sense els actes passats,
+//                        i les capes de web/capes.json
 //
 // Si dades/ no existeix (abans de la primera nit), el portal surt buit però
 // la construcció no falla.
@@ -17,6 +18,9 @@ const path = require('path');
 const { escapa } = require('./text');
 const { MAPA_POBLES } = require('../lloc/mapa-dades');
 const CONTORNS = require('../lloc/contorns.json');
+const { capes: CAPES } = require('../web/capes.json');
+
+const CADUQUEN = new Set(CAPES.filter((c) => c.caduca).map((c) => c.k));
 
 const AMPLADA = 1000;
 const COS = Math.cos((42.6 * Math.PI) / 180);
@@ -43,7 +47,7 @@ function fitxesPobles(toponimia = {}) {
     const t = toponimia[insee] || {};
     pobles[insee] = {
       ca: t.nom || noms[0],
-      fr: noms.find((n, i) => i > 0 && /-|é|è|^Saint|^Le |^La |^Les /.test(n)) || noms[noms.length - 1],
+      fr: noms[1] || noms[0], // a la taula de «Què fas?», el segon nom és el francès
       co: comarca,
       gent: t.gentilicis || '',
     };
@@ -91,7 +95,7 @@ function dadesPortal(arrel, avui = new Date().toISOString().slice(0, 10)) {
   for (const [insee, c] of Object.entries(centres)) if (pobles[insee]) pobles[insee].c = c;
   const elements = (llegeixJson(path.join(arrel, 'dades', 'elements.json'), { elements: [] }).elements || [])
     // els actes i cursos ja acabats no surten
-    .filter((e) => (e.capa !== 'agenda' && e.capa !== 'aprendre') || !e.data_inici || (e.data_fi || e.data_inici) >= avui)
+    .filter((e) => !CADUQUEN.has(e.capa) || !e.data_inici || (e.data_fi || e.data_inici) >= avui)
     .map((e) => {
       // una miniatura que no és on ha de ser, o amb un nom estrany, no es publica
       if (e.imatge && !(/^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(e.imatge) && fs.existsSync(path.join(arrel, e.imatge)))) {
@@ -100,7 +104,7 @@ function dadesPortal(arrel, avui = new Date().toISOString().slice(0, 10)) {
       }
       return e;
     });
-  return { svg, json: { generat: avui, pobles, elements } };
+  return { svg, json: { generat: avui, capes: CAPES, pobles, elements } };
 }
 
 module.exports = { dadesPortal, mapaSvg, fitxesPobles };

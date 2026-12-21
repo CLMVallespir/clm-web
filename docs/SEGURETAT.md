@@ -10,8 +10,8 @@ verificació final de cada criteri es fa igualment a la fase 5.
 
 | Núm. | Criteri | Com es verifica | Estat |
 | --- | --- | --- | --- |
-| S1 | Cap secret al repositori ni al navegador: les claus només viuen als secrets de GitHub Actions | Secret scanning i push protection actius; cerca al codi publicat | pendent |
-| S2 | Cada clau serveix per a una sola feina: la clau YouTube, limitada a YouTube Data API v3, lectura | Captura de la configuració de Google Cloud | pendent |
+| S1 | Cap secret al repositori ni al navegador: les claus només viuen als secrets de GitHub Actions | Secret scanning i push protection actius; cerca al codi publicat | en part: cap motiu de secret a l'historial (20/12: `AIza`, `ghp_`, `github_pat_`, `BEGIN`, `sk-`); falta activar secret scanning i push protection en passar a públic ([pas a pas](PASSOS-PROPIETARI.md)) |
+| S2 | Cada clau serveix per a una sola feina: la clau YouTube, limitada a YouTube Data API v3, lectura | Captura de la configuració de Google Cloud | verificat pel propietari, 17/12 (restricció: YouTube Data API v3) |
 | S3 | Drets mínims de l'Action: lectura del repositori, escriptura a Pages, res més | Relectura dels workflows | provat: `eines/verifica-workflows.js`, a cada execució |
 | S4 | Les actions de GitHub fixades per empremta (SHA), no per etiqueta | `eines/verifica-workflows.js` | provat: `eines/verifica-workflows.js`, a cada execució |
 | S5 | Política de seguretat del contingut estricta: scripts, estils i imatges del mateix web; marcs només `youtube-nocookie.com` | Prova sobre la capçalera; cap recurs extern en obrir la pàgina | provat: `proves/construeix.test.js`, `proves/actualitza.test.js` |
@@ -19,8 +19,8 @@ verificació final de cada criteri es fa igualment a la fase 5.
 | S7 | Només enllaços `https:` | Proves amb `javascript:`, `data:` i `http:` | provat: `proves/text.test.js`, `proves/comu.test.js`, `proves/fonts.test.js` |
 | S8 | Cada font es llegeix amb mida màxima, temps màxim i esquema verificat | Proves amb resposta massa llarga, lenta o mal formada | provat: `proves/comu.test.js` |
 | S9 | Una font que falla conserva les últimes dades bones i no atura la publicació | Prova que simula una font fora de línia | provat: `proves/actualitza.test.js` |
-| S10 | Cap rastrejador, cap galeta, cap petició a tercers sense clic; un vídeo de YouTube només es carrega en clicar | Inspecció de xarxa d'una visita | en part: `proves/portal.test.js`; inspecció de xarxa del 17/12 sense cap petició externa; falta la revisió final |
-| S11 | Dades personals: només el que les fonts ja publiquen; noms d'informants de «Memòria» només amb l'acord de Ràdio Arrels | Llista de camps publicats, revisada pel propietari | en part: noms de «Memòria» amagats (`proves/fonts.test.js`); falta la revisió del propietari |
+| S10 | Cap rastrejador, cap galeta, cap petició a tercers sense clic; un vídeo de YouTube només es carrega en clicar | Inspecció de xarxa d'una visita | verificat 20/12 i, amb la carta nova, 21/12: 9 pàgines del web construït + portal (capa, fitxa, previsualització) amb Chromium: 0 peticions a tercers i 0 galetes; després del clic ▶, només `youtube-nocookie.com`. `proves/portal.test.js` a cada execució |
+| S11 | Dades personals: només el que les fonts ja publiquen; noms d'informants de «Memòria» només amb l'acord de Ràdio Arrels | Llista de camps publicats, revisada pel propietari | en part: noms de «Memòria» amagats, també sense dos punts (`proves/fonts.test.js`); fitxes de «Què fas?», GuiaCatNord i Ràdio Arrels revisades pel propietari el 20/12 (`NOTES.md` §5); falten TVallespir i Singlantana |
 | S12 | Un poble proposat automàticament porta «a validar» fins que una persona el confirma a `lloc/validacions.json` | Prova sobre el fitxer de validació | provat: `proves/poble.test.js`, `proves/actualitza.test.js` |
-| S13 | L'edició del blog (Pages CMS) només per a comptes GitHub nomenats, amb doble autenticació obligatòria | Configuració del compte i del repositori | pendent |
-| S14 | Domini protegit: bloqueig al registrador, domini verificat a GitHub Pages, HTTPS obligatori | Captura de la configuració | pendent |
+| S13 | L'edició del blog (Pages CMS) només per a comptes GitHub nomenats, amb doble autenticació obligatòria | Configuració del compte i del repositori | pendent: [pas a pas](PASSOS-PROPIETARI.md) |
+| S14 | Domini protegit: bloqueig al registrador, domini verificat a GitHub Pages, HTTPS obligatori | Captura de la configuració | pendent: [pas a pas](PASSOS-PROPIETARI.md) |

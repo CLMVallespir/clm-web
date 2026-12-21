@@ -1,5 +1,6 @@
 // ---------------------------------------------------------------------------
 // PORTAL «Catalunya Nord viva» — mapa, capes, fitxa de poble, previsualització
+// Aquí només es dibuixa; què es mostra ho decideix portal-regles.js.
 //
 // Llegeix /portal/dades.json (fet cada nit per eines/actualitza.js i
 // eines/construeix.js). Regles que no es toquen:
@@ -13,24 +14,14 @@
 (function () {
   'use strict';
 
-  var CAPES = [
-    { k: 'agenda', ca: 'Agenda', fr: 'Agenda', font: 'Què fas?', arxiu: false },
-    { k: 'actualitat', ca: 'Actualitat', fr: 'Actualité', font: 'Ràdio Arrels', arxiu: false },
-    { k: 'aprendre', ca: 'Aprendre', fr: 'Apprendre', font: 'cursos i escoles', arxiu: false },
-    { k: 'en-catala', ca: 'En català', fr: 'En catalan', font: 'comerços', arxiu: false },
-    { k: 'memoria', ca: 'Memòria', fr: 'Mémoire', font: 'TVallespir', arxiu: true },
-    { k: 'podcasts', ca: 'Pòdcasts', fr: 'Podcasts', font: 'Ràdio Arrels', arxiu: true },
-    { k: 'musica', ca: 'Música', fr: 'Musique', font: 'Singlantana Sound', arxiu: true },
-  ];
+  var R = window.ReglesPortal; // què es mostra: portal-regles.js
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var MAX = 6; // elements per secció abans de «Veure'n més»
 
   var actives = {};
-  CAPES.forEach(function (c) { actives[c.k] = !c.arxiu; }); // D-05
 
   var D = null;           // dades.json
-  var perPoble = {};      // INSEE -> elements
-  var senseePoble = [];   // elements sense poble
+  var quants = {};        // INSEE -> elements actius
   var actual = '';        // poble obert ('' = tot el país)
 
   var mapa = document.getElementById('mapa');
@@ -67,7 +58,7 @@
     if (x.imatge && /^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(x.imatge)) {
       var i = el('img'); i.src = '/' + x.imatge; i.alt = ''; i.loading = 'lazy'; return i;
     }
-    return el('span', 'sense-imatge', '✦');
+    return el('span', 'sense-imatge', x.capa === 'podcasts' ? '🎙' : '✦');
   }
 
   // --- capes ------------------------------------------------------------------
@@ -77,12 +68,12 @@
     [['Avui', "Aujourd'hui", false], ['Arxius', 'Archives', true]].forEach(function (g) {
       var grup = el('div', 'grup-capes');
       var t = el('span', 'grup-nom', g[0]); t.appendChild(el('span', 'fr-petit', g[1])); grup.appendChild(t);
-      CAPES.filter(function (c) { return c.arxiu === g[2]; }).forEach(function (c) {
+      D.capes.filter(function (c) { return c.arxiu === g[2]; }).forEach(function (c) {
         var b = el('button', 'capa'); b.type = 'button'; b.dataset.capa = c.k;
         b.setAttribute('aria-pressed', actives[c.k] ? 'true' : 'false');
         b.appendChild(el('i'));
         b.appendChild(document.createTextNode(c.ca + ' '));
-        b.appendChild(el('small', '', c.font + ' · ' + compta(c.k)));
+        b.appendChild(el('small', '', c.credit + ' · ' + compta(c.k)));
         grup.appendChild(b);
       });
       capes.appendChild(grup);
@@ -96,13 +87,11 @@
   });
 
   // --- mapa -------------------------------------------------------------------
-  function punts(insee) {
-    return (perPoble[insee] || []).filter(function (e) { return actives[e.capa]; }).length;
-  }
   function pintaCercles() {
     cercles.replaceChildren();
+    quants = R.compta(D, actives);
     Object.keys(D.pobles).forEach(function (insee) {
-      var n = punts(insee); var c = D.pobles[insee].c;
+      var n = quants[insee]; var c = D.pobles[insee].c;
       if (!n || !c) return;
       var k = document.createElementNS(SVG, 'circle');
       k.setAttribute('cx', c[0]); k.setAttribute('cy', c[1]);
@@ -125,7 +114,7 @@
   mapa.addEventListener('mousemove', function (ev) {
     var p = ev.target.closest('path[data-poble]');
     if (!p || !D) { etiqueta.hidden = true; return; }
-    var r = mapa.parentNode.getBoundingClientRect(); var n = punts(p.dataset.poble);
+    var r = mapa.parentNode.getBoundingClientRect(); var n = quants[p.dataset.poble];
     etiqueta.textContent = nomPoble(p.dataset.poble) + (n ? ' · ' + n : '');
     etiqueta.hidden = false;
     etiqueta.style.left = (ev.clientX - r.left + 12) + 'px';
@@ -134,12 +123,12 @@
   mapa.addEventListener('mouseleave', function () { etiqueta.hidden = true; });
 
   // --- fitxa ------------------------------------------------------------------
-  function seccio(titol, subtitol, elements, pinta, buit) {
-    if (!elements.length && !buit) return null;
+  function seccio(x) {
+    var elements = x.elements; var pinta = TARGETES[x.targeta];
     var s = el('section', 'bloc-fitxa');
-    var h = el('h3'); h.appendChild(el('b', '', titol)); h.appendChild(el('span', '', subtitol + ' · ' + elements.length)); s.appendChild(h);
-    if (!elements.length) { s.appendChild(el('p', 'buit', buit)); return s; }
-    var cos = el('div', elements[0].capa === 'agenda' || elements[0].font === 'Què fas?' ? 'llista' : 'mur');
+    var h = el('h3'); h.appendChild(el('b', '', x.titol)); h.appendChild(el('span', '', x.subtitol + ' · ' + elements.length)); s.appendChild(h);
+    if (!elements.length) { s.appendChild(el('p', 'buit', x.buit)); return s; }
+    var cos = el('div', x.targeta === 'cartell' ? 'llista' : 'mur');
     elements.slice(0, MAX).forEach(function (x) { cos.appendChild(pinta(x)); });
     s.appendChild(cos);
     if (elements.length > MAX) {
@@ -149,7 +138,7 @@
     }
     return s;
   }
-  function avalida(x) { return x.poble_estat === 'proposat' ? el('span', 'a-validar', 'a validar') : null; }
+  function avalida(x) { return R.aValidar(x) ? el('span', 'a-validar', 'a validar') : null; }
   function cartell(x) { // estil «Què fas?»: cartell inclinat + banderola
     var b = el('button', 'cartell'); b.type = 'button';
     var p = el('span', 'cartell-imatge'); p.appendChild(imatge(x));
@@ -179,22 +168,7 @@
     li.addEventListener('click', function () { mostra(x); });
     return li;
   }
-  function seccions(llista, general) {
-    var de = function (k) { return actives[k] ? llista.filter(function (e) { return e.capa === k; }) : []; };
-    var out = [];
-    if (actives.agenda) out.push(seccio("Què s'hi fa", 'Què fas?', de('agenda'), cartell, general ? '' : 'Cap activitat anunciada ara per ara.'));
-    if (actives.actualitat) out.push(seccio('Actualitat', 'Ràdio Arrels', de('actualitat'), vinyeta, ''));
-    if (actives.aprendre) {
-      var a = de('aprendre');
-      out.push(seccio('Aprendre el català', 'cursos', a.filter(function (e) { return e.font === 'Què fas?'; }), cartell, ''));
-      out.push(seccio('Escoles', 'ensenyament en català · OPLC', a.filter(function (e) { return e.font !== 'Què fas?'; }), linia, ''));
-    }
-    if (actives['en-catala']) out.push(seccio("T'atenen en català", 'GuiaCatNord', de('en-catala'), linia, ''));
-    if (actives.memoria) out.push(seccio('Memòria oral', 'TVallespir', de('memoria'), vinyeta, ''));
-    if (actives.podcasts) out.push(seccio('Pòdcasts', 'Ràdio Arrels', de('podcasts'), vinyeta, ''));
-    if (actives.musica) out.push(seccio('Música', 'Singlantana Sound', de('musica'), vinyeta, ''));
-    return out.filter(Boolean);
-  }
+  var TARGETES = { cartell: cartell, vinyeta: vinyeta, linia: linia };
   function obre(insee) {
     actual = D && D.pobles[insee] ? insee : '';
     marca(actual); pintaCercles();
@@ -208,26 +182,17 @@
     fitxa.appendChild(el('h2', '', p.ca));
     var fr = el('p', 'fr', p.fr); fr.lang = 'fr'; fitxa.appendChild(fr);
     if (p.gent) { var g = el('p', 'gentilici'); g.appendChild(el('b', '', 'Gentilici · ')); g.appendChild(document.createTextNode(p.gent)); fitxa.appendChild(g); }
-    var s = seccions(perPoble[actual] || [], false);
+    var s = R.seccions(D, actives, actual, avui());
     if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble.'));
-    s.forEach(function (x) { fitxa.appendChild(x); });
+    s.forEach(function (x) { fitxa.appendChild(seccio(x)); });
   }
   function tot() {
     fitxa.appendChild(el('p', 'comarca', 'Tot el país'));
     fitxa.appendChild(el('h2', '', 'Tota Catalunya Nord'));
     fitxa.appendChild(el('p', '', "Clica un poble per veure'n la fitxa. Aquí, les properes activitats i el que encara no té poble."));
     var fr = el('p', 'fr', "Cliquez sur un village. Ici, les prochaines activités et ce qui concerne tout le pays."); fr.lang = 'fr'; fitxa.appendChild(fr);
-    var t = avui();
-    var dies = function (x) { return x.data_fi ? (new Date(x.data_fi) - new Date(x.data_inici)) / 864e5 : 0; };
-    if (actives.agenda) {
-      var properes = D.elements.filter(function (x) { return x.capa === 'agenda' && !x.periodicitat && x.imatge && x.data_inici >= t && dies(x) <= 5; })
-        .sort(function (a, b) { return a.data_inici < b.data_inici ? -1 : 1; });
-      var s0 = seccio('Properes activitats', 'Què fas? · tot el país', properes, cartell, '');
-      if (s0) fitxa.appendChild(s0);
-    }
-    var s = seccions(senseePoble.filter(function (x) { return x.capa !== 'agenda'; }), true);
-    s.forEach(function (x) { fitxa.appendChild(x); });
-    if (!actives.memoria && !actives.podcasts && !actives.musica) {
+    R.seccions(D, actives, '', avui()).forEach(function (x) { fitxa.appendChild(seccio(x)); });
+    if (!D.capes.some(function (c) { return c.arxiu && actives[c.k]; })) {
       fitxa.appendChild(el('p', 'buit', "Activa les capes d'arxiu per veure aquí la memòria, els pòdcasts i la música."));
     }
   }
@@ -258,7 +223,7 @@
     if (x.categoria && x.capa !== 'agenda') cos.appendChild(el('p', 'pl', x.categoria));
     if (x.descripcio_ca) cos.appendChild(el('p', '', x.descripcio_ca));
     if (x.descripcio_fr) { var f = el('p', 'fr', x.descripcio_fr); f.lang = 'fr'; cos.appendChild(f); }
-    if (x.poble_estat === 'proposat') cos.appendChild(el('p', 'nota-validar', 'Poble proposat automàticament: a validar. · Village proposé automatiquement : à valider.'));
+    if (R.aValidar(x)) cos.appendChild(el('p', 'nota-validar', 'Poble proposat automàticament: a validar. · Village proposé automatiquement : à valider.'));
     var accions = el('div', 'previa-accions');
     var url = segura(x.url);
     if (url) {
@@ -287,10 +252,7 @@
   // --- inici ------------------------------------------------------------------
   fetch('/portal/dades.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (dades) {
     D = dades;
-    D.elements.forEach(function (e) {
-      if (e.poble && D.pobles[e.poble]) (perPoble[e.poble] = perPoble[e.poble] || []).push(e);
-      else senseePoble.push(e);
-    });
+    actives = R.activesPerDefecte(D.capes);
     var noms = document.getElementById('noms-pobles');
     Object.keys(D.pobles).map(function (k) { return D.pobles[k].ca; }).sort(function (a, b) { return a.localeCompare(b, 'ca'); })
       .forEach(function (n) { var o = document.createElement('option'); o.value = n; noms.appendChild(o); });

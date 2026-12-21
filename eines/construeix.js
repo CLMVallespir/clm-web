@@ -21,19 +21,9 @@ const { escapa, urlSegura, imatgeSegura } = require('./text');
 const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
 const { dadesPortal } = require('./portal');
+const { credits } = require('../fonts-dades');
 
 const ARREL = path.join(__dirname, '..');
-
-// El menú del web: ruta, català, francès.
-const MENU = [
-  ['/', 'Inici', 'Accueil'],
-  ['/qui-sem/', 'Qui sem?', 'Qui sommes-nous ?'],
-  ['/tele/', 'TVallespir', 'TVallespir'],
-  ['/mm/', 'Mar i Muntanya', 'Mar i Muntanya'],
-  ['/agenda/', 'Què fas?', 'Agenda'],
-  ['/catalunya-nord-viva/', 'Catalunya Nord viva', 'Catalogne Nord vivante'],
-  ['/blog/', 'Blog', 'Blog'],
-];
 
 const MESOS_CA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
 const MESOS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -86,8 +76,9 @@ function llegeixArticles(carpeta) {
 
 // --- Peces de pàgina ----------------------------------------------------------
 
-function menu(rutaActual) {
-  return MENU.map(([ruta, ca, fr]) => {
+/** El menú: les pàgines de web/pagines.json que porten «menu», en el mateix ordre. */
+function menu(pagines, rutaActual) {
+  return pagines.filter((p) => p.menu).map(({ ruta, menu: { ca, fr } }) => {
     const actual = ruta === '/' ? rutaActual === '/' : rutaActual.startsWith(ruta);
     return `<li><a href="${ruta}"${actual ? ' aria-current="page"' : ''}><span class="menu-ca">${escapa(ca)}</span>` +
       (fr !== ca ? `<span class="menu-fr" lang="fr">${escapa(fr)}</span>` : '') + '</a></li>';
@@ -161,7 +152,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
     titol: escapa(titol),
     descripcio: escapa(descripcio),
     ruta: escapa(ruta),
-    menu: menu(ruta),
+    menu: menu(pagines, ruta),
     cos,
   });
 
@@ -173,6 +164,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
       'darrers-articles': llistaArticles(articles.slice(0, 3)),
       'tots-els-articles': llistaArticles(articles),
       mapa: portal.svg,
+      credits: escapa(credits()),
     });
     escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos));
   }
@@ -192,7 +184,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
   }
 
   // 5. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
   // 6. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)
@@ -215,4 +207,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { construeix, llegeixArticles, dataLlegible, menu };
+module.exports = { construeix, llegeixArticles, dataLlegible };

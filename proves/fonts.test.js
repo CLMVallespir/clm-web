@@ -106,3 +106,18 @@ test('S1: la clau de YouTube no surt mai a l\'adreça', async () => {
   assert.strictEqual(vistes[0][1]['X-Goog-Api-Key'], 'CLAU-SECRETA');
   await assert.rejects(youtube.llegeixTVallespir({ clau: '' }), /falta la clau/);
 });
+
+test('Revisió fase 5: trampes S11 i D-08', () => {
+  const fila = (num, prog, titol) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1"><span>Dv</span> 10/12/2026 12:00</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
+  const r = radioarrels.interpretaPodcasts(fila(3, 'Memòria', 'Nom Cognom, pastor a Serrallonga'), '2026-12-17');
+  assert.strictEqual(r[0].titol, 'Memòria');
+  assert.strictEqual(r[0].imatge_font, 'https://www.radioarrels.cat/img/700/700/4091/force');
+  assert.ok(!JSON.stringify(r[0]).includes('Cognom'));
+  const abans = radioarrels.interpretaPodcasts(fila(4, 'Memòria', 'Nom Cognom: pastor a Serrallonga'), '2026-12-17');
+  assert.strictEqual(abans[0].titol, 'Memòria'); // el nom davant dels dos punts
+  const v = (id, title, description) => ({ snippet: { title, description, publishedAt: '2026-10-01T00:00:00Z', resourceId: { videoId: id }, thumbnails: { medium: { url: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` } } } });
+  const ss = youtube.interpretaSinglantana([
+    { llista: { id: 'PL9', snippet: { title: 'Grup C' } }, videos: [v('c1', 'Cançó', 'Gravació enregistrada a Elna, carrer de la Pau')] },
+  ]);
+  assert.strictEqual(ss[0].poble, undefined);
+});

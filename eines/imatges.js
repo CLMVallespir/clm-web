@@ -15,8 +15,9 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { baixa } = require('../fonts-dades/comu');
+const { origensImatges } = require('../fonts-dades');
 
-const ORIGENS = ['res.cloudinary.com', 'i.ytimg.com', 'www.radioarrels.cat', 'guiacatnord.cat'];
+const ORIGENS = origensImatges(); // «imatges» de cada font, a fonts-dades/index.js
 const MIDA = 800 * 1024;
 
 function tipus(bytes) {
@@ -34,7 +35,7 @@ const FALLADES_MAX = 3; // després de 3 errors seguits, un origen es deixa per 
 async function miniatura(url, carpeta, baixaFn = baixa, fallades = new Map()) {
   let origen;
   try { origen = new URL(url); } catch (e) { return ''; }
-  if (origen.protocol !== 'https:' || !ORIGENS.includes(origen.hostname)) return '';
+  if (origen.protocol !== 'https:' || !ORIGENS.has(origen.hostname)) return '';
   const base = empremta(url);
   const existent = ['jpg', 'png', 'webp'].map((x) => `${base}.${x}`).find((f) => fs.existsSync(path.join(carpeta, f)));
   if (existent) return `imatges/${existent}`;

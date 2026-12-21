@@ -15,33 +15,27 @@
 
 const fs = require('fs');
 const path = require('path');
-const quefas = require('../fonts-dades/quefas');
-const oplc = require('../fonts-dades/oplc');
-const guiacatnord = require('../fonts-dades/guiacatnord');
-const radioarrels = require('../fonts-dades/radioarrels');
-const youtube = require('../fonts-dades/youtube');
+const { FONTS, TOPONIMIA } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
 
 const ARREL = path.join(__dirname, '..');
 
-// nom del fitxer, funció de lectura, i si els elements s'acumulen d'una nit a l'altra
-const FONTS = [
-  { nom: 'quefas', llegeix: quefas.llegeix },
-  { nom: 'oplc-ensenyament', llegeix: oplc.llegeix },
-  { nom: 'guiacatnord', llegeix: guiacatnord.llegeix },
-  { nom: 'radioarrels-noticies', llegeix: radioarrels.llegeixNoticies },
-  { nom: 'radioarrels-podcasts', llegeix: radioarrels.llegeixPodcasts, acumula: true },
-  { nom: 'tvallespir', llegeix: youtube.llegeixTVallespir },
-  { nom: 'singlantana', llegeix: youtube.llegeixSinglantana },
-];
+// Les fonts que no es publiquen de moment: «espera: true» a fonts-dades/index.js.
+const EN_ESPERA = [...FONTS, TOPONIMIA].filter((f) => f.espera).map((f) => f.nom);
 
 const llegeixJson = (f, perDefecte) => {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return perDefecte; }
 };
+
+/** L'estat d'una font després d'una lectura; oblida si abans era en espera. */
+function nouEstat(anterior, canvis) {
+  const { en_espera, ...resta } = anterior || {};
+  return { ...resta, ...canvis };
+}
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
-async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toISOString().slice(0, 10), toponimia = oplc.llegeixToponimia, baixaImatge } = {}) {
+async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = TOPONIMIA.llegeix, baixaImatge } = {}) {
   const dades = path.join(arrel, 'dades');
   fs.mkdirSync(dades, { recursive: true });
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
@@ -51,6 +45,11 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
 
   for (const font of fonts) {
     const fitxer = path.join(dades, `${font.nom}.json`);
+    if (enEspera.includes(font.nom)) {
+      fs.rmSync(fitxer, { force: true });
+      estat[font.nom] = { en_espera: true };
+      continue;
+    }
     const anterior = llegeixJson(fitxer, null);
     try {
       let elements = await font.llegeix({ avui });
@@ -59,26 +58,40 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
         for (const e of elements) junts.set(e.id, e);
         elements = [...junts.values()];
       }
+      if (font.neteja) elements = elements.map(font.neteja);
       desaJson(fitxer, { font: font.nom, llegit: ara, elements });
-      estat[font.nom] = { ...(estat[font.nom] || {}), darrera_lectura_bona: ara, elements: elements.length, error: '' };
+      estat[font.nom] = nouEstat(estat[font.nom], { darrera_lectura_bona: ara, elements: elements.length, error: '' });
     } catch (e) {
-      estat[font.nom] = { ...(estat[font.nom] || {}), error: String(e.message).slice(0, 300), data_error: ara };
+      estat[font.nom] = nouEstat(estat[font.nom], { error: String(e.message).slice(0, 300), data_error: ara });
       console.log(`::warning title=Font ${font.nom}::${String(e.message).slice(0, 300)} (es conserven les dades del ${anterior ? anterior.llegit.slice(0, 10) : 'cap dia: no n\'hi ha'})`);
     }
     const actual = llegeixJson(fitxer, null);
-    if (actual) tots.push(...actual.elements);
+    // també si avui la lectura ha fallat i es fan servir les dades desades
+    if (actual) tots.push(...(font.neteja ? actual.elements.map(font.neteja) : actual.elements));
   }
 
   // Noms i gentilicis de cada poble (OPLC), amb la mateixa regla S9.
-  try {
-    desaJson(path.join(dades, 'toponimia.json'), await toponimia());
-    estat.toponimia = { darrera_lectura_bona: ara, error: '' };
-  } catch (e) {
-    estat.toponimia = { ...(estat.toponimia || {}), error: String(e.message).slice(0, 300), data_error: ara };
-    console.log(`::warning title=Font toponimia::${String(e.message).slice(0, 300)}`);
+  if (enEspera.includes('toponimia')) {
+    fs.rmSync(path.join(dades, 'toponimia.json'), { force: true });
+    estat.toponimia = { en_espera: true };
+  } else {
+    try {
+      desaJson(path.join(dades, 'toponimia.json'), await toponimia());
+      estat.toponimia = { darrera_lectura_bona: ara, error: '' };
+    } catch (e) {
+      estat.toponimia = nouEstat(estat.toponimia, { error: String(e.message).slice(0, 300), data_error: ara });
+      console.log(`::warning title=Font toponimia::${String(e.message).slice(0, 300)}`);
+    }
   }
 
-  const validats = tots.map((e) => aplicaValidacio(e, validacions));
+  const validats = tots.map((e) => {
+    try {
+      return aplicaValidacio(e, validacions);
+    } catch (error) { // un codi mal escrit no atura la nit: l'element es queda «a validar»
+      console.log(`::warning title=Validacions::${error.message}`);
+      return e;
+    }
+  });
   const amb = await posaMiniatures(validats, path.join(arrel, 'imatges'), baixaImatge);
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
   desaJson(path.join(dades, 'estat.json'), estat);
@@ -88,8 +101,8 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = new Date().toIS
 if (require.main === module) {
   actualitza().then(({ elements, estat }) => {
     console.log(`Fet: ${elements} elements.`);
-    for (const [nom, e] of Object.entries(estat)) console.log(`  ${e.error ? '✗' : '✓'} ${nom}${e.error ? ': ' + e.error : ` (${e.elements ?? ''})`}`);
+    for (const [nom, e] of Object.entries(estat)) console.log(e.en_espera ? `  ⏸ ${nom}: en espera, no es publica` : `  ${e.error ? "✗" : "✓"} ${nom}${e.error ? ": " + e.error : ` (${e.elements ?? ""})`}`);
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 
-module.exports = { actualitza, FONTS };
+module.exports = { actualitza };

@@ -30,7 +30,7 @@ test('el portal es fa amb mapa, dades i miniatures', () => {
     { id: 'a:4', capa: 'memoria', font: 'TVallespir', titol: 'Sense fitxer', imatge: 'imatges/fedcba9876543210.jpg' },
   ]);
   const html = fs.readFileSync(path.join(t, '_site', 'catalunya-nord-viva', 'index.html'), 'utf8');
-  assert.strictEqual((html.match(/<path d="M/g) || []).length, 226);
+  assert.strictEqual((html.match(/<path d="M[^"]*" data-poble=/g) || []).length, 226); // els municipis (no les icones del peu)
   assert.ok(html.includes('aria-label="Ceret"'));
   const d = JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8'));
   assert.deepStrictEqual(d.elements.map((e) => e.id), ['a:1', 'a:3', 'a:4']); // l'acte passat no hi és
@@ -49,11 +49,27 @@ test('el portal es construeix encara que no hi hagi dades (abans de la primera n
 });
 
 test('S6/S10: portal.js no fa servir HTML i només carrega YouTube sense galetes, després d\'un clic', () => {
-  const codi = fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8').replace(/(^|\s)\/\/\s.*$/gm, '');
+  const codi = ['portal.js', 'portal-regles.js'].map((f) => fs.readFileSync(path.join(ARREL, 'web', f), 'utf8')).join('\n').replace(/(^|\s)\/\/\s.*$/gm, '');
   for (const perill of ['.innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'setAttribute(\'style']) {
     assert.ok(!codi.includes(perill), `portal.js conté ${perill}`);
   }
   const adreces = codi.match(/https:\/\/[a-z0-9.\-]+/g) || [];
   assert.deepStrictEqual([...new Set(adreces)].sort(), ['https://www.youtube-nocookie.com']);
   assert.ok(/addEventListener\('click', function \(\) \{ \/\/ S10|createElement\('iframe'\)/.test(fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8')));
+});
+
+test('capes.json: cada capa té seccions que portal.js sap pintar', () => {
+  const { capes } = require('../web/capes.json');
+  const codi = fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8');
+  for (const c of capes) {
+    assert.ok(c.k && c.ca && c.fr && c.credit && typeof c.arxiu === 'boolean' && typeof c.caduca === 'boolean', c.k);
+    assert.ok(c.seccions.length > 0, c.k);
+    for (const s of c.seccions) assert.ok(s.titol && codi.includes(`${s.targeta}: ${s.targeta}`), `${c.k}: ${s.targeta}`);
+  }
+});
+
+test('nom francès dels pobles', () => {
+  const { fitxesPobles } = require('../eines/portal');
+  const p = fitxesPobles();
+  assert.deepStrictEqual([p['66105'].fr, p['66136'].fr, p['66150'].fr], ['Matemale', 'Perpignan', 'Prats-de-Mollo-la-Preste']);
 });

@@ -23,6 +23,11 @@ test('S6/S7: validaElement neteja i refusa', () => {
   assert.throws(() => validaElement({ ...base, titol: '<b></b>' }), /falta el títol/);
 });
 
+test('una font sense secció a la seva capa és un error, no un element invisible', () => {
+  assert.throws(() => validaElement({ ...base, capa: 'aprendre', font: 'Acadèmia' }), /cap secció per a la font/);
+  assert.ok(validaElement({ ...base, capa: 'aprendre', font: 'OPLC' }));
+});
+
 test('S9: una lectura buida o amb ids repetits és un error, no una llista a mitges', () => {
   assert.throws(() => validaLlista([], 'Prova'), /cap element/);
   assert.throws(() => validaLlista([base, base], 'Prova'), /id repetit/);
