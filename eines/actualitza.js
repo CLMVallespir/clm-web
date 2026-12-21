@@ -15,33 +15,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const quefas = require('../fonts-dades/quefas');
-const oplc = require('../fonts-dades/oplc');
-const guiacatnord = require('../fonts-dades/guiacatnord');
-const radioarrels = require('../fonts-dades/radioarrels');
-const youtube = require('../fonts-dades/youtube');
+const { FONTS, TOPONIMIA } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
 
 const ARREL = path.join(__dirname, '..');
 
-// Fonts que no es publiquen fins a l'acord escrit de reutilització. Per tornar
-// a publicar-ne una, treu-la d'aquesta llista. Les seves dades desades s'esborren.
-const EN_ESPERA = ['oplc-ensenyament', 'toponimia']; // OPLC (decisió del propietari, 20/12/2026)
-
-// nom:     fitxer dades/<nom>.json
-// llegeix: funció de lectura
-// acumula: els elements se sumen d'una nit a l'altra
-// neteja:  es torna a aplicar als elements desats altres nits (S11)
-const FONTS = [
-  { nom: 'quefas', llegeix: quefas.llegeix },
-  { nom: 'oplc-ensenyament', llegeix: oplc.llegeix },
-  { nom: 'guiacatnord', llegeix: guiacatnord.llegeix },
-  { nom: 'radioarrels-noticies', llegeix: radioarrels.llegeixNoticies },
-  { nom: 'radioarrels-podcasts', llegeix: radioarrels.llegeixPodcasts, acumula: true, neteja: radioarrels.amagaNoms },
-  { nom: 'tvallespir', llegeix: youtube.llegeixTVallespir },
-  { nom: 'singlantana', llegeix: youtube.llegeixSinglantana },
-];
+// Les fonts que no es publiquen de moment: «espera: true» a fonts-dades/index.js.
+const EN_ESPERA = [...FONTS, TOPONIMIA].filter((f) => f.espera).map((f) => f.nom);
 
 const llegeixJson = (f, perDefecte) => {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return perDefecte; }
@@ -54,7 +35,7 @@ function nouEstat(anterior, canvis) {
 }
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
-async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = oplc.llegeixToponimia, baixaImatge } = {}) {
+async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = TOPONIMIA.llegeix, baixaImatge } = {}) {
   const dades = path.join(arrel, 'dades');
   fs.mkdirSync(dades, { recursive: true });
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
@@ -124,4 +105,4 @@ if (require.main === module) {
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 
-module.exports = { actualitza, FONTS, EN_ESPERA };
+module.exports = { actualitza };

@@ -72,14 +72,14 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 
 | Carpeta | Paper |
 | --- | --- |
-| `fonts-dades/` | un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
+| `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
 | `imatges/` | miniatures generades a la construcció |
-| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal.js`, `capes.json`: la definició de les capes) |
+| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `capes.json`: les capes); `pagines.json`: pàgines i menú |
 | `content/blog/` | articles en Markdown (els escriu Pages CMS) |
 | `eines/` | `construeix.js`, `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |
-| `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md` |
+| `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md`, `CAPTURES.md` |
 
 Proves: `node --test` (troba tots els `proves/*.test.js`; amb Node 22, `node --test proves/` no funciona).
 Lectura de les fonts: `node eines/actualitza.js` → `dades/`, `imatges/` (en local, amb proxy: `NODE_USE_ENV_PROXY=1`).

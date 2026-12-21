@@ -111,7 +111,7 @@ test('S11: un nom de «Memòria» desat una altra nit no surt, ni si avui la fon
 }));
 
 test('S11: la font real de pòdcasts passa pel filtre de noms', () => {
-  const { FONTS } = require('../eines/actualitza');
+  const { FONTS } = require('../fonts-dades');
   assert.strictEqual(typeof FONTS.find((f) => f.nom === 'radioarrels-podcasts').neteja, 'function');
 });
 

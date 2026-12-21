@@ -30,7 +30,7 @@
 - **21/12/2026 · carta gràfica i segona revisió.** Maqueta «el teixit» validada
   pel propietari i integrada (D-24). Revisió del codi en tres lectures (errors,
   normes, especificació) i de l'arquitectura (§7); correccions amb prova.
-  58 proves verdes. S10 tornat a verificar amb la carta nova.
+  69 proves verdes. S10 tornat a verificar amb la carta nova.
 
 ## 2. Decisions en vigor
 
@@ -91,7 +91,7 @@
   espera: el propietari no té pressa.
 - **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
   escrit: no es llegeix ni es publica, i les dades desades s'esborren
-  (`EN_ESPERA` a `eines/actualitza.js`). GuiaCatNord i Singlantana Sound es
+  (`OPLC_EN_ESPERA` a `fonts-dades/index.js`). GuiaCatNord i Singlantana Sound es
   continuen publicant sense esperar l'acord escrit (propietari, 20/12).
 - **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
   `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
@@ -107,6 +107,9 @@
 - **D-25 · 21/12.** Les capes del portal es defineixen en un sol lloc,
   `web/capes.json`. Un element d'una font sense secció a la seva capa és un
   error de lectura d'aquella font, no un element invisible.
+- **D-26 · 21/12.** Una fitxa per font a `fonts-dades/index.js` (espera, crèdit,
+  servidors d'imatges). Una pàgina i el seu lloc al menú, a `web/pagines.json`.
+  Què mostra el portal, a `web/portal-regles.js`, provat sense navegador.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
@@ -219,15 +222,10 @@ buides (l'animació d'entrada les deixava transparents); títols `####` d'un
 article amb una altra lletra; captures de pantalla tallades per a qui té les
 animacions desactivades; regles CSS que no feia servir ningú.
 
-**Arquitectura.** Fet: §6.1, §6.4 (D-25) i §6.3. Queden com a propostes:
-1. Provar les regles del portal (D-05, D-21, S12) sense navegador: separar
-   «què es mostra» de «com es dibuixa» a `web/portal.js`.
-2. Una fitxa per font (nom, espera, crèdit, origen de les imatges): avui l'espera
-   és a `actualitza.js`, els crèdits a `portal.html` i els orígens a `imatges.js`.
-3. Una sola llista de pàgines (menú dins `pagines.json`).
-4. Les mides de les captures (`agenda-pc.jpg`, `mm-web-pagina.jpg`) no són
-   escrites enlloc.
-Descartat: ajuntar `llegeixJson` o `dins`/`dinsDe` (només mou codi).
+**Arquitectura.** Aplicat tot el que es proposava: §6.1, §6.3 i §6.4 (D-25),
+§6.5 i les quatre propostes d'aquesta revisió (D-26 i `docs/CAPTURES.md`).
+Descartat: ajuntar `llegeixJson` o `dins`/`dinsDe` (només mou codi), i les icones
+de les xarxes repetides al peu i a TVallespir (dues còpies d'HTML simple).
 
 **Límit conegut.** 76 pobles surten amb el mateix nom en francès que en català
 («Ceret»): la taula de «Què fas?» només en porta un. S'ha d'arreglar allà.

@@ -49,7 +49,7 @@ test('el portal es construeix encara que no hi hagi dades (abans de la primera n
 });
 
 test('S6/S10: portal.js no fa servir HTML i només carrega YouTube sense galetes, després d\'un clic', () => {
-  const codi = fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8').replace(/(^|\s)\/\/\s.*$/gm, '');
+  const codi = ['portal.js', 'portal-regles.js'].map((f) => fs.readFileSync(path.join(ARREL, 'web', f), 'utf8')).join('\n').replace(/(^|\s)\/\/\s.*$/gm, '');
   for (const perill of ['.innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'setAttribute(\'style']) {
     assert.ok(!codi.includes(perill), `portal.js conté ${perill}`);
   }
