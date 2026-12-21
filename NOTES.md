@@ -35,7 +35,7 @@
   de l'associació. Una clau per feina, només com a secret de GitHub.
 - **D-03 · 16/12.** Els 14 criteris de `docs/SEGURETAT.md`, aprovats abans del
   codi, són condició de publicació.
-- **D-04 · 16/12.** Carta gràfica de «Què fas?» per a tot el web (decisió del
+- **D-04 · 16/12 · substituïda per D-24.** Carta gràfica de «Què fas?» per a tot el web (decisió del
   propietari, que hi fa una excepció a la regla que la reservava a l'agenda).
 - **D-05 · 16/12.** Capes «Avui» (agenda, actualitat, aprendre, en català)
   actives per defecte; arxius (memòria TVallespir, pòdcasts, música) inactius.
@@ -91,6 +91,11 @@
 - **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
   `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
   micròfon.
+- **D-24 · 21/12.** Carta gràfica pròpia de CLM, «el teixit», validada pel
+  propietari (maqueta v2). Substitueix D-04. Fons blanc, franges de la tela
+  catalana, Young Serif + Figtree + Caveat Brush, icones de les xarxes (Simple
+  Icons), pantalles que passen soles a Mar i Muntanya i Què fas? (captures del
+  20/12). «Què fas?» conserva la seva carta al seu propi web.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense

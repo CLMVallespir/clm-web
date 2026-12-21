@@ -63,9 +63,10 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 - Un poble proposat automàticament porta «a validar» fins que una persona el
   confirma a `lloc/validacions.json` (S12).
 - Noms de lloc en català (`lloc/` porta la taula de pobles de «Què fas?»).
-- Català primer, francès a sota (Georgia cursiva). Carta gràfica de «Què fas?»:
-  blanc i negre, vermell `#b5121b` (clar) i or `#fcdd09` (fosc) només com a
-  accent, Fraunces + Montserrat.
+- Català primer, francès a sota (Figtree cursiva). Carta gràfica pròpia de CLM,
+  «el teixit» (D-24, validada; la capçalera de `web/estil.css` en porta els
+  colors): fons blanc (mai crema), franges de la tela catalana, Young Serif +
+  Figtree + Caveat Brush. No es retoca sense el propietari.
 
 ## 4. Estructura
 
