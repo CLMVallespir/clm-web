@@ -35,6 +35,22 @@ const dins = (bloc, etiqueta) => {
   return m ? m[1].replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '') : '';
 };
 
+/**
+ * S11: el nom de la persona entrevistada és al títol i a l'adreça llarga.
+ * Del títol només en queda «Memòria 239», i de l'adreça el número. S'aplica
+ * als pòdcasts llegits avui i també als desats altres nits (eines/actualitza.js).
+ */
+function amagaNoms(e) {
+  if (e.categoria !== 'Memòria' || MEMORIA_AMB_NOMS) return e;
+  const num = (String(e.titol).match(/^Memòria\s+(\d+)/) || [])[1];
+  return {
+    ...e,
+    titol: num ? `Memòria ${num}` : 'Memòria',
+    url: `${ARREL}/podcast/${e.id.replace('radioarrels:podcast-', '')}`,
+    imatge_font: IMATGE_MEMORIA,
+  };
+}
+
 function interpretaRss(xml) {
   if (!/<rss[\s>]/.test(xml)) throw new Error('Ràdio Arrels: el flux no és RSS');
   const elements = [];
@@ -70,31 +86,25 @@ function interpretaPodcasts(html, avui) {
   for (const [, url, num, cos] of html.matchAll(/<a class="link-secundari" href="(https:\/\/www\.radioarrels\.cat\/podcast\/(\d+)\/[a-z0-9\-]+)">([\s\S]*?)<\/a>/g)) {
     const cela = (n) => textPla((cos.match(new RegExp(`cell-${n}">([\\s\\S]*?)</(?:div|time)>`)) || [])[1] || '', 200);
     const programa = cela(2);
-    let titol = cela(3);
-    let enllac = url;
-    if (programa === 'Memòria' && !MEMORIA_AMB_NOMS) {
-      // «Memòria 239: Nom Cognom» -> «Memòria 239»; sense dos punts, cap risc: només «Memòria».
-      titol = titol.includes(':') ? titol.replace(/\s*:.*$/, '') : 'Memòria';
-      enllac = `${ARREL}/podcast/${num}`; // l'adreça llarga també porta el nom
-    }
+    const titol = cela(3);
     const d = (cos.match(/(\d{2})\/(\d{2})\/(\d{4})/) || []);
     let data = d[3] ? `${d[3]}-${d[2]}-${d[1]}` : '';
     if (data > limit) data = ''; // la web mostra algunes dates del 2028: millor cap data que una de falsa
     const poble = programa === 'Memòria' ? '' : proposaPoble(titol);
-    elements.push({
+    elements.push(amagaNoms({
       id: 'radioarrels:podcast-' + num,
       capa: 'podcasts',
       font: 'Ràdio Arrels',
       titol,
       categoria: programa,
       data_inici: data,
-      url: enllac,
+      url,
       // «Memòria»: la imatge del programa, amb Berenguer Ballester (propietari, 20/12).
       // Si l'adreça canvia, la baixada falla i el portal hi posa un micròfon.
       imatge_font: programa === 'Memòria' ? IMATGE_MEMORIA : undefined,
       poble,
       poble_estat: poble ? 'proposat' : undefined,
-    });
+    }));
   }
   return elements;
 }
@@ -110,4 +120,4 @@ async function llegeixPodcasts({ avui, pagines = PAGINES_PODCASTS } = {}) {
   return validaLlista([...new Map(tots.map((e) => [e.id, e])).values()], 'Ràdio Arrels pòdcasts');
 }
 
-module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, dataRss, MEMORIA_AMB_NOMS };
+module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, dataRss, amagaNoms, MEMORIA_AMB_NOMS };

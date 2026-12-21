@@ -1,0 +1,22 @@
+{
+  "_nota": "Les capes del portal, en l'ordre en què surten. És l'únic lloc on es defineixen: les llegeixen fonts-dades/comu.js (quines capes i fonts són vàlides), eines/portal.js (què caduca) i web/portal.js (botons i seccions de la fitxa). arxiu: inactiva per defecte (D-05). caduca: un element acabat ja no surt. targeta: cartell, vinyeta o linia. Una secció amb «font» només recull els elements d'aquella font.",
+  "capes": [
+    { "k": "agenda", "ca": "Agenda", "fr": "Agenda", "credit": "Què fas?", "arxiu": false, "caduca": true,
+      "seccions": [{ "titol": "Què s'hi fa", "subtitol": "Què fas?", "targeta": "cartell", "buit": "Cap activitat anunciada ara per ara." }] },
+    { "k": "actualitat", "ca": "Actualitat", "fr": "Actualité", "credit": "Ràdio Arrels", "arxiu": false, "caduca": false,
+      "seccions": [{ "titol": "Actualitat", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }] },
+    { "k": "aprendre", "ca": "Aprendre", "fr": "Apprendre", "credit": "cursos", "arxiu": false, "caduca": true,
+      "seccions": [
+        { "font": "Què fas?", "titol": "Aprendre el català", "subtitol": "cursos", "targeta": "cartell" },
+        { "font": "OPLC", "titol": "Escoles", "subtitol": "ensenyament en català · OPLC", "targeta": "linia" }
+      ] },
+    { "k": "en-catala", "ca": "En català", "fr": "En catalan", "credit": "comerços", "arxiu": false, "caduca": false,
+      "seccions": [{ "titol": "T'atenen en català", "subtitol": "GuiaCatNord", "targeta": "linia" }] },
+    { "k": "memoria", "ca": "Memòria", "fr": "Mémoire", "credit": "TVallespir", "arxiu": true, "caduca": false,
+      "seccions": [{ "titol": "Memòria oral", "subtitol": "TVallespir", "targeta": "vinyeta" }] },
+    { "k": "podcasts", "ca": "Pòdcasts", "fr": "Podcasts", "credit": "Ràdio Arrels", "arxiu": true, "caduca": false,
+      "seccions": [{ "titol": "Pòdcasts", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }] },
+    { "k": "musica", "ca": "Música", "fr": "Musique", "credit": "Singlantana Sound", "arxiu": true, "caduca": false,
+      "seccions": [{ "titol": "Música", "subtitol": "Singlantana Sound", "targeta": "vinyeta" }] }
+  ]
+}

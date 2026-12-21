@@ -21,7 +21,7 @@ que «Què fas?» (`CLMVallespir/agenda-catalogne-nord`).
 ```
 fonts (lectura sola)                       UNA SOLA ACTION, cada nit            GitHub Pages
   Què fas? events.json ─┐                  .github/workflows/actualitza.yml
-  OPLC (KML)            ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
+  OPLC (en espera)      ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
   GuiaCatNord           │    un mòdul        poble      miniatures    proves verdes                 │
   Ràdio Arrels          │    per font        validat    locals        o no es publica               ▼
   API YouTube ──────────┘    (clau = secret GitHub)                                          visitants, sense
@@ -75,11 +75,11 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `fonts-dades/` | un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
 | `imatges/` | miniatures generades a la construcció |
-| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal.js`) |
+| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal.js`, `capes.json`: la definició de les capes) |
 | `content/blog/` | articles en Markdown (els escriu Pages CMS) |
 | `eines/` | `construeix.js`, `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |
-| `docs/` | `SEGURETAT.md`, `ESQUEMA.md` |
+| `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md` |
 
 Proves: `node --test` (troba tots els `proves/*.test.js`; amb Node 22, `node --test proves/` no funciona).
 Lectura de les fonts: `node eines/actualitza.js` → `dades/`, `imatges/` (en local, amb proxy: `NODE_USE_ENV_PROXY=1`).

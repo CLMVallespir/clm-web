@@ -1,5 +1,5 @@
 /* ==========================================================================
-   clm.cat — carta gràfica pròpia de CLM, «el teixit» (D-24, 20/12/2026)
+   clm.cat — carta gràfica pròpia de CLM, «el teixit» (D-24)
 
    La idea: CLM teixeix. Les franges de la tela catalana del Vallespir
    (Sant Llorenç de Cerdans) cusen les seccions; una mà escriu algunes
@@ -84,8 +84,6 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .entradeta { font-size: 1.2rem; max-width: 60ch; }
 .salta { position: absolute; left: -999px; }
 .salta:focus { left: 1rem; top: 1rem; background: var(--tinta); color: var(--fons); padding: .5rem 1rem; z-index: 10; }
-.tela { display: block; height: 10px; background: var(--tela); background-size: 420px 100%; }
-@media (max-width: 639px) { .projectes img { aspect-ratio: 2 / 1; } }
 /* --- Capçalera ------------------------------------------------------------ */
 .capcalera { position: relative; }
 .capcalera::before { content: ""; display: block; height: 8px; background: var(--tela); background-size: 420px 100%; }
@@ -122,13 +120,6 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .boto:hover { transform: translateY(-2px); background: var(--tinta); color: var(--fons); }
 .boto-ple { background: var(--tinta); color: var(--fons); }
 .boto-ple:hover { background: var(--vermell); border-color: var(--vermell); color: #fff; }
-.boto-vermell { background: var(--vermell); border-color: var(--vermell); color: #fff; }
-.boto-blau { background: var(--blau); border-color: var(--blau); color: #fff; }
-.boto-groc { background: var(--groc); border-color: var(--groc); color: var(--nit); }
-.boto-verd { background: var(--verd); border-color: var(--verd); color: #fff; }
-.boto-vermell:hover, .boto-blau:hover, .boto-groc:hover, .boto-verd:hover { background: var(--nit); border-color: var(--nit); color: #fff; }
-.botons { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0; }
-.botons.centrats { justify-content: center; }
 
 /* --- Targetes de projecte (portada) ----------------------------------------- */
 .projectes { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.4rem; grid-template-columns: 1fr; }
@@ -196,7 +187,6 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .signa { font-size: .92rem; color: var(--tinta-suau); }
 .signa.despres { margin-top: 1.8rem; }
 .pagina-tele { --halo: rgb(16 34 46 / .22); }
-.pagina-agenda { --halo: rgb(200 50 43 / .25); }
 .pagina-mm { --halo: rgb(228 112 43 / .3); }
 .gran-enllac { display: inline-block; font: 400 clamp(1.4rem, 4.5vw, 2.4rem)/1.1 var(--tipo-titol); text-decoration: none; margin-top: 1.2rem; }
 .gran-enllac span { color: var(--vermell); }
@@ -249,6 +239,7 @@ h3 { font-size: 1.25rem; margin-top: .9rem; }
 .article-imatge { max-width: 1000px; margin: 1.8rem auto; padding: 0 1.2rem; }
 .article-imatge img { width: 100%; max-height: 560px; object-fit: cover; border-radius: var(--radi); }
 .article-cos { font-size: 1.1rem; }
+h4 { font-family: var(--tipo-titol); font-weight: 400; line-height: 1.08; letter-spacing: -.015em; }
 .article-cos h2, .article-cos h3, .article-cos h4 { font-size: 1.5rem; margin: 2.2rem 0 .6rem; }
 .article-cos blockquote { margin: 1.6rem 0; padding: .2rem 0 .2rem 1.2rem; border-left: 5px solid var(--groc); font-size: 1.12rem; }
 .article-cos img { border-radius: var(--radi); margin: 1rem 0; }
@@ -296,7 +287,11 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
   .peu-graella { grid-template-columns: 3fr 2fr; }
   .socis:has(li:nth-child(5)) { grid-template-columns: repeat(5, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .pantalla { overflow-y: auto; } /* la captura no passa sola: es pot fer córrer amb el dit */
+}
+@media print { * { animation: none !important; } } /* en paper, res no «entra a la pantalla»: tot visible */
 
 /* Apareixen en entrar a la pantalla (navegadors que ho saben fer; els altres, sense moviment) */
 @supports (animation-timeline: view()) {

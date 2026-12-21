@@ -33,7 +33,7 @@ Fes-ho **abans** de canviar el DNS; res d'això afecta `agenda.clm.cat` ni
 `mm.clm.cat`.
 
 1. **Bloqueig al registrador.** A l'espai client del registrador de `clm.cat`
-   ([à compléter]: quin registrador?), cerca *Transfer lock* / *Bloqueig de
+   ([per completar]: quin registrador?), cerca *Transfer lock* / *Bloqueig de
    transferència* i activa'l. Activa també la doble autenticació del compte del
    registrador. Captura de l'estat «bloquejat».
 2. **Domini verificat a GitHub.** github.com → *Settings* (del compte) →

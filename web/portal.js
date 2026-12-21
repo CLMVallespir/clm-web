@@ -13,20 +13,11 @@
 (function () {
   'use strict';
 
-  var CAPES = [
-    { k: 'agenda', ca: 'Agenda', fr: 'Agenda', font: 'Què fas?', arxiu: false },
-    { k: 'actualitat', ca: 'Actualitat', fr: 'Actualité', font: 'Ràdio Arrels', arxiu: false },
-    { k: 'aprendre', ca: 'Aprendre', fr: 'Apprendre', font: 'cursos i escoles', arxiu: false },
-    { k: 'en-catala', ca: 'En català', fr: 'En catalan', font: 'comerços', arxiu: false },
-    { k: 'memoria', ca: 'Memòria', fr: 'Mémoire', font: 'TVallespir', arxiu: true },
-    { k: 'podcasts', ca: 'Pòdcasts', fr: 'Podcasts', font: 'Ràdio Arrels', arxiu: true },
-    { k: 'musica', ca: 'Música', fr: 'Musique', font: 'Singlantana Sound', arxiu: true },
-  ];
+  var CAPES = [];         // de web/capes.json, dins de dades.json
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var MAX = 6; // elements per secció abans de «Veure'n més»
 
   var actives = {};
-  CAPES.forEach(function (c) { actives[c.k] = !c.arxiu; }); // D-05
 
   var D = null;           // dades.json
   var perPoble = {};      // INSEE -> elements
@@ -82,7 +73,7 @@
         b.setAttribute('aria-pressed', actives[c.k] ? 'true' : 'false');
         b.appendChild(el('i'));
         b.appendChild(document.createTextNode(c.ca + ' '));
-        b.appendChild(el('small', '', c.font + ' · ' + compta(c.k)));
+        b.appendChild(el('small', '', c.credit + ' · ' + compta(c.k)));
         grup.appendChild(b);
       });
       capes.appendChild(grup);
@@ -134,12 +125,13 @@
   mapa.addEventListener('mouseleave', function () { etiqueta.hidden = true; });
 
   // --- fitxa ------------------------------------------------------------------
-  function seccio(titol, subtitol, elements, pinta, buit) {
+  function seccio(titol, subtitol, elements, targeta, buit) {
+    var pinta = TARGETES[targeta];
     if (!elements.length && !buit) return null;
     var s = el('section', 'bloc-fitxa');
     var h = el('h3'); h.appendChild(el('b', '', titol)); h.appendChild(el('span', '', subtitol + ' · ' + elements.length)); s.appendChild(h);
     if (!elements.length) { s.appendChild(el('p', 'buit', buit)); return s; }
-    var cos = el('div', elements[0].capa === 'agenda' || elements[0].font === 'Què fas?' ? 'llista' : 'mur');
+    var cos = el('div', targeta === 'cartell' ? 'llista' : 'mur');
     elements.slice(0, MAX).forEach(function (x) { cos.appendChild(pinta(x)); });
     s.appendChild(cos);
     if (elements.length > MAX) {
@@ -179,20 +171,15 @@
     li.addEventListener('click', function () { mostra(x); });
     return li;
   }
+  var TARGETES = { cartell: cartell, vinyeta: vinyeta, linia: linia };
   function seccions(llista, general) {
-    var de = function (k) { return actives[k] ? llista.filter(function (e) { return e.capa === k; }) : []; };
     var out = [];
-    if (actives.agenda) out.push(seccio("Què s'hi fa", 'Què fas?', de('agenda'), cartell, general ? '' : 'Cap activitat anunciada ara per ara.'));
-    if (actives.actualitat) out.push(seccio('Actualitat', 'Ràdio Arrels', de('actualitat'), vinyeta, ''));
-    if (actives.aprendre) {
-      var a = de('aprendre');
-      out.push(seccio('Aprendre el català', 'cursos', a.filter(function (e) { return e.font === 'Què fas?'; }), cartell, ''));
-      out.push(seccio('Escoles', 'ensenyament en català · OPLC', a.filter(function (e) { return e.font !== 'Què fas?'; }), linia, ''));
-    }
-    if (actives['en-catala']) out.push(seccio("T'atenen en català", 'GuiaCatNord', de('en-catala'), linia, ''));
-    if (actives.memoria) out.push(seccio('Memòria oral', 'TVallespir', de('memoria'), vinyeta, ''));
-    if (actives.podcasts) out.push(seccio('Pòdcasts', 'Ràdio Arrels', de('podcasts'), vinyeta, ''));
-    if (actives.musica) out.push(seccio('Música', 'Singlantana Sound', de('musica'), vinyeta, ''));
+    CAPES.filter(function (c) { return actives[c.k]; }).forEach(function (c) {
+      c.seccions.forEach(function (s) {
+        var seus = llista.filter(function (e) { return e.capa === c.k && (!s.font || s.font === e.font); });
+        out.push(seccio(s.titol, s.subtitol, seus, s.targeta, general ? '' : s.buit));
+      });
+    });
     return out.filter(Boolean);
   }
   function obre(insee) {
@@ -222,12 +209,12 @@
     if (actives.agenda) {
       var properes = D.elements.filter(function (x) { return x.capa === 'agenda' && !x.periodicitat && x.imatge && x.data_inici >= t && dies(x) <= 5; })
         .sort(function (a, b) { return a.data_inici < b.data_inici ? -1 : 1; });
-      var s0 = seccio('Properes activitats', 'Què fas? · tot el país', properes, cartell, '');
+      var s0 = seccio('Properes activitats', 'Què fas? · tot el país', properes, 'cartell', '');
       if (s0) fitxa.appendChild(s0);
     }
     var s = seccions(senseePoble.filter(function (x) { return x.capa !== 'agenda'; }), true);
     s.forEach(function (x) { fitxa.appendChild(x); });
-    if (!actives.memoria && !actives.podcasts && !actives.musica) {
+    if (!CAPES.some(function (c) { return c.arxiu && actives[c.k]; })) {
       fitxa.appendChild(el('p', 'buit', "Activa les capes d'arxiu per veure aquí la memòria, els pòdcasts i la música."));
     }
   }
@@ -287,6 +274,8 @@
   // --- inici ------------------------------------------------------------------
   fetch('/portal/dades.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (dades) {
     D = dades;
+    CAPES = D.capes;
+    CAPES.forEach(function (c) { actives[c.k] = !c.arxiu; }); // D-05
     D.elements.forEach(function (e) {
       if (e.poble && D.pobles[e.poble]) (perPoble[e.poble] = perPoble[e.poble] || []).push(e);
       else senseePoble.push(e);

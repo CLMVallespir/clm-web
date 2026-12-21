@@ -94,3 +94,40 @@ test('Fonts en espera (OPLC): no es llegeixen i les dades desades s\'esborren', 
   assert.ok(!fs.existsSync(path.join(arrel, 'dades', 'toponimia.json')));
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'elements.json'))).elements, []);
 });
+
+test('S11: un nom de «Memòria» desat una altra nit no surt, ni si avui la font falla', silenci(async () => {
+  const { amagaNoms } = require('../fonts-dades/radioarrels');
+  for (const llegeixAvui of [async () => [el('radioarrels:podcast-9')], async () => { throw new Error('mut'); }]) {
+    const arrel = projecte();
+    fs.mkdirSync(path.join(arrel, 'dades'));
+    fs.writeFileSync(path.join(arrel, 'dades', 'p.json'), JSON.stringify({ llegit: '2026-12-17T00:00:00Z', elements: [
+      { id: 'radioarrels:podcast-1', capa: 'podcasts', font: 'Ràdio Arrels', categoria: 'Memòria', titol: 'Nom Cognom, pastor', url: 'https://www.radioarrels.cat/podcast/1/nom-cognom' },
+    ] }));
+    await actualitza({ arrel, fonts: [{ nom: 'p', acumula: true, neteja: amagaNoms, llegeix: llegeixAvui }], toponimia: async () => ({}), baixaImatge: async () => JPG });
+    const text = fs.readFileSync(path.join(arrel, 'dades', 'elements.json'), 'utf8');
+    assert.ok(text.includes('podcast-1'));
+    assert.ok(!/cognom/i.test(text), text);
+  }
+}));
+
+test('S11: la font real de pòdcasts passa pel filtre de noms', () => {
+  const { FONTS } = require('../eines/actualitza');
+  assert.strictEqual(typeof FONTS.find((f) => f.nom === 'radioarrels-podcasts').neteja, 'function');
+});
+
+test('un codi mal escrit a validacions.json avisa, però no atura la nit', silenci(async () => {
+  const arrel = projecte({ 'prova:1': '6649' });
+  const fonts = [{ nom: 'v', llegeix: async () => [el('prova:1', { poble: '66049', poble_estat: 'proposat' })] }];
+  await actualitza({ arrel, fonts, toponimia: async () => ({}) });
+  assert.strictEqual(llegeix(arrel, 'elements.json').elements[0].poble_estat, 'proposat');
+}));
+
+test('una font que surt de l\'espera torna a tenir un estat normal', silenci(async () => {
+  const arrel = projecte();
+  const opcions = { arrel, fonts: [{ nom: 'f', llegeix: async () => [el('prova:1')] }], toponimia: async () => ({}) };
+  const espera = await actualitza({ ...opcions, enEspera: ['f'] });
+  assert.strictEqual(espera.estat.f.en_espera, true);
+  const despres = await actualitza({ ...opcions, enEspera: [] });
+  assert.strictEqual(despres.estat.f.en_espera, undefined);
+  assert.strictEqual(despres.elements, 1);
+}));

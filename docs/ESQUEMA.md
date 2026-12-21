@@ -21,6 +21,10 @@ un error. Res més: un camp que no és aquí no arriba al web.
 | `comarca` | quan no hi ha poble però sí comarca | no | `Conflent` |
 | `poble_estat` | `font` (el dona la font) · `proposat` (deduït, a validar) · `validat` | sí si hi ha `poble` | `proposat` |
 
+Les capes es defineixen en un sol lloc, `web/capes.json`: nom, ordre, arxiu o
+no, si caduca, i les seccions de la fitxa. Un element d'una font sense secció a
+la seva capa és un error de lectura (S9), no un cercle buit al mapa.
+
 Les capes `agenda`, `actualitat`, `aprendre` i `en-catala` són actives per
 defecte («Avui»); `memoria`, `podcasts` i `musica` són arxius, inactives per
 defecte (decisió del propietari, 16/12/2026).
@@ -35,7 +39,7 @@ a `dades/elements.json` ni al web.
 ## On queden les dades
 
 `node eines/actualitza.js` escriu `dades/<font>.json` (una per font),
-`dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC),
+`dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC; en espera, D-22),
 `dades/elements.json` (la llista única per al portal) i `dades/estat.json`
-(última lectura bona i error de cada font). `dades/` i `imatges/` no van al
+(última lectura bona i error de cada font, o `en_espera`). `dades/` i `imatges/` no van al
 dipòsit: l'Action les guarda d'una nit a l'altra a la memòria cau de GitHub.

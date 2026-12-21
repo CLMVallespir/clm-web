@@ -27,6 +27,11 @@
   xarxa). Pas a pas S1/S13/S14 per al propietari (`docs/PASSOS-PROPIETARI.md`).
   El propietari reobre D-04 (carta gràfica): brief nou en espera de validació.
 
+- **21/12/2026 · carta gràfica i segona revisió.** Maqueta «el teixit» validada
+  pel propietari i integrada (D-24). Revisió del codi en tres lectures (errors,
+  normes, especificació) i de l'arquitectura (§7); correccions amb prova.
+  58 proves verdes. S10 tornat a verificar amb la carta nova.
+
 ## 2. Decisions en vigor
 
 - **D-01 · 16/12.** Web estàtic a GitHub Pages, construït cada nit per una sola
@@ -96,6 +101,9 @@
   catalana, Young Serif + Figtree + Caveat Brush, icones de les xarxes (Simple
   Icons), pantalles que passen soles a Mar i Muntanya i Què fas? (captures del
   20/12). «Què fas?» conserva la seva carta al seu propi web.
+- **D-25 · 21/12.** Les capes del portal es defineixen en un sol lloc,
+  `web/capes.json`. Un element d'una font sense secció a la seva capa és un
+  error de lectura d'aquella font, no un element invisible.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense
@@ -147,10 +155,10 @@ Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
 | Font | Capa | Camps publicats | Dades de persones |
 | --- | --- | --- | --- |
 | Què fas? | agenda, aprendre | títol, dates, hora, periodicitat, categoria, lloc, descripció ca/fr, enllaç, imatge, poble o comarca | les que l'organitzador hi ha escrit |
-| OPLC | aprendre | nom del centre, tipus, descripció ca/fr, poble | cap |
+| OPLC (**en espera**, D-22: res publicat) | aprendre | nom del centre, tipus, descripció ca/fr, poble | cap |
 | GuiaCatNord | en català | nom del comerç, sector, nivell de català, adreça, enllaç, imatge, poble | nom del comerç (sovint el del titular) |
 | Ràdio Arrels | actualitat | títol, data, resum, enllaç, imatge, poble proposat | les de la notícia publicada |
-| Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt | «Memòria»: cap nom (D-17) |
+| Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt, imatge del programa (D-23) | «Memòria»: cap nom (D-17) |
 | TVallespir | memòria | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
 | Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, títol del primer, enllaç, imatge, poble proposat | nom artístic |
 
@@ -191,3 +199,32 @@ reparar sol.
    dos): una forma única `{ nom, llegeix }` faria d'una font nova un fitxer i una
    línia a `actualitza.js`.
 6. `llegeixJson` duplicat (`actualitza.js`, `eines/portal.js`); `dins`/`dinsDe`.
+
+## 7. Segona revisió, 21/12 (carta gràfica inclosa)
+
+**Corregit, amb prova que fallava abans:**
+- S11: un nom de «Memòria» desat a la memòria cau abans del 20/12 s'hauria
+  continuat publicant (els pòdcasts s'acumulen); i un títol «Nom: tema» deixava
+  passar el nom. `amagaNoms` s'aplica ara a tot, llegit avui o desat.
+- Un codi mal escrit a `validacions.json` aturava tota la nit; ara avisa i
+  l'element es queda «a validar».
+- Una font que sortia de l'espera continuava constant «en espera» als registres.
+- Nom francès de Matemale (sortia «Matemala»).
+
+**Corregit a l'estil, verificat al navegador:** pàgines impreses o en PDF gairebé
+buides (l'animació d'entrada les deixava transparents); títols `####` d'un
+article amb una altra lletra; captures de pantalla tallades per a qui té les
+animacions desactivades; regles CSS que no feia servir ningú.
+
+**Arquitectura.** Fet: §6.1, §6.4 (D-25) i §6.3. Queden com a propostes:
+1. Provar les regles del portal (D-05, D-21, S12) sense navegador: separar
+   «què es mostra» de «com es dibuixa» a `web/portal.js`.
+2. Una fitxa per font (nom, espera, crèdit, origen de les imatges): avui l'espera
+   és a `actualitza.js`, els crèdits a `portal.html` i els orígens a `imatges.js`.
+3. Una sola llista de pàgines (menú dins `pagines.json`).
+4. Les mides de les captures (`agenda-pc.jpg`, `mm-web-pagina.jpg`) no són
+   escrites enlloc.
+Descartat: ajuntar `llegeixJson` o `dins`/`dinsDe` (només mou codi).
+
+**Límit conegut.** 76 pobles surten amb el mateix nom en francès que en català
+(«Ceret»): la taula de «Què fas?» només en porta un. S'ha d'arreglar allà.
