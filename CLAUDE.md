@@ -77,7 +77,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `imatges/` | miniatures generades a la construcció |
 | `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `capes.json`: les capes); `pagines.json`: pàgines i menú |
 | `content/` | `blog/`: articles en Markdown (els escriu Pages CMS); `setmana.json`: l'edició de la setmana (`docs/ESQUEMA.md`) |
-| `eines/` | `construeix.js`, `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `verifica-*.js` |
+| `eines/` | `adreca.js` (on es publica: `viu.clm.cat`, D-28), `construeix.js`, `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |
 | `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md`, `CAPTURES.md` |
 

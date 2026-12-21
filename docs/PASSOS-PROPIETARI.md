@@ -5,6 +5,27 @@ es marca «verificat pel propietari» a `SEGURETAT.md`. Els noms dels menús de
 GitHub canvien de tant en tant: si un no hi és, cerca'l amb la lupa dels
 paràmetres.*
 
+## Ordre per publicar a viu.clm.cat (D-28)
+
+`clm.cat`, `agenda.clm.cat` i `mm.clm.cat` no canvien en cap d'aquests passos.
+
+1. Doble autenticació i col·laboradors: S13, aquí sota.
+2. Domini `clm.cat` verificat a GitHub: S14, punt 2. Val també per a `viu.clm.cat`.
+3. Fusiona la PR. La construcció corre, però encara no publica res.
+4. Repositori → *Settings* → *General* → *Danger Zone* → *Change visibility* →
+   *Public*. **No té tornada enrere real**: tothom pot llegir i copiar el codi,
+   `NOTES.md`, l'historial i les PR.
+5. Tot seguit, S1: *Secret Protection* i *Push protection*.
+6. *Settings* → *Pages*: a *Source*, tria *GitHub Actions*; a *Custom domain*,
+   escriu `viu.clm.cat` i desa. **Primer això, i després el DNS**: a l'inrevés,
+   algú altre podria ocupar l'adreça.
+7. Al DNS de `clm.cat`, un registre nou: tipus `CNAME`, nom `viu`, destí
+   `clmvallespir.github.io`. Si el DNS és a Cloudflare, en gris (*DNS only*).
+8. *Actions* → *Actualitza i publica* → *Run workflow*.
+9. Quan GitHub ho permeti (fins a 24 h), marca *Enforce HTTPS*.
+
+El bloqueig al registrador (S14, punt 1) no depèn del subdomini, però fes-lo igualment.
+
 ## S13 · Qui pot editar el blog
 
 Pages CMS escriu al repositori amb el compte GitHub de qui hi entra. Protegir
@@ -41,8 +62,8 @@ Fes-ho **abans** de canviar el DNS; res d'això afecta `agenda.clm.cat` ni
    (`_github-pages-challenge-…`): afegeix-lo a la zona DNS de `clm.cat`, espera
    que es propagui i clica *Verify*. Així ningú altre no pot fer servir
    `clm.cat` a GitHub Pages.
-3. **HTTPS obligatori.** Només després del canvi de DNS (fase 7): repositori →
-   *Settings* → *Pages* → *Custom domain* `clm.cat` → quan el certificat és
+3. **HTTPS obligatori.** Només després del canvi de DNS: repositori →
+   *Settings* → *Pages* → *Custom domain* → quan el certificat és
    llest, marca *Enforce HTTPS*. Captura de la casella marcada.
 
 ## S1 · En passar el repositori a públic

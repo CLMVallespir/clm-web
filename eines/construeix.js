@@ -23,6 +23,7 @@ const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
 const { dataLlegible } = require('./dates');
 const { dadesPortal } = require('./portal');
+const { WEB } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const vives = require('./pagines-vives');
 const { credits } = require('../fonts-dades');
@@ -145,8 +146,9 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   // «imatge» és la que ensenyen WhatsApp i Facebook quan algú envia l'adreça.
   const pinta = (ruta, titol, descripcio, cos, imatge) => omple(plantilla, {
     titol: escapa(titol),
-    imatge: escapa(vives.WEB + (imatge || '/img/portada.jpg')),
+    imatge: escapa(WEB + (imatge || '/img/portada.jpg')),
     descripcio: escapa(descripcio),
+    web: WEB,
     ruta: escapa(ruta),
     menu: menu(pagines, ruta),
     cos,
@@ -196,7 +198,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     if (v.ics) fs.writeFileSync(path.join(sortida, v.ruta, 'acte.ics'), v.ics);
   }
   const rutes = [...pagines.map((p) => p.ruta).filter((r) => r !== '/404.html'), ...articles.map((a) => `/blog/${a.slug}/`), ...fetes.map((v) => v.ruta)];
-  fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(vives.WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics
   for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));

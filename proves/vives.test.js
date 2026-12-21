@@ -9,6 +9,7 @@ const { construeix } = require('../eines/construeix');
 const { fesSetmana, llegeixEdicio } = require('../eines/setmana');
 const { posaAdreces, ics } = require('../eines/pagines-vives');
 const { setmana } = require('../eines/dates');
+const { WEB } = require('../eines/adreca');
 const { fesKit, perAlCarrusel } = require('../eines/kit-setmana');
 const quefas = require('../fonts-dades/quefas');
 
@@ -35,7 +36,7 @@ test('un acte té pàgina, cartell per a WhatsApp, calendari i cap HTML de la fo
     url: 'javascript:alert(1)', imatge: 'imatges/0123456789abcdef.jpg',
   })]);
   const html = llegeix('acte/festa/index.html');
-  assert.ok(html.includes('<meta property="og:image" content="https://clm.cat/imatges/0123456789abcdef.jpg">'));
+  assert.ok(html.includes(`<meta property="og:image" content="${WEB}/imatges/0123456789abcdef.jpg">`));
   assert.ok(html.includes('https://wa.me/?text='));
   assert.ok(html.includes('Aire Nou de Bao'));
   assert.ok(html.includes('href="/poble/ceret/"'));
@@ -59,7 +60,7 @@ test('cada poble té pàgina, amb actes o sense, i surt al sitemap', () => {
   assert.ok(buit.includes('Cap activitat anunciada') && buit.includes('href="/poble/ceret/"')); // el veí amb actes
   const mapa = llegeix('sitemap.xml');
   assert.strictEqual((mapa.match(/\/poble\//g) || []).length, 226);
-  assert.ok(mapa.includes('https://clm.cat/acte/a/'));
+  assert.ok(mapa.includes(`${WEB}/acte/a/`));
 });
 
 test('dues adreces iguals aturen la construcció', () => {
@@ -112,8 +113,8 @@ test("el kit porta el post, el WhatsApp, els cartells al carrusel i un missatge 
   const edicio = { del: '2026-12-21', fins: '2026-12-27', intro_ca: 'Hola', intro_fr: 'Salut', actes: [{ id: 'quefas:rifla', ca: 'Perquè sí', fr: 'Parce que' }] };
   const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio });
   const kit = fesKit({ setmana: s, pobles: POBLES });
-  assert.ok(kit.text.includes('https://clm.cat/setmana/') && kit.text.includes('Parce que') && kit.text.includes('mercredi 23'));
+  assert.ok(kit.text.includes(`${WEB}/setmana/`) && kit.text.includes('Parce que') && kit.text.includes('mercredi 23'));
   assert.strictEqual((kit.text.match(/^### /gm) || []).length, 1);
   assert.strictEqual(perAlCarrusel('https://res.cloudinary.com/x/image/upload/w_600,h_800,c_limit/v1/a.webp'), 'https://res.cloudinary.com/x/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/v1/a.webp');
-  assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes('https://clm.cat'));
+  assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes(WEB));
 });

@@ -121,7 +121,13 @@
   frase); si ningú no la fa, la tria automàtica omple la pàgina. Vida del país
   primer, 2 actes per comarca com a màxim. La raó: 282 dels 321 actes vénen del
   flux turístic (21/12) i, sense tria, les entitats no s'hi veuen.
-  Les pàgines són a clm.cat i no a «Què fas?», que les té descartades.
+  Les pàgines són en aquest web i no a «Què fas?», que les té descartades.
+- **D-28 · 21/12.** Primer en un subdomini, `viu.clm.cat`; `clm.cat` continua a
+  Framer (decisió del propietari; el nom del subdomini és una proposta). Les
+  pàgines que es comparteixen no serveixen de res mentre no siguin públiques.
+  L'adreça és en un sol lloc, `eines/adreca.js`. En passar a `clm.cat`, els
+  enllaços ja enviats s'han de redirigir des del DNS.
+
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense

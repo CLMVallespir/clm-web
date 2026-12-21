@@ -1,7 +1,7 @@
 # Criteris de seguretat — condició de publicació
 
 Aprovats pel propietari el 16/12/2026, **abans d'escriure el codi**. El web no
-passa a `clm.cat` fins que els 14 criteris estan verificats, amb la prova al
+passa a `clm.cat` (ni a `viu.clm.cat`, D-28) fins que els 14 criteris estan verificats, amb la prova al
 costat de cadascun. La revisió final (revisió de seguretat i revisió de codi)
 es fa contra aquesta llista i el resultat es registra a `NOTES.md`.
 

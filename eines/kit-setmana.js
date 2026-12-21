@@ -10,7 +10,7 @@
 //               d'Instagram), en ordre de calendari
 //
 // No publica ni envia res: ho fa una persona. «--sense-web» fa servir l'adreça
-// de l'agenda mentre clm.cat no estigui publicat amb aquestes pàgines.
+// de l'agenda mentre el web no estigui publicat.
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -20,7 +20,8 @@ const path = require('path');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const { baixa } = require('../fonts-dades/comu');
 const { dadesPortal } = require('./portal');
-const { posaAdreces, quan, WEB } = require('./pagines-vives');
+const { posaAdreces, quan } = require('./pagines-vives');
+const { WEB } = require('./adreca');
 
 const AGENDA = 'https://agenda.clm.cat/';
 

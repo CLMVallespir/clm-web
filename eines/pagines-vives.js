@@ -16,9 +16,9 @@
 
 const { escapa, urlSegura } = require('./text');
 const { diaLlegible, diaIMes, suma } = require('./dates');
+const { WEB } = require('./adreca');
 const regles = require('../web/portal-regles.js');
 
-const WEB = 'https://clm.cat';
 const SUBSCRIPCIO = 'https://agenda.clm.cat/';
 const MAX_SECCIO = 12;
 
@@ -235,4 +235,4 @@ function blocPortada(s, pobles) {
 </section>`;
 }
 
-module.exports = { WEB, posaAdreces, aAdreca, paginaActe, paginaPoble, paginaSetmana, blocPortada, ics, quan };
+module.exports = { posaAdreces, aAdreca, paginaActe, paginaPoble, paginaSetmana, blocPortada, ics, quan };
