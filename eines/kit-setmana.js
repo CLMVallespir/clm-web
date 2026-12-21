@@ -1,0 +1,81 @@
+// ---------------------------------------------------------------------------
+// KIT DE LA SETMANA — tot el que cal per difondre l'edició, a punt d'enganxar
+//
+//   node eines/kit-setmana.js <carpeta> [--sense-web]
+//
+// Llegeix content/setmana.json i dades/elements.json i deixa a <carpeta>:
+//   kit.md      text del post (català i francès), missatge de WhatsApp i un
+//               missatge per a cada entitat que organitza un acte triat
+//   1.jpg …     els cartells sencers sobre blanc, 1080 × 1350 (carrusel
+//               d'Instagram), en ordre de calendari
+//
+// No publica ni envia res: ho fa una persona. «--sense-web» fa servir l'adreça
+// de l'agenda mentre clm.cat no estigui publicat amb aquestes pàgines.
+// ---------------------------------------------------------------------------
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { fesSetmana, llegeixEdicio } = require('./setmana');
+const { baixa } = require('../fonts-dades/comu');
+const { dadesPortal } = require('./portal');
+const { posaAdreces, quan, WEB } = require('./pagines-vives');
+
+const AGENDA = 'https://agenda.clm.cat/';
+
+/** Els cartells de «Què fas?» són a Cloudinary: el mateix, sencer, a la mida del carrusel. */
+const perAlCarrusel = (url) => url.replace(/\/image\/upload\/[^/]*,[^/]*\//, '/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/');
+
+/** @returns {{ text: string }} */
+function fesKit({ setmana, pobles, senseWeb = false }) {
+  const actes = setmana.actes;
+  const on = (e) => (pobles[e.poble] ? pobles[e.poble].ca : e.comarca || '');
+  const linia = (a, l) => `• ${a.e.titol}, ${on(a.e)}, ${quan(a.e, l)}${a[l] ? `\n  ${a[l]}` : ''}`;
+  const adreca = (e) => (senseWeb ? AGENDA : WEB + e.pagina);
+  const setmanal = senseWeb ? AGENDA : `${WEB}/setmana/`;
+  const post = [
+    setmana.intro_ca, '', ...actes.map((a) => linia(a, 'ca')), '',
+    "Amb qui hi vas? Envia-l'hi.", '', '—', '',
+    setmana.intro_fr, '', ...actes.map((a) => linia(a, 'fr')), '',
+    'Tu y vas avec qui ? Envoie-lui.', '', setmanal,
+  ].join('\n');
+  const whatsapp = [setmana.intro_ca, `_${setmana.intro_fr}_`, '', ...actes.map((a) => `• *${a.e.titol}*, ${on(a.e)}, ${quan(a.e, 'ca')}`), '', setmanal].join('\n');
+  const entitats = actes.filter((a) => a.e.organitza).map((a) => `### ${a.e.organitza}\n\n${[
+    `Bon dia! Aquesta setmana recomanem «${a.e.titol}» (${quan(a.e, 'ca')}, ${on(a.e)}).`,
+    `Si us va bé, reenvieu-ho a la vostra gent: ${adreca(a.e)}`,
+    'I quin és el vostre pròxim acte? Envieu-nos el cartell i el posem.'].join('\n')}`);
+  return {
+    text: `# Kit de la setmana · ${setmana.del} → ${setmana.fins}\n\n## Post (Instagram i Facebook)\n\n${post}\n\n## WhatsApp\n\n${whatsapp}\n\n## Per a les entitats\n\n${entitats.join('\n\n') || 'Cap acte triat no diu quina entitat l’organitza.'}\n`,
+  };
+}
+
+async function principal(args) {
+  const [carpeta] = args.filter((a) => !a.startsWith('--'));
+  if (!carpeta) throw new Error('Falta la carpeta: node eines/kit-setmana.js <carpeta>');
+  const arrel = path.join(__dirname, '..');
+  const edicio = llegeixEdicio(arrel);
+  if (!edicio) throw new Error('No hi ha content/setmana.json');
+  const { elements, pobles } = dadesPortal(arrel, edicio.del).json;
+  const setmana = fesSetmana({ elements, pobles, edicio, avui: edicio.del });
+  const falten = edicio.actes.filter((a) => !setmana.actes.some((x) => x.e.id === a.id)).map((a) => a.id);
+  if (falten.length) throw new Error(`Actes triats que no són a l'agenda: ${falten.join(', ')}`);
+  posaAdreces({ elements, pobles });
+  const kit = fesKit({ setmana, pobles, senseWeb: args.includes('--sense-web') });
+  fs.mkdirSync(carpeta, { recursive: true });
+  fs.writeFileSync(path.join(carpeta, 'kit.md'), kit.text);
+  const originals = new Map(JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'quefas.json'), 'utf8')).elements.map((e) => [e.id, e.imatge_font]));
+  const baixades = await Promise.allSettled(setmana.actes.map(async (a, i) => {
+    const url = originals.get(a.e.id);
+    if (!url) throw new Error('no en té');
+    fs.writeFileSync(path.join(carpeta, `${i + 1}.jpg`), await baixa(perAlCarrusel(url), { mida: 5 * 1024 * 1024, temps: 30000 }));
+  }));
+  baixades.forEach((b, i) => { if (b.status === 'rejected') console.error(`Sense cartell: ${setmana.actes[i].e.titol} (${b.reason.message})`); });
+  console.log(`Fet: kit.md i ${baixades.filter((b) => b.status === 'fulfilled').length} cartells a ${carpeta}`);
+}
+
+if (require.main === module) {
+  principal(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });
+}
+
+module.exports = { fesKit, perAlCarrusel };

@@ -1,0 +1,119 @@
+'use strict';
+// Les pàgines que es poden enviar: un acte, un poble, la setmana (D-27).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { construeix } = require('../eines/construeix');
+const { fesSetmana, llegeixEdicio } = require('../eines/setmana');
+const { posaAdreces, ics } = require('../eines/pagines-vives');
+const { setmana } = require('../eines/dates');
+const { fesKit, perAlCarrusel } = require('../eines/kit-setmana');
+const quefas = require('../fonts-dades/quefas');
+
+const ARREL = path.join(__dirname, '..');
+const AVUI = '2026-12-21'; // un dilluns
+const POBLES = { 66049: { ca: 'Ceret', co: 'Vallespir' }, 66136: { ca: 'Perpinyà', co: 'Rosselló' } };
+const acte = (id, mes = {}) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'Què fas?', titol: `Acte ${id}`, data_inici: '2026-12-23', poble: '66049', poble_estat: 'font', ...mes });
+
+function web(elements, edicio) {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-vives-'));
+  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  fs.rmSync(path.join(t, 'content', 'setmana.json'), { force: true });
+  if (edicio) fs.writeFileSync(path.join(t, 'content', 'setmana.json'), JSON.stringify(edicio));
+  fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
+  fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
+  fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
+  construeix({ arrel: t, sortida: path.join(t, '_site'), avui: AVUI });
+  return (r) => fs.readFileSync(path.join(t, '_site', r), 'utf8');
+}
+
+test('un acte té pàgina, cartell per a WhatsApp, calendari i cap HTML de la font', () => {
+  const llegeix = web([acte('Festa', {
+    titol: '</script><img src=x onerror=alert(1)>', lloc: 'Sala; gran', hora: '20:30', organitza: 'Aire Nou de Bao',
+    url: 'javascript:alert(1)', imatge: 'imatges/0123456789abcdef.jpg',
+  })]);
+  const html = llegeix('acte/festa/index.html');
+  assert.ok(html.includes('<meta property="og:image" content="https://clm.cat/imatges/0123456789abcdef.jpg">'));
+  assert.ok(html.includes('https://wa.me/?text='));
+  assert.ok(html.includes('Aire Nou de Bao'));
+  assert.ok(html.includes('href="/poble/ceret/"'));
+  assert.ok(!html.includes('<img src=x') && !html.includes('javascript:'));
+  assert.strictEqual((html.match(/<\/script>/g) || []).length, (html.match(/<script/g) || []).length);
+  const dades = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)[1]);
+  assert.strictEqual(dades.startDate, '2026-12-23T20:30');
+  const cal = llegeix('acte/festa/acte.ics');
+  assert.ok(cal.includes('DTSTART:20261223T203000') && cal.includes('LOCATION:Sala\\; gran\\, Ceret'));
+});
+
+test('sense hora, o de diversos dies, el calendari porta dies sencers', () => {
+  assert.ok(ics(acte('x', { pagina: '/acte/x/' }), 'Ceret').includes('DTSTART;VALUE=DATE:20261223\r\nDTEND;VALUE=DATE:20261224'));
+  assert.ok(ics(acte('x', { data_fi: '2026-12-31', hora: '20:30' }), 'Ceret').includes('DTEND;VALUE=DATE:20270101'));
+});
+
+test('cada poble té pàgina, amb actes o sense, i surt al sitemap', () => {
+  const llegeix = web([acte('a')]);
+  assert.ok(llegeix('poble/ceret/index.html').includes('href="/acte/a/"'));
+  const buit = llegeix('poble/mosset/index.html');
+  assert.ok(buit.includes('Cap activitat anunciada') && buit.includes('href="/poble/ceret/"')); // el veí amb actes
+  const mapa = llegeix('sitemap.xml');
+  assert.strictEqual((mapa.match(/\/poble\//g) || []).length, 226);
+  assert.ok(mapa.includes('https://clm.cat/acte/a/'));
+});
+
+test('dues adreces iguals aturen la construcció', () => {
+  assert.throws(() => posaAdreces({ pobles: {}, elements: [acte('A-b'), acte('a.b')] }), /mateixa adreça/);
+});
+
+test('tria automàtica: associacions i vida del país primer, 2 per comarca, res sense motiu', () => {
+  const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements: [
+    acte('patinatge', { titol: 'Sessions públiques de patinatge', imatge: 'i' }),
+    acte('rifla', { titol: 'Rifla de Nadal', poble: '66136' }),
+    acte('aire', { titol: 'Cantada', organitza: 'Aire Nou de Bao', poble: '66136', data_inici: '2026-12-24' }),
+    acte('tercera', { titol: 'Pessebre vivent', poble: '66136', data_inici: '2026-12-26' }),
+    acte('tard', { titol: 'Sardanes', data_inici: '2026-12-28' }),
+  ] });
+  assert.deepStrictEqual(s.actes.map((a) => a.e.id), ['quefas:rifla', 'quefas:aire']);
+  assert.strictEqual(s.triada, false);
+});
+
+test("l'edició triada mana mentre és vigent; un acte que ja no hi és no trenca res", () => {
+  const elements = [acte('patinatge', { titol: 'Patinatge' }), acte('rifla', { titol: 'Rifla', poble: '66136' })];
+  const edicio = { del: '2026-12-21', fins: '2026-12-27', intro_ca: 'Hola', actes: [{ id: 'quefas:patinatge', ca: 'Perquè sí' }, { id: 'quefas:esborrat' }] };
+  const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio });
+  assert.deepStrictEqual(s.actes.map((a) => [a.e.titol, a.ca]), [['Patinatge', 'Perquè sí'], ['Rifla', '']]);
+  assert.strictEqual(s.intro_ca, 'Hola');
+  assert.deepStrictEqual([s.del, s.fins], ['2026-12-21', '2026-12-27']);
+  assert.deepStrictEqual(fesSetmana({ avui: '2026-12-28', pobles: POBLES, elements, edicio }).actes, []);
+});
+
+test('una edició mal feta atura la construcció i ho diu', () => {
+  assert.throws(() => web([], { del: '21/12/2026', fins: '2026-12-27', actes: [] }), /setmana\.json: «del»/);
+  assert.throws(() => web([], { del: '2026-12-21', fins: '2026-12-27', actes: ['quefas:a'] }), /ha de portar «id»/);
+});
+
+test("l'edició que hi ha al dipòsit és vàlida", () => { llegeixEdicio(ARREL); });
+
+test('les recomanacions giren en dilluns', () => {
+  assert.strictEqual(setmana('2026-12-20') + 1, setmana('2026-12-21'));
+  assert.strictEqual(setmana('2026-12-21'), setmana('2026-12-27'));
+});
+
+test("S11: qui organitza és una entitat, mai una persona de contacte", () => {
+  const fila = (associacio) => quefas.interpreta(JSON.stringify([{ id: 'a', titol: 'T', estat: 'publicat', data_inici: '2026-12-30', municipi: 'Ceret', associacio }]), AVUI)[0].organitza;
+  assert.strictEqual(fila('Aire Nou de Bao'), 'Aire Nou de Bao');
+  assert.strictEqual(fila('Contacter Monsieur DUPONT Jean'), undefined);
+  assert.strictEqual(fila('Madame Durand'), undefined);
+});
+
+test("el kit porta el post, el WhatsApp, els cartells al carrusel i un missatge per entitat", () => {
+  const elements = [acte('rifla', { titol: 'Rifla', organitza: 'Aire Nou de Bao', hora: '20:30', imatge: 'imatges/a.jpg', pagina: '/acte/rifla/' }), acte('cantada', { titol: 'Cantada', poble: '66136', pagina: '/acte/cantada/' })];
+  const edicio = { del: '2026-12-21', fins: '2026-12-27', intro_ca: 'Hola', intro_fr: 'Salut', actes: [{ id: 'quefas:rifla', ca: 'Perquè sí', fr: 'Parce que' }] };
+  const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio });
+  const kit = fesKit({ setmana: s, pobles: POBLES });
+  assert.ok(kit.text.includes('https://clm.cat/setmana/') && kit.text.includes('Parce que') && kit.text.includes('mercredi 23'));
+  assert.strictEqual((kit.text.match(/^### /gm) || []).length, 1);
+  assert.strictEqual(perAlCarrusel('https://res.cloudinary.com/x/image/upload/w_600,h_800,c_limit/v1/a.webp'), 'https://res.cloudinary.com/x/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/v1/a.webp');
+  assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes('https://clm.cat'));
+});

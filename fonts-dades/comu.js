@@ -72,7 +72,7 @@ function safeChar(n) {
 const CAPES = new Map(capes.map((c) => [c.k, c]));
 const ESTATS = new Set(['font', 'proposat', 'validat']);
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc',
+const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc', 'organitza',
   'descripcio_ca', 'descripcio_fr', 'url', 'imatge_font', 'poble', 'comarca', 'poble_estat'];
 
 /**
@@ -98,7 +98,7 @@ function validaElement(e) {
   }
   net.titol = textPla(net.titol, 200);
   if (!net.titol) falla('falta el títol');
-  for (const camp of ['hora', 'periodicitat', 'categoria', 'lloc', 'comarca']) if (net[camp]) net[camp] = textPla(net[camp], 120);
+  for (const camp of ['hora', 'periodicitat', 'categoria', 'lloc', 'organitza', 'comarca']) if (net[camp]) net[camp] = textPla(net[camp], 120);
   for (const camp of ['descripcio_ca', 'descripcio_fr']) if (net[camp]) net[camp] = textPla(net[camp], 600);
   for (const camp of ['data_inici', 'data_fi']) if (net[camp] && !DATA.test(net[camp])) falla(`${camp} no és AAAA-MM-DD`);
   for (const camp of ['url', 'imatge_font']) {

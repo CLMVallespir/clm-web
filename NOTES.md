@@ -31,6 +31,10 @@
   pel propietari i integrada (D-24). Revisió del codi en tres lectures (errors,
   normes, especificació) i de l'arquitectura (§7); correccions amb prova.
   69 proves verdes. S10 tornat a verificar amb la carta nova.
+- **21/12/2026 · pàgines vives.** Una pàgina per acte i per poble, «Aquesta
+  setmana», compartir i calendari (D-27); el kit de difusió setmanal
+  (`eines/kit-setmana.js`). 80 proves verdes. Navegador (mòbil i escriptori, 6
+  pàgines): 0 errors, 0 peticions a tercers, cap desbordament.
 
 ## 2. Decisions en vigor
 
@@ -110,6 +114,14 @@
 - **D-26 · 21/12.** Una fitxa per font a `fonts-dades/index.js` (espera, crèdit,
   servidors d'imatges). Una pàgina i el seu lloc al menú, a `web/pagines.json`.
   Què mostra el portal, a `web/portal-regles.js`, provat sense navegador.
+- **D-27 · 21/12 (proposta; en vigor si el propietari fusiona la PR).** El que es
+  comparteix és un acte, un poble o una setmana, no «una agenda»: cada un té la
+  seva adreça i la seva imatge a WhatsApp i Facebook. La portada s'obre amb la
+  setmana. L'edició es tria a `content/setmana.json` (5 actes, un perquè en una
+  frase); si ningú no la fa, la tria automàtica omple la pàgina. Vida del país
+  primer, 2 actes per comarca com a màxim. La raó: 282 dels 321 actes vénen del
+  flux turístic (21/12) i, sense tria, les entitats no s'hi veuen.
+  Les pàgines són a clm.cat i no a «Què fas?», que les té descartades.
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense

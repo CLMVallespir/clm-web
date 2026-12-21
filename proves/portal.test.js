@@ -9,7 +9,7 @@ const { construeix } = require('../eines/construeix');
 
 const ARREL = path.join(__dirname, '..');
 const CAMPS = new Set(['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc',
-  'descripcio_ca', 'descripcio_fr', 'url', 'imatge', 'poble', 'comarca', 'poble_estat']);
+  'descripcio_ca', 'descripcio_fr', 'url', 'imatge', 'poble', 'comarca', 'poble_estat', 'organitza', 'pagina']);
 
 function ambDades(elements) {
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-portal-'));

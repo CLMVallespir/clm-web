@@ -8,7 +8,8 @@
 //   2. pinta cada pàgina de web/pagines/ dins de web/plantilla.html
 //   3. pinta el blog (llista + un fitxer per article)
 //   4. escriu les redireccions de les adreces antigues de Framer
-//   5. copia estil, scripts, tipus de lletra i imatges
+//   5. pinta les pàgines vives: un acte, un poble, la setmana (pagines-vives.js)
+//   6. copia estil, scripts, tipus de lletra i imatges
 // Si un article té un error, s'atura i diu quin fitxer i quin camp: no es
 // publica mai un web a mitges.
 // ---------------------------------------------------------------------------
@@ -20,20 +21,13 @@ const path = require('path');
 const { escapa, urlSegura, imatgeSegura } = require('./text');
 const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
+const { dataLlegible } = require('./dates');
 const { dadesPortal } = require('./portal');
+const { fesSetmana, llegeixEdicio } = require('./setmana');
+const vives = require('./pagines-vives');
 const { credits } = require('../fonts-dades');
 
 const ARREL = path.join(__dirname, '..');
-
-const MESOS_CA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
-const MESOS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
-function dataLlegible(iso, llengua) {
-  const [a, m, d] = iso.split('-').map(Number);
-  if (llengua === 'fr') return `${d} ${MESOS_FR[m - 1]} ${a}`;
-  const mes = MESOS_CA[m - 1];
-  return `${d} ${/^[aeiou]/.test(mes) ? "d'" : 'de '}${mes} de ${a}`;
-}
 
 // --- 1. Articles ------------------------------------------------------------
 
@@ -137,7 +131,7 @@ function escriu(sortida, ruta, html) {
   fs.writeFileSync(fitxer, html);
 }
 
-function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {}) {
+function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10) } = {}) {
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
   const pagines = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
@@ -148,8 +142,10 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
   fs.rmSync(sortida, { recursive: true, force: true });
   fs.mkdirSync(sortida, { recursive: true });
 
-  const pinta = (ruta, titol, descripcio, cos) => omple(plantilla, {
+  // «imatge» és la que ensenyen WhatsApp i Facebook quan algú envia l'adreça.
+  const pinta = (ruta, titol, descripcio, cos, imatge) => omple(plantilla, {
     titol: escapa(titol),
+    imatge: escapa(vives.WEB + (imatge || '/img/portada.jpg')),
     descripcio: escapa(descripcio),
     ruta: escapa(ruta),
     menu: menu(pagines, ruta),
@@ -157,22 +153,28 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
   });
 
   // 2. Pàgines de l'aparador i del portal
-  const portal = dadesPortal(arrel);
+  const portal = dadesPortal(arrel, avui);
+  const { pobles, elements } = portal.json;
+  vives.posaAdreces(portal.json);
+  const setmana = fesSetmana({ elements, pobles, edicio: llegeixEdicio(arrel), avui });
+  const paginaSetmana = vives.paginaSetmana(setmana, pobles);
   for (const p of pagines) {
     const fragment = fs.readFileSync(path.join(web, 'pagines', p.fitxer), 'utf8');
     const cos = omple(fragment, {
       'darrers-articles': llistaArticles(articles.slice(0, 3)),
       'tots-els-articles': llistaArticles(articles),
       mapa: portal.svg,
+      'setmana-portada': vives.blocPortada(setmana, pobles),
+      setmana: paginaSetmana.cos,
       credits: escapa(credits()),
     });
-    escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos));
+    escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos, p.ruta === paginaSetmana.ruta ? paginaSetmana.imatge : ''));
   }
 
   // 3. Un fitxer per article
   for (const a of articles) {
     const ruta = `/blog/${a.slug}/`;
-    escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a)));
+    escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a), a.imatge));
   }
 
   // 4. Redireccions de les adreces antigues (Framer)
@@ -183,24 +185,37 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site') } = {})
     escriu(sortida, decodeURIComponent(vella), `<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${desti}"><link rel="canonical" href="${desti}"><title>Redirecció</title></head><body><p><a href="${desti}">${desti}</a></p></body></html>\n`);
   }
 
-  // 5. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  // 5. Pàgines vives: una per acte i una per poble
+  const ambActes = new Set(elements.filter((e) => e.capa === 'agenda' && pobles[e.poble]).map((e) => e.poble));
+  const fetes = [
+    ...elements.filter((e) => e.pagina).map((e) => vives.paginaActe(e, pobles)),
+    ...Object.keys(pobles).map((insee) => vives.paginaPoble(insee, portal.json, avui, ambActes)),
+  ];
+  for (const v of fetes) {
+    escriu(sortida, v.ruta, pinta(v.ruta, `${v.titol} · CLM`, v.descripcio, v.cos, v.imatge));
+    if (v.ics) fs.writeFileSync(path.join(sortida, v.ruta, 'acte.ics'), v.ics);
+  }
+  const rutes = [...pagines.map((p) => p.ruta).filter((r) => r !== '/404.html'), ...articles.map((a) => `/blog/${a.slug}/`), ...fetes.map((v) => v.ruta)];
+  fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(vives.WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
+
+  // 6. Fitxers estàtics
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
-  // 6. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)
+  // 7. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)
   fs.mkdirSync(path.join(sortida, 'portal'), { recursive: true });
   fs.writeFileSync(path.join(sortida, 'portal', 'dades.json'), JSON.stringify(portal.json));
   const usades = new Set(portal.json.elements.map((e) => e.imatge).filter(Boolean));
   if (usades.size) fs.mkdirSync(path.join(sortida, 'imatges'), { recursive: true });
   for (const im of usades) fs.copyFileSync(path.join(arrel, im), path.join(sortida, im));
 
-  return { pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length, elements: portal.json.elements.length };
+  return { vives: fetes.length, pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length, elements: portal.json.elements.length };
 }
 
 if (require.main === module) {
   try {
     const r = construeix();
-    console.log(`Fet: ${r.pagines} pàgines, ${r.articles} articles, ${r.redireccions} redireccions, ${r.elements} elements al portal -> _site/`);
+    console.log(`Fet: ${r.pagines} pàgines, ${r.vives} pàgines vives, ${r.articles} articles, ${r.redireccions} redireccions, ${r.elements} elements al portal -> _site/`);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

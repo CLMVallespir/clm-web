@@ -7,11 +7,25 @@
     "menu": { "ca": "Inici", "fr": "Accueil" }
   },
   {
-    "fitxer": "qui-sem.html",
-    "ruta": "/qui-sem/",
-    "titol": "Qui sem? · CLM",
-    "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta.",
-    "menu": { "ca": "Qui sem?", "fr": "Qui sommes-nous ?" }
+    "fitxer": "setmana.html",
+    "ruta": "/setmana/",
+    "titol": "Aquesta setmana a Catalunya Nord · CLM",
+    "descripcio": "Unes quantes coses per fer, per saber i per escoltar aquesta setmana. Que faire cette semaine en Catalogne Nord.",
+    "menu": { "ca": "Aquesta setmana", "fr": "Cette semaine" }
+  },
+  {
+    "fitxer": "portal.html",
+    "ruta": "/catalunya-nord-viva/",
+    "titol": "Catalunya Nord viva · CLM",
+    "descripcio": "Cada poble de Catalunya Nord amb el seu nom català, el que s'hi fa avui i la seva memòria.",
+    "menu": { "ca": "Catalunya Nord viva", "fr": "Catalogne Nord vivante" }
+  },
+  {
+    "fitxer": "agenda.html",
+    "ruta": "/agenda/",
+    "titol": "Què fas? L'agenda de Catalunya Nord · CLM",
+    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya Nord, en català i en francès.",
+    "menu": { "ca": "Què fas?", "fr": "Agenda" }
   },
   {
     "fitxer": "tele.html",
@@ -28,25 +42,18 @@
     "menu": { "ca": "Mar i Muntanya", "fr": "Mar i Muntanya" }
   },
   {
-    "fitxer": "agenda.html",
-    "ruta": "/agenda/",
-    "titol": "Què fas? L'agenda de Catalunya Nord · CLM",
-    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya Nord, en català i en francès.",
-    "menu": { "ca": "Què fas?", "fr": "Agenda" }
-  },
-  {
-    "fitxer": "portal.html",
-    "ruta": "/catalunya-nord-viva/",
-    "titol": "Catalunya Nord viva · CLM",
-    "descripcio": "Cada poble de Catalunya Nord amb el seu nom català, el que s'hi fa avui i la seva memòria.",
-    "menu": { "ca": "Catalunya Nord viva", "fr": "Catalogne Nord vivante" }
-  },
-  {
     "fitxer": "blog.html",
     "ruta": "/blog/",
     "titol": "Publicacions · CLM",
     "descripcio": "Articles, memòries d'activitats i premsa sobre el CLM i TVallespir.",
     "menu": { "ca": "Blog", "fr": "Blog" }
+  },
+  {
+    "fitxer": "qui-sem.html",
+    "ruta": "/qui-sem/",
+    "titol": "Qui sem? · CLM",
+    "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta.",
+    "menu": { "ca": "Qui sem?", "fr": "Qui sommes-nous ?" }
   },
   {
     "fitxer": "404.html",
