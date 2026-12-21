@@ -46,7 +46,7 @@ function fesKit({ setmana, pobles, senseWeb = false }) {
     `Si us va bé, reenvieu-ho a la vostra gent: ${adreca(a.e)}`,
     'I quin és el vostre pròxim acte? Envieu-nos el cartell i el posem.'].join('\n')}`);
   return {
-    text: `# Kit de la setmana · ${setmana.del} → ${setmana.fins}\n\n## Post (Instagram i Facebook)\n\n${post}\n\n## WhatsApp\n\n${whatsapp}\n\n## Per a les entitats\n\n${entitats.join('\n\n') || 'Cap acte triat no diu quina entitat l’organitza.'}\n`,
+    text: `# Kit de la setmana · ${setmana.del} → ${setmana.fins}\n\n## Post (Instagram i Facebook)\n\n${post}\n\n## Per a Muse (adjunta-hi els cartells i enganxa-hi el text d'aquí dalt)\n\nPrepara un carrusel d'Instagram i una publicació de Facebook amb aquests cartells i aquest text, sense canviar-ne cap paraula. Ensenya-m'ho abans de publicar.\n\n## WhatsApp\n\n${whatsapp}\n\n## Per a les entitats\n\n${entitats.join('\n\n') || 'Cap acte triat no diu quina entitat l’organitza.'}\n`,
   };
 }
 
