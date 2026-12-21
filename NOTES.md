@@ -101,6 +101,9 @@
   catalana, Young Serif + Figtree + Caveat Brush, icones de les xarxes (Simple
   Icons), pantalles que passen soles a Mar i Muntanya i Què fas? (captures del
   20/12). «Què fas?» conserva la seva carta al seu propi web.
+  Tres retocs de llegibilitat aprovats el mateix dia: noms de poble de Mar i
+  Muntanya més foscos, mapa del portal blau nit en tema fosc, francès sempre en
+  cursiva.
 - **D-25 · 21/12.** Les capes del portal es defineixen en un sol lloc,
   `web/capes.json`. Un element d'una font sense secció a la seva capa és un
   error de lectura d'aquella font, no un element invisible.
