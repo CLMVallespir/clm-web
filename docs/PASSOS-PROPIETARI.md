@@ -12,19 +12,14 @@ paràmetres.*
 1. ✓ Doble autenticació, clau de recanvi i col·laboradors (S13, 1 a 3): fets, 22/12.
 2. ✓ Domini `clm.cat` verificat a GitHub (S14, punt 2): fet, 22/12.
 3. ✓ PR 5 fusionada, 22/12. La construcció corre, però encara no publica res.
-4. Repositori → *Settings* → *General* → *Danger Zone* → *Change visibility* →
-   *Public*. **No té tornada enrere real**: tothom pot llegir i copiar el codi,
-   `NOTES.md`, l'historial i les PR.
-5. Tot seguit, S1: *Secret Protection* i *Push protection*.
-6. *Settings* → *Pages*: a *Source*, tria *GitHub Actions*; a *Custom domain*,
-   escriu `viu.clm.cat` i desa. **Primer això, i després el DNS**: a l'inrevés,
-   algú altre podria ocupar l'adreça.
-7. A Cloudflare → `clm.cat` → *DNS* → *Records*, un registre nou: tipus `CNAME`,
-   nom `viu`, destí `clmvallespir.github.io`, núvol en gris (*DNS only*). **No a
-   Dinahosting**: els seus DNS no estan activats, i activar-los trencaria
-   l'agenda, `mm` i el correu.
-8. *Actions* → *Actualitza i publica* → *Run workflow*.
-9. Quan GitHub ho permeti (fins a 24 h), marca *Enforce HTTPS*.
+4. ✓ Repositori públic, amb *Secret Protection* i *Push protection* (S1): fet, 22/12.
+5. ✓ *Settings* → *Pages* (*GitHub Actions*, `viu.clm.cat`), registre `CNAME`
+   `viu` → `clmvallespir.github.io` a Cloudflare amb el núvol en gris, i *Enforce
+   HTTPS*: fet, 22/12. Els DNS són a Cloudflare, **no a Dinahosting**: activar els
+   de Dinahosting trencaria l'agenda, `mm` i el correu.
+
+Si *Enforce HTTPS* queda bloquejat més d'una hora: a *Settings* → *Pages*, treu el
+domini (*Remove*), torna'l a escriure i desa. GitHub torna a demanar el certificat.
 
 El bloqueig al registrador (S14, punt 1) no depèn del subdomini, però fes-lo igualment.
 
