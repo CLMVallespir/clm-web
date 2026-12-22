@@ -1,34 +1,26 @@
 ---
 titol: "TVallespir arriba a YouTube i a TikTok"
-resum: "Converses llargues en un canal, vídeos curts a l'altre"
+resum: "«Veus del Vallespir», les nostres primeres converses llargues, ja es poden veure"
 autor: "CLM del Vallespir"
 data: 2026-09-12
 imatge: /img/blog/tvallespir-youtube.jpg
 llengua: ca
 ---
 
-Des del maig del 2024, TVallespir vivia a Facebook i a Instagram. Aquest final d'estiu s'hi afegeixen dos canals: [TikTok](https://www.tiktok.com/@tvallespir), on vam penjar els primers vídeos a mitjan agost, i [YouTube](https://www.youtube.com/@TVallespir), que hem inaugurat amb converses llargues.
+TVallespir ha obert dos canals nous aquest final d'estiu. Els primers vídeos a [TikTok](https://www.tiktok.com/@tvallespir) són de mitjan agost, i el dia 29 vam inaugurar [YouTube](https://www.youtube.com/@TVallespir) amb converses llargues. Fins ara, des del maig del 2024, només ens podíeu seguir a Facebook i a Instagram.
 
-### Veus del Vallespir
-
-La sèrie es diu «Veus del Vallespir». En el primer episodi, tres membres del Centre Cultural Català del Vallespir, en Joan Pau, en Miquel i en Joan, parlen del Vallespir com a lloc de pas. Dura vint-i-tres minuts i gairebé no té muntatge.
-
-És una tria. En un vídeo d'un minut hi cap una idea; en una conversa se senten els girs, les vacil·lacions i les paraules que cadascú ha après a casa. Amb aquests enregistraments volem fer un arxiu viu dels parlars septentrionals. Si no els recollim ara, demà pot ser massa tard.
+La sèrie de YouTube es diu «Veus del Vallespir». Al [primer episodi](https://www.youtube.com/watch?v=_Bqgz4yNKq8), en Joan Pau, en Miquel i en Joan, del Centre Cultural Català del Vallespir, parlen durant vint-i-tres minuts del Vallespir com a lloc de pas. Gairebé no hi ha muntatge: els hem deixat les vacil·lacions, les represes i els mots que van aprendre a casa, perquè amb aqueixes converses volem fer un arxiu viu dels parlars septentrionals. El nostre català forma part del nostre patrimoni, i si no el recollim ara, demà pot ser massa tard.
 
 > TVallespir no té la vocació de prendre la paraula, sinó la de donar-la.
 
-[Mira el primer episodi a YouTube](https://www.youtube.com/watch?v=_Bqgz4yNKq8)
+Els vídeos curts continuen, amb subtítols en francès, cada dimarts, dijous i dissabte. A Cam Mainada hem vist com es cuiden en català infants de zero a tres anys. La Pierrette Dumoulin, presidenta de la Colla Cireres de Ceret, ens ha parlat de la sardana, i de L'Alegria d'Arles n'hem conegut els vestits.
 
-### Tres vídeos per setmana
-
-Els vídeos curts surten el dimarts, el dijous i el dissabte, amb subtítols en francès. Des de l'agost hi han passat Cam Mainada, que acull infants de zero a tres anys en català, la Pierrette Dumoulin, de la Colla Cireres de Ceret, que explica com es compta una sardana, i els vestits de L'Alegria d'Arles.
-
-Si coneixeu algú que hauríem d'escoltar, escriviu-nos a contacte@clm.cat. I si voleu ajudar-nos, subscriviu-vos al canal: és gratuït i fa que els vídeos arribin a més gent.
+Coneixeu algú que hauríem d'anar a escoltar? Escriviu-nos a contacte@clm.cat.
 
 ### En français
 
-*Depuis mai 2024, TVallespir était présent sur Facebook et Instagram. En cette fin d'été, deux canaux s'y ajoutent : TikTok et YouTube.*
+*TVallespir a ouvert deux nouveaux canaux en cette fin d'été : TikTok à la mi-août, puis YouTube le 29. Depuis mai 2024, on ne pouvait nous suivre que sur Facebook et Instagram.*
 
-*YouTube accueille « Veus del Vallespir », des conversations longues, presque sans montage. Dans le premier épisode, trois membres du Centre Cultural Català del Vallespir parlent du Vallespir comme lieu de passage. Nous voulons constituer ainsi une archive vivante des parlers catalans du nord.*
+*Sur YouTube, la série « Veus del Vallespir » propose des conversations longues, presque sans montage. Dans le premier épisode, trois membres du Centre Cultural Català del Vallespir parlent pendant vingt-trois minutes du Vallespir comme lieu de passage. Nous voulons en faire une archive vivante des parlers catalans du nord.*
 
-*Les vidéos courtes, sous-titrées en français, paraissent le mardi, le jeudi et le samedi. Si vous connaissez quelqu'un que nous devrions écouter, écrivez-nous à contacte@clm.cat.*
+*Les vidéos courtes, sous-titrées en français, continuent le mardi, le jeudi et le samedi. Vous connaissez quelqu'un que nous devrions aller écouter ? Écrivez-nous à contacte@clm.cat.*

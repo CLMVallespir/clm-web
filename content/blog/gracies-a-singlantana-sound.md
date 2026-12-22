@@ -7,26 +7,18 @@ imatge: /img/blog/singlantana.jpg
 llengua: ca
 ---
 
-Si mireu els vídeos de TVallespir amb el so posat, ja coneixeu Singlantana Sound. Les cobles que hi sonen de fons, la Combo Gili, la Barcelona o la Perpinyà, surten del seu arxiu. Ens hi han donat accés, i els ho volem agrair.
+Les cobles que sonen de fons als vídeos de TVallespir vénen de l'arxiu de Singlantana Sound, que ens hi ha donat accés. Quan expliquem la feina d'un picapedrer o la restauració d'una església, hi podem posar la Cobla Combo Gili enregistrada el 1963. A cada publicació diem el títol de la peça i qui la toca, perquè qui vulgui la pugui anar a escoltar sencera.
 
-### Mil fons, de 1928 al 2000
+Esteve Vaills va començar [Singlantana Sound](https://www.youtube.com/@SinglantanaSound) el 2015. Busca vinils, cassets i cintes de la Catalunya del Nord, els digitalitza, els cataloga i els penja a YouTube amb la caràtula i els crèdits. Ja són més de mil fons sonors, enregistrats entre 1928 i l'any 2000. Hi ha les discografies de Pere Figueres, Maurici Auzeville i Gérard Jacquet, concerts de Joan Pau Giné i fins i tot la primera cançó enregistrada sobre l'USAP. També hi ha gent que parla, amb l'accent de cada comarca.
 
-[Singlantana Sound](https://www.youtube.com/@SinglantanaSound) va néixer el 2015 de la mà d'Esteve Vaills. Recull el que s'ha enregistrat a la Catalunya del Nord en vinil, en casset o en cinta: discos, concerts, maquetes, teatre i lectures. Són més de mil fons sonors, datats entre 1928 i l'any 2000. Cada peça es digitalitza i es cataloga, i així compensa la manca de reedicions digitals al país.
+Al setembre en vam fer un vídeo i li vam posar [«Spotify nord-català»](https://www.youtube.com/watch?v=_MyOVBOu1O0). Ara Ràdio Arrels publica [la conversa amb Rémy Farré i Esteve Vaills](https://www.radioarrels.cat/noticia/5858/singlantana-sound-rescata-la-memoria-musical-nord-catalana), que us recomanem.
 
-S'hi poden escoltar les discografies de Pere Figueres, de Maurici Auzeville o de Gérard Jacquet, i també concerts de Joan Pau Giné. L'arxiu guarda, a més, veus parlades de les nostres comarques, amb els accents i el vocabulari de cada lloc.
-
-### Una conversa, i la música que hi posem
-
-Al setembre vam dedicar un vídeo a aquesta feina, amb un títol que ho diu tot: [«Spotify nord-català»](https://www.youtube.com/watch?v=_MyOVBOu1O0). Ràdio Arrels n'acaba de publicar el reportatge, una [conversa amb Rémy Farré i Esteve Vaills](https://www.radioarrels.cat/noticia/5858/singlantana-sound-rescata-la-memoria-musical-nord-catalana).
-
-Per a nosaltres, l'arxiu té un ús ben concret. Quan muntem un vídeo sobre un picapedrer o una església del Vallespir, hi podem posar una cobla enregistrada el 1963 i dir-ne el nom. Per això cada publicació porta el títol de la peça, la cobla i el crèdit de Singlantana Sound: qui la vulgui sentir sencera sap on anar.
-
-Gràcies, Esteve i Rémy, per la confiança i per la feina.
+Gràcies a tots dos per aqueixa feina i per deixar-nos-en aprofitar.
 
 ### En français
 
-*La musique de cobla que l'on entend dans les vidéos de TVallespir vient des archives de Singlantana Sound, qui nous y a donné accès. Nous tenons à les en remercier.*
+*Les cobles que l'on entend dans les vidéos de TVallespir viennent des archives de Singlantana Sound, qui nous y a donné accès. Nous citons à chaque fois le morceau et ses interprètes, pour que chacun puisse aller l'écouter en entier.*
 
-*Créé en 2015 par Esteve Vaills, le projet numérise et catalogue ce qui a été enregistré en Catalogne Nord sur vinyle, cassette ou bande : plus de mille fonds sonores, de 1928 à l'an 2000. On y trouve les discographies de Pere Figueres, Maurici Auzeville ou Gérard Jacquet, et aussi des voix parlées de nos comarques.*
+*Depuis 2015, Esteve Vaills numérise et catalogue des vinyles, des cassettes et des bandes de Catalogne Nord : plus de mille fonds sonores, enregistrés entre 1928 et l'an 2000. On y trouve les discographies de Pere Figueres, Maurici Auzeville et Gérard Jacquet, des concerts de Joan Pau Giné et même la première chanson enregistrée sur l'USAP.*
 
-*Chacune de nos publications cite le morceau, la cobla et Singlantana Sound. Le reportage, avec Rémy Farré et Esteve Vaills, est à écouter sur [Ràdio Arrels](https://www.radioarrels.cat/noticia/5858/singlantana-sound-rescata-la-memoria-musical-nord-catalana).*
+*Ràdio Arrels publie notre [conversation avec Rémy Farré et Esteve Vaills](https://www.radioarrels.cat/noticia/5858/singlantana-sound-rescata-la-memoria-musical-nord-catalana). Merci à tous les deux.*

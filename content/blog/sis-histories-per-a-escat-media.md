@@ -7,46 +7,30 @@ imatge: /img/blog/escat-media-peces.jpg
 llengua: ca
 ---
 
-El juny passat [vam participar en la presentació d'Escat Mèdia](/blog/tvallespir-escat-media/), la redacció transfronterera que impulsen l'Associació de Mitjans d'Informació i Comunicació (AMIC) i Ràdio Arrels. Entre el novembre i el desembre hi hem fet la nostra part: sis històries, explicades en vídeos curts a les xarxes de TVallespir.
+Al juny [vam ser a la presentació d'Escat Mèdia](/blog/tvallespir-escat-media/), la redacció transfronterera de l'AMIC i Ràdio Arrels. Al novembre i al desembre ens ha tocat treballar-hi: hem publicat sis històries, repartides en vídeos curts a les xarxes de TVallespir.
 
-### Caminar la frontera
+La primera és la d'en Lluís, que fa vídeos d'esport en català al compte Esport Septentrional. El vam trobar a Cervera de la Marenda el dia que sortia a peu cap a Andorra per les crestes de la frontera, aqueixa ratlla que, com diu ell, sentim massa sovint. [Hi va arribar.](https://www.youtube.com/shorts/--n7x7wy6_I)
 
-En Lluís porta el compte Esport Septentrional, on fa vídeos d'esport en català. El vam trobar a Cervera de la Marenda el dia que sortia a peu cap a Andorra, seguint les crestes d'una punta a l'altra de la Catalunya del Nord. [Hi va arribar.](https://www.youtube.com/shorts/--n7x7wy6_I)
+A la Vajol, en Lluís Obis ens va parlar dels republicans espanyols que van passar pels camps i van acabar al maquis, a França, lluitant contra el nazisme. En Miquel Vives hi presentava un llibre sobre [els passos de frontera](https://www.youtube.com/shorts/t5GCGKmDztQ), fet amb l'Amicale des Anciens Guérilleros en France.
 
-### Els guerrillers
+En Joan Pere Vergès i els seus companys van decidir fa quaranta-cinc anys que salvarien [Sant Martí de Cortsaví](https://www.youtube.com/shorts/GkLrHyJnyGk), una església abandonada al bosc. Des de llavors hi han picat pedra 2.600 persones, amb joves d'Arles i de Prats de Molló, però també de Girona i de Barcelona. El timpà està tallat en una antiga pedrera de Cantallops, a l'altra banda.
 
-A la Vajol, en Lluís Obis i en Miquel Vives ens van parlar dels republicans que van passar per l'exili i pels camps, i que després van entrar al maquis contra el nazisme. El llibre en què ha col·laborat l'associació d'en Miquel Vives ressegueix [els passos de frontera](https://www.youtube.com/shorts/t5GCGKmDztQ).
+En Ramon també pica pedra. Va venir del Sud per fer el monòlit de Francesc Macià que hi ha a la Casa Macià, a Prats de Molló: cinc mesos de feina, casi bé tota a mà. Entre [les seves eines](https://www.youtube.com/shorts/cVtk5YPICK4) hi ha la gripia, que ja feien servir els romans per aixecar grans blocs amb un sol forat.
 
-### Sant Martí de Cortsaví
+La Paola Escudero, cantautora, veu com el públic del Sud se sorprèn que a la Catalunya del Nord es faci música en català. Al Nord li pregunten si canta en castellà. D'aquí ve el títol del vídeo, [«Exòtica al sud i al nord»](https://www.youtube.com/shorts/l-JJdOPJy90); la [conversa sencera](https://www.youtube.com/watch?v=rlxCQa9-n9c) és a YouTube.
 
-Fa quaranta-cinc anys, en Joan Pere Vergès i els seus companys van decidir salvar una església abandonada al bosc. Hi han treballat 2.600 persones, vingudes del Vallespir, de Perpinyà, de Girona i de Barcelona. El timpà està tallat en una antiga pedrera de Cantallops, [a l'altra banda de la ratlla](https://www.youtube.com/shorts/GkLrHyJnyGk).
+Vam acabar l'any a la Llibreria Catalana de Perpinyà. La Joana Serra hi defensa el seu ofici amb un vers de Joan Margarit, [«La llibertat és una llibreria»](https://www.youtube.com/shorts/nb9YFlsnAAg), i es pregunta si d'aquí a deu anys encara hi serà.
 
-### El picapedrer
-
-En Ramon va venir del Sud per fer el monòlit amb l'efígie de Francesc Macià que rep els visitants de la Casa Macià, a Prats de Molló. Cinc mesos de feina en una pedra calcària molt dura, gairebé tota a mà. [Ens ha ensenyat l'ofici i les eines.](https://www.youtube.com/shorts/987U-dWnus8)
-
-### Paola Escudero
-
-La cantautora de Palaldà canta en català als dos costats. Al Sud, el públic se sorprèn que a la Catalunya del Nord es faci música en català; al Nord, li han arribat a preguntar si canta en castellà. [«Exòtica al sud i al nord»](https://www.youtube.com/shorts/l-JJdOPJy90), en diu ella. La [conversa sencera](https://www.youtube.com/watch?v=rlxCQa9-n9c) és a YouTube.
-
-### La Llibreria Catalana
-
-A Perpinyà, la Joana Serra ens va rebre entre prestatges. Defensa el seu ofici amb un vers de Joan Margarit, [«La llibertat és una llibreria»](https://www.youtube.com/shorts/nb9YFlsnAAg), i no amaga els dubtes sobre el futur d'un comerç com el seu.
-
-### Gràcies
-
-Ràdio Arrels i l'AMIC ens han confiat una part d'aquesta feina, al costat de mitjans amb molts més anys d'ofici que nosaltres. Els ho agraïm.
-
-La gent que hem escoltat camina, treballa i canta a banda i banda, i ho explica en català. L'Eurodistricte de l'Espai Català Transfronterer té institucions i programes; una ciutadania compartida es fa amb persones com aquestes, que ja la viuen.
+Ràdio Arrels i l'AMIC ens van confiar aqueixa feina quan a la xarxa hi ha mitjans amb molts més anys d'ofici que nosaltres, i els ho agraïm. Durant dos mesos hem conegut gent que ja viu la ciutadania compartida que promou l'Eurodistricte català.
 
 Escat Mèdia és un projecte cofinançat per la Unió Europea a través del Programa Interreg VI-A Espanya-França-Andorra (POCTEFA 2021-2027).
 
 ### En français
 
-*En juin dernier, nous avons participé au lancement d'Escat Mèdia, la rédaction transfrontalière portée par l'AMIC et Ràdio Arrels. En novembre et décembre, TVallespir y a contribué avec six histoires, racontées en vidéos courtes sous-titrées en français.*
+*En juin, nous étions au lancement d'Escat Mèdia, la rédaction transfrontalière de l'AMIC et de Ràdio Arrels. En novembre et décembre, nous y avons contribué avec six histoires, publiées en vidéos courtes sous-titrées en français.*
 
-*Lluís a marché de Cervera de la Marenda à l'Andorre par les crêtes. Lluís Obis et Miquel Vives transmettent la mémoire des guérilleros espagnols. Joan Pere Vergès a sauvé l'église de Sant Martí de Cortsaví avec 2 600 bénévoles venus des deux côtés. Ramon a sculpté le monolithe de la Casa Macià. Paola Escudero chante en catalan au nord comme au sud. Joana Serra tient la Llibreria Catalana de Perpinyà.*
+*Lluís est parti à pied de Cervera de la Marenda et a rejoint l'Andorre par les crêtes. À la Vajol, Lluís Obis et Miquel Vives nous ont parlé des guérilleros espagnols et des passages de frontière. Joan Pere Vergès a relevé l'église de Sant Martí de Cortsaví avec 2 600 personnes, venues du nord comme du sud. Ramon a taillé le monolithe de la Casa Macià, Paola Escudero chante en catalan des deux côtés, et Joana Serra nous a reçus à la Llibreria Catalana de Perpinyà.*
 
-*Merci à Ràdio Arrels et à l'AMIC de nous avoir confié une part de ce travail. Il donne la parole à des personnes qui vivent déjà une citoyenneté partagée dans l'Eurodistrict de l'Espace Catalan Transfrontalier.*
+*Merci à Ràdio Arrels et à l'AMIC de nous avoir confié ce travail. Pendant deux mois, nous avons rencontré des gens qui vivent déjà la citoyenneté partagée que promeut l'Eurodistrict catalan.*
 
 *Escat Mèdia est un projet cofinancé par l'Union européenne à travers le programme Interreg VI-A Espagne-France-Andorre (POCTEFA 2021-2027).*

@@ -8,30 +8,22 @@ llengua: ca
 original: "https://www.cal.cat/publicat-el-numero-57-de-la-revista-lescletxa/"
 ---
 
-La Coordinadora d'Associacions per la Llengua Catalana (CAL) ha publicat el número 57 de la seva revista, *L'Escletxa*. A les pàgines 18 a 20 hi ha un article nostre, signat per Galvão Debelle dos Santos, sobre Xerrem al Vallespir, el projecte que portem amb la CAL.
+*L'Escletxa*, la revista de la Coordinadora d'Associacions per la Llengua Catalana (CAL), dedica tres pàgines del número 57 a Xerrem al Vallespir, el projecte que portem amb ells. Les signa Galvão Debelle dos Santos (pàgines 18 a 20).
 
-### Per què cal
+Hi surten les xifres que acaba de presentar l'Oficina Pública de la Llengua Catalana, després de trucar a 1.800 habitants del departament de quinze anys o més. El 15 % pot mantenir una conversa senzilla en català i el 3 % el parla habitualment. L'entén el 44 %, i al Vallespir el 53 %. Però el 74 % dels qui no el parlen el voldrien aprendre, i és per a ells que hem engegat el projecte.
 
-L'article parteix de l'enquesta que acaba de presentar l'Oficina Pública de la Llengua Catalana, feta per telèfon a 1.800 habitants del departament de quinze anys o més. El 44 % entén el català, el 15 % pot mantenir una conversa senzilla i el 3 % el parla habitualment. Al Vallespir, l'entén el 53 %.
+Al Vallespir, la transmissió a casa es va trencar als anys cinquanta i seixanta. Molts padrins el parlen i alguns nets l'aprenen a l'escola, amb pocs llocs on fer-lo servir plegats. I encara pesa la vergonya de «parlar malament», inculcada per l'Estat francès. Per això els materials de Xerrem partiran del català d'aquí, que conserva formes antigues emparentades amb les de la Garrotxa i el Ripollès.
 
-La mateixa enquesta diu que el 74 % dels qui no el parlen el voldrien aprendre, i que el 92 % és favorable a ensenyar-lo a l'escola. Hi ha moltes més ganes d'aprendre que llocs on parlar.
+L'article parla també de la desigualtat entre el Nord i el Sud. Al Sud hi ha més diners, les entitats són més grans i és més fàcil viure en català. Vam anar a trobar la CAL amb aqueixa preocupació i la van entendre de seguida. Treballarem amb tots els qui ja ensenyen català a la Catalunya del Nord, s'organitzin com s'organitzin, i els materials es podran copiar i adaptar si se'n cita l'origen i es manté el format obert.
 
-### Com el volem fer
+Les visites als grups de conversa han començat aquesta tardor. A la primavera anirem a Figueres i a Girona, i ens trobarem tots a Ceret al final.
 
-El parlar del Vallespir conserva formes antigues que el lliguen amb la Garrotxa i el Ripollès, però molts dels qui el tenen de casa han crescut pensant que parlen malament. Els materials del projecte partiran d'aquest català.
-
-L'article també diu clarament que la relació entre el Nord i el Sud és sovint desigual: al Sud hi ha més mitjans, entitats més grans i més facilitat per viure en català. Vam anar a trobar la CAL amb aquesta preocupació, i la va entendre de seguida.
-
-Per això volem treballar amb tots els qui ja ensenyen català a la Catalunya del Nord, s'organitzin com s'organitzin. I per això els materials es podran copiar, adaptar i tornar a repartir, amb dues condicions: citar-ne l'origen i mantenir el format obert.
-
-El projecte ha començat aquesta tardor amb les primeres visites als grups de conversa. A la primavera anirà a Figueres i a Girona, i acabarà amb una Trobada de Xerraires a Ceret.
-
-La revista es pot llegir sencera [en PDF](https://www.cal.cat/wp-content/uploads/2026/12/Escletxa-57-web.pdf). Hi trobareu també un article sobre el centenari dels Fets de Prats de Molló. Gràcies a la CAL per obrir-nos les seves pàgines.
+La revista es pot llegir [en PDF](https://www.cal.cat/wp-content/uploads/2026/12/Escletxa-57-web.pdf); hi ha també un article sobre el centenari dels Fets de Prats de Molló. Gràcies a la CAL per l'espai que ens ha donat.
 
 ### En français
 
-*Le numéro 57 de L'Escletxa, la revue de la Coordinadora d'Associacions per la Llengua Catalana (CAL), publie un article de Galvão Debelle dos Santos sur Xerrem al Vallespir, le projet que nous portons avec la CAL (pages 18 à 20).*
+*L'Escletxa, la revue de la Coordinadora d'Associacions per la Llengua Catalana (CAL), consacre trois pages de son numéro 57 à Xerrem al Vallespir, le projet que nous menons ensemble. L'article est signé Galvão Debelle dos Santos.*
 
-*Selon la dernière enquête de l'Office public de la langue catalane, 44 % des habitants du département comprennent le catalan et 15 % peuvent tenir une conversation simple. Parmi ceux qui ne le parlent pas, 74 % voudraient l'apprendre.*
+*Selon l'enquête que vient de présenter l'Office public de la langue catalane, 44 % des habitants du département comprennent le catalan et 15 % peuvent tenir une conversation simple. Parmi ceux qui ne le parlent pas, 74 % voudraient l'apprendre : c'est pour eux que nous avons lancé le projet.*
 
-*Le projet part du catalan du Vallespir, s'adresse à tous ceux qui enseignent déjà la langue en Catalogne Nord, et ses supports pourront être copiés et adaptés librement, à condition d'en citer l'origine et de garder le format ouvert. Il passera par Figueres et Girona au printemps, et se conclura à Ceret.*
+*Les supports partiront du catalan du Vallespir. Chacun pourra les copier et les adapter, à condition d'en citer l'origine et de garder le format ouvert. Après les premières visites de cet automne, nous irons à Figueres et à Girona au printemps, puis nous nous retrouverons tous à Ceret.*
