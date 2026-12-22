@@ -62,7 +62,7 @@ jobs:
           path: _site
 
   publica:
-    # Només quan el dipòsit sigui públic (pas a clm.cat, fase 5).
+    # Només quan el dipòsit sigui públic (pas a viu.clm.cat, D-28).
     if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     needs: construeix
     runs-on: ubuntu-latest

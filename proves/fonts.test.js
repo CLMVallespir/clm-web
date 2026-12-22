@@ -26,7 +26,7 @@ test('Què fas?: agenda, classes d\'Òmnium a «aprendre», trampes netejades', 
   assert.strictEqual(r[0].titol, 'Concert');
   assert.strictEqual(r[0].poble, '66049');
   assert.strictEqual(r[0].poble_estat, 'font');
-  assert.ok(r[0].imatge_font.includes('/upload/w_480,h_480'));
+  assert.ok(r[0].imatge_font.includes('/upload/w_600,h_800,c_limit'));
   assert.deepStrictEqual(r.slice(1, 3).map((e) => e.capa), ['aprendre', 'aprendre']);
   assert.notStrictEqual(r[1].id, r[2].id);
   assert.strictEqual(r[3].comarca, 'Conflent');

@@ -1,4 +1,7 @@
 {
   "_nota": "Pobles confirmats per una persona (S12). Clau: id de l'element. Valor: codi INSEE del poble correcte, o \"\" si l'element no és de cap poble.",
-  "validacions": {}
+  "validacions": {
+    "youtube:CEaa0gEFEws": "66060",
+    "youtube:7Q92KMwQ6ks": "66060"
+  }
 }

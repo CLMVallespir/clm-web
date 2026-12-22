@@ -19,11 +19,16 @@ function esClasseDeCatala(e) {
   return /^Classes de català/i.test(e.titol || '') || (/Òmnium/i.test(e.associacio || '') && e.categoria === 'Taller');
 }
 
-/** Miniatura petita a Cloudinary, en lloc de la imatge sencera. */
+/** Còpia lleugera a Cloudinary, amb el cartell sencer: la pàgina de l'acte l'ensenya sense tallar. */
 function miniaturaCloudinary(url) {
   return /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url || '')
-    ? url.replace('/image/upload/', '/image/upload/w_480,h_480,c_fill,q_70,f_jpg/')
+    ? url.replace('/image/upload/', '/image/upload/w_600,h_800,c_limit,q_70,f_jpg/')
     : url || '';
+}
+
+/** Qui organitza. «Contacter Monsieur X» és una persona, no una entitat: no es publica (S11). */
+function organitzador(nom) {
+  return /^contact|\b(monsieur|madame|mme|mr?)\b/i.test(String(nom || '').trim()) ? '' : nom;
 }
 
 function interpreta(text, avui) {
@@ -53,6 +58,7 @@ function interpreta(text, avui) {
         periodicitat: e.periodicitat,
         categoria: e.categoria,
         lloc: e.lloc,
+        organitza: organitzador(e.associacio),
         descripcio_ca: e.descripcio_ca,
         descripcio_fr: e.descripcio_fr,
         url: e.font_url,

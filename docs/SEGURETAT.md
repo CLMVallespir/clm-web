@@ -1,7 +1,7 @@
 # Criteris de seguretat — condició de publicació
 
 Aprovats pel propietari el 16/12/2026, **abans d'escriure el codi**. El web no
-passa a `clm.cat` fins que els 14 criteris estan verificats, amb la prova al
+passa a `clm.cat` (ni a `viu.clm.cat`, D-28) fins que els 14 criteris estan verificats, amb la prova al
 costat de cadascun. La revisió final (revisió de seguretat i revisió de codi)
 es fa contra aquesta llista i el resultat es registra a `NOTES.md`.
 
@@ -22,5 +22,5 @@ verificació final de cada criteri es fa igualment a la fase 5.
 | S10 | Cap rastrejador, cap galeta, cap petició a tercers sense clic; un vídeo de YouTube només es carrega en clicar | Inspecció de xarxa d'una visita | verificat 20/12 i, amb la carta nova, 21/12: 9 pàgines del web construït + portal (capa, fitxa, previsualització) amb Chromium: 0 peticions a tercers i 0 galetes; després del clic ▶, només `youtube-nocookie.com`. `proves/portal.test.js` a cada execució |
 | S11 | Dades personals: només el que les fonts ja publiquen; noms d'informants de «Memòria» només amb l'acord de Ràdio Arrels | Llista de camps publicats, revisada pel propietari | en part: noms de «Memòria» amagats, també sense dos punts (`proves/fonts.test.js`); fitxes de «Què fas?», GuiaCatNord i Ràdio Arrels revisades pel propietari el 20/12 (`NOTES.md` §5); falten TVallespir i Singlantana |
 | S12 | Un poble proposat automàticament porta «a validar» fins que una persona el confirma a `lloc/validacions.json` | Prova sobre el fitxer de validació | provat: `proves/poble.test.js`, `proves/actualitza.test.js` |
-| S13 | L'edició del blog (Pages CMS) només per a comptes GitHub nomenats, amb doble autenticació obligatòria | Configuració del compte i del repositori | pendent: [pas a pas](PASSOS-PROPIETARI.md) |
+| S13 | L'edició del blog (Pages CMS) només per a comptes GitHub nomenats, amb doble autenticació obligatòria | Configuració del compte i del repositori | fet segons el propietari, 22/12: doble autenticació, clau de recanvi, col·laboradors; falta connectar Pages CMS a un sol repositori: [pas a pas](PASSOS-PROPIETARI.md) |
 | S14 | Domini protegit: bloqueig al registrador, domini verificat a GitHub Pages, HTTPS obligatori | Captura de la configuració | pendent: [pas a pas](PASSOS-PROPIETARI.md) |

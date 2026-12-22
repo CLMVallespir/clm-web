@@ -172,6 +172,7 @@
   function obre(insee) {
     actual = D && D.pobles[insee] ? insee : '';
     marca(actual); pintaCercles();
+    history.replaceState(null, '', actual ? '#' + actual : location.pathname); // l'adreça del poble obert es pot copiar
     fitxa.replaceChildren();
     if (!actual) return tot();
     var p = D.pobles[actual];
@@ -220,14 +221,19 @@
     cos.appendChild(el('h2', '', x.titol));
     if (x.data_inici || x.periodicitat) cos.appendChild(el('p', 'dt', quan(x)));
     if (x.lloc) cos.appendChild(el('p', 'pl', x.lloc));
+    if (x.organitza) cos.appendChild(el('p', 'pl', 'Organitza: ' + x.organitza));
     if (x.categoria && x.capa !== 'agenda') cos.appendChild(el('p', 'pl', x.categoria));
     if (x.descripcio_ca) cos.appendChild(el('p', '', x.descripcio_ca));
     if (x.descripcio_fr) { var f = el('p', 'fr', x.descripcio_fr); f.lang = 'fr'; cos.appendChild(f); }
     if (R.aValidar(x)) cos.appendChild(el('p', 'nota-validar', 'Poble proposat automàticament: a validar. · Village proposé automatiquement : à valider.'));
     var accions = el('div', 'previa-accions');
     var url = segura(x.url);
+    if (x.pagina) {
+      var pag = el('a', 'boto boto-ple', 'Comparteix-ho · Partager'); pag.href = x.pagina;
+      accions.appendChild(pag);
+    }
     if (url) {
-      var a = el('a', 'boto boto-ple', yt ? 'Obre a YouTube ↗' : 'Veure a la font · Voir la source ↗');
+      var a = el('a', x.pagina ? 'boto' : 'boto boto-ple', yt ? 'Obre a YouTube ↗' : 'Veure a la font · Voir la source ↗');
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       accions.appendChild(a);
     }
@@ -256,7 +262,7 @@
     var noms = document.getElementById('noms-pobles');
     Object.keys(D.pobles).map(function (k) { return D.pobles[k].ca; }).sort(function (a, b) { return a.localeCompare(b, 'ca'); })
       .forEach(function (n) { var o = document.createElement('option'); o.value = n; noms.appendChild(o); });
-    pintaCapes(); pintaCercles(); obre('');
+    pintaCapes(); pintaCercles(); obre(location.hash.slice(1));
   }).catch(function () {
     fitxa.replaceChildren(el('p', 'buit', "No s'han pogut carregar les dades. Torna-ho a provar més tard."));
   });

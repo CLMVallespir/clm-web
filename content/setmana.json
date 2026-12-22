@@ -1,0 +1,33 @@
+{
+  "del": "2026-12-22",
+  "fins": "2026-12-30",
+  "intro_ca": "Entre Nadal i Cap d'Any, el país juga a la rifla. Te'n proposem dues, i tres sortides més per anar-hi acompanyat.",
+  "intro_fr": "Entre Noël et le Nouvel An, le pays joue à la rifle. En voici deux, et trois autres sorties à faire à plusieurs.",
+  "actes": [
+    {
+      "id": "quefas:2026-12-24-concert-de-cantics",
+      "ca": "Càntics de Nadal antics en català, a l'orgue, just abans de la missa.",
+      "fr": "Des cantiques de Noël anciens en catalan, à l'orgue, juste avant la messe."
+    },
+    {
+      "id": "quefas:2026-12-26-rifla-a-favor",
+      "ca": "Vi i cambajó a cada partida, i els beneficis són per a Ràdio Arrels.",
+      "fr": "Du vin et un cambajou à chaque partie, et les bénéfices vont à Ràdio Arrels."
+    },
+    {
+      "id": "quefas:2026-12-26-el-cami-de",
+      "ca": "El pessebre surt al carrer: passa una sola vegada, se segueix des de la sortida.",
+      "fr": "La crèche descend dans la rue : un seul passage, à suivre dès le départ."
+    },
+    {
+      "id": "quefas:2026-12-27-rifle-dantan-en",
+      "ca": "La mateixa partida, jugada alhora en cinc bars de Banyuls. No s'hi pot reservar: cal arribar d'hora.",
+      "fr": "La même partie, jouée en même temps dans cinq bars de Banyuls. Pas de réservation possible : venez tôt."
+    },
+    {
+      "id": "quefas:2026-12-30-visita-contada-del",
+      "ca": "Tres contes i cants en català dins el castell, amb en Jordi i en Bruno.",
+      "fr": "Trois contes et des chants en catalan dans le château, avec Jordi et Bruno."
+    }
+  ]
+}

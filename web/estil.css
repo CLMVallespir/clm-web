@@ -376,3 +376,35 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .portal-nota { font-size: .8rem; color: var(--tinta-suau); border-top: 1px solid var(--vora); margin-top: 2rem; padding-top: 1rem; }
 .previa-accions .boto { background: transparent; color: var(--tinta); font: 600 .9rem var(--tipo-ui); cursor: pointer; }
 .previa-accions .boto-ple { background: var(--tinta); color: var(--fons); }
+
+/* ==========================================================================
+   Pàgines vives: acte, poble, setmana (D-27). Mateixes peces que el portal.
+   ========================================================================== */
+.llista-viva { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 2.4rem; grid-template-columns: minmax(0, 1fr); }
+.llista-viva a { text-decoration: none; }
+.perque { display: block; font-size: .92rem; margin-top: .3rem; }
+.perque[lang="fr"] { color: var(--tinta-suau); margin-top: 0; }
+.accions-portada, .comparteix, .acte-accions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.4rem 0 0; }
+.acte-accions { gap: .5rem 1.6rem; font-weight: 600; font-size: .95rem; }
+.boto-copia { background: transparent; color: var(--tinta); font: 800 1.05rem/1.3 var(--tipo-ui); cursor: pointer; }
+.boto[hidden] { display: none; }
+.boto span[lang="fr"] { font-weight: 400; }
+.acte { display: grid; gap: 1.8rem; padding-top: 2rem; }
+.acte-cartell img { width: 100%; max-width: 480px; border-radius: var(--radi); }
+.acte-cartell .sense-imatge { aspect-ratio: 1; max-width: 480px; font-size: 4rem; border-radius: var(--radi); background: var(--placeholder-fons); }
+.acte h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); }
+.acte-quan { font: 800 1.2rem var(--tipo-ui); color: var(--accent); margin: 1rem 0 0; }
+.acte-quan + .fr { margin: 0; }
+.acte-lloc { font-weight: 600; margin: .4rem 0 1rem; }
+.poble-seccions { display: grid; gap: 0 2.4rem; }
+.poble-seccions h2 { font-size: 1.6rem; }
+.bloc-fitxa > .s { margin: .1rem 0 .4rem; }
+.veins { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .7rem; }
+.mes-setmana { display: grid; gap: 1.4rem 2.4rem; }
+.mes-setmana h3 { font-size: 1.4rem; margin: 0; }
+.mes-setmana .fr { margin: .1rem 0 .2rem; }
+@media (min-width: 760px) {
+  .llista-viva, .mes-setmana { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mes-setmana .llista-viva { grid-template-columns: minmax(0, 1fr); }
+  .acte { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+}

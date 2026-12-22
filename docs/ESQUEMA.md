@@ -14,6 +14,7 @@ un error. Res més: un camp que no és aquí no arriba al web.
 | `periodicitat` | text pla | no | `dimarts, 18.30-20 h` |
 | `categoria` | text pla | no | `Taller` |
 | `lloc` | text pla (sala, adreça) | no | `Halle polyvalente` |
+| `organitza` | text pla: l'entitat que ho organitza, mai una persona (S11) | no | `Aire Nou de Bao` |
 | `descripcio_ca`, `descripcio_fr` | text pla, màx. 600 caràcters | no | |
 | `url` | adreça `https:` (S7) | no | |
 | `imatge` | camí local d'una miniatura generada | no | `imatges/a1b2c3.jpg` |
@@ -28,6 +29,22 @@ la seva capa és un error de lectura (S9), no un cercle buit al mapa.
 Les capes `agenda`, `actualitat`, `aprendre` i `en-catala` són actives per
 defecte («Avui»); `memoria`, `podcasts` i `musica` són arxius, inactives per
 defecte (decisió del propietari, 16/12/2026).
+
+## Camp de la construcció: `pagina`
+
+`eines/construeix.js` afegeix `pagina` a cada acte i curs (`/acte/…/`) i a cada
+poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27).
+
+## L'edició de la setmana: `content/setmana.json`
+
+Un sol fitxer, que se substitueix cada setmana (l'historial guarda les anteriors).
+Si no hi és o ha caducat, `eines/setmana.js` tria sol.
+
+| Camp | Exemple |
+| --- | --- |
+| `del`, `fins` | `2026-12-24`, `2026-12-30` |
+| `intro_ca`, `intro_fr` | una frase, opcional |
+| `actes` | de 1 a 5: `{ "id": "quefas:…", "ca": "per què val la pena", "fr": "…" }` |
 
 ## Camp de pas: `imatge_font`
 
