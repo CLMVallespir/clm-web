@@ -403,7 +403,6 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .mes-setmana { display: grid; gap: 1.4rem 2.4rem; }
 .mes-setmana h3 { font-size: 1.4rem; margin: 0; }
 .mes-setmana .fr { margin: .1rem 0 .2rem; }
-.enllac-poble { display: inline-block; font-size: .85rem; font-weight: 600; margin-top: .6rem; }
 @media (min-width: 760px) {
   .llista-viva, .mes-setmana { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mes-setmana .llista-viva { grid-template-columns: minmax(0, 1fr); }
