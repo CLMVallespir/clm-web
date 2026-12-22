@@ -4,7 +4,8 @@
 //   node eines/construeix.js            -> escriu el web a _site/
 //
 // Què fa, per ordre:
-//   1. llegeix els articles de content/blog/*.md i en comprova els camps
+//   1. llegeix els articles de content/blog/*.md i en comprova els camps;
+//      un article amb data futura espera i surt sol la nit del seu dia
 //   2. pinta cada pàgina de web/pagines/ dins de web/plantilla.html
 //   3. pinta el blog (llista + un fitxer per article)
 //   4. escriu les redireccions de les adreces antigues de Framer
@@ -136,7 +137,8 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
   const pagines = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
-  const articles = llegeixArticles(path.join(arrel, 'content', 'blog'));
+  // Es comproven tots; només es pinten els que ja han arribat a la seva data.
+  const articles = llegeixArticles(path.join(arrel, 'content', 'blog')).filter((a) => a.data <= avui);
   const redireccions = JSON.parse(fs.readFileSync(path.join(arrel, 'content', 'redireccions.json'), 'utf8'));
 
   if (path.basename(sortida) !== '_site') throw new Error('La carpeta de sortida ha de dir-se _site');

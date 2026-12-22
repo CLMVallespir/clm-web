@@ -102,3 +102,14 @@ test('S6: un títol amb HTML surt com a text', () => {
   assert.ok(!html.includes('<img src=x'), 'el títol s\'ha pintat com a HTML');
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
 });
+
+test('un article amb data futura no surt fins al seu dia', () => {
+  const t = copiaProjecte();
+  fs.writeFileSync(path.join(t, 'content', 'blog', 'dema.md'), '---\ntitol: "Article de demà"\nautor: "X"\ndata: 2030-01-12\n---\nText');
+  const s = path.join(t, '_site');
+  const surt = () => fs.existsSync(path.join(s, 'blog', 'dema')) || fs.readFileSync(path.join(s, 'blog', 'index.html'), 'utf8').includes('Article de demà');
+  construeix({ arrel: t, sortida: s, avui: '2030-01-11' });
+  assert.ok(!surt(), 'ha sortit abans d\'hora');
+  construeix({ arrel: t, sortida: s, avui: '2030-01-12' });
+  assert.ok(surt(), 'no ha sortit el seu dia');
+});

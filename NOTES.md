@@ -138,6 +138,9 @@
   «Catalunya del Nord viva» (propietari). No es toquen els noms propis (Òmnium
   Cultural Catalunya Nord), els textos de les fonts, els articles del blog ni
   l'adreça `/catalunya-nord-viva/`. En francès, «Catalogne Nord».
+- **D-32 · 22/12.** Un article del blog amb data futura es comprova però no surt:
+  la construcció de cada nit el publica quan arriba el dia. El fitxer es pot
+  llegir abans al repositori, que és públic.
 
 ## 3. Fonts: el que se'n sap
 

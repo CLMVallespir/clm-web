@@ -25,7 +25,7 @@ content:
         required: true
         default: CLM del Vallespir
       - name: data
-        label: Data
+        label: Data (si és futura, l'article sortirà aquell dia)
         type: date
         required: true
       - name: imatge
