@@ -95,8 +95,8 @@
   espera: el propietari no té pressa.
 - **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
   escrit: no es llegeix ni es publica, i les dades desades s'esborren
-  (`OPLC_EN_ESPERA` a `fonts-dades/index.js`). GuiaCatNord i Singlantana Sound es
-  continuen publicant sense esperar l'acord escrit (propietari, 20/12).
+  (`OPLC_EN_ESPERA` a `fonts-dades/index.js`). GuiaCatNord i Singlantana
+  Sound: D-29.
 - **D-23 · 20/12.** «Memòria» porta la imatge del programa (Berenguer Ballester,
   `/programa/memoria` de Ràdio Arrels); un pòdcast sense imatge porta un
   micròfon.
@@ -127,6 +127,11 @@
   pàgines que es comparteixen no serveixen de res mentre no siguin públiques.
   L'adreça és en un sol lloc, `eines/adreca.js`. En passar a `clm.cat`, els
   enllaços ja enviats s'han de redirigir des del DNS.
+- **D-29 · 22/12.** `viu.clm.cat` és una mostra per ensenyar als socis: no
+  s'enllaça enlloc i demana no sortir als cercadors (`CERCADORS: false` a
+  `eines/adreca.js`; sense sitemap). GuiaCatNord i Singlantana Sound decidiran
+  sobre el web fet. Si un diu que no: `espera: true` a `fonts-dades/index.js`.
+  Es torna a `true` quan el web s'obri de debò al públic (propietari, 22/12).
 
 ## 3. Fonts: el que se'n sap
 

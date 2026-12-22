@@ -18,7 +18,7 @@ const AVUI = '2026-12-21'; // un dilluns
 const POBLES = { 66049: { ca: 'Ceret', co: 'Vallespir' }, 66136: { ca: 'Perpinyà', co: 'Rosselló' } };
 const acte = (id, mes = {}) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'Què fas?', titol: `Acte ${id}`, data_inici: '2026-12-23', poble: '66049', poble_estat: 'font', ...mes });
 
-function web(elements, edicio) {
+function web(elements, edicio, cercadors = true) {
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-vives-'));
   for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
   fs.rmSync(path.join(t, 'content', 'setmana.json'), { force: true });
@@ -26,7 +26,7 @@ function web(elements, edicio) {
   fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
   fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
   fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
-  construeix({ arrel: t, sortida: path.join(t, '_site'), avui: AVUI });
+  construeix({ arrel: t, sortida: path.join(t, '_site'), avui: AVUI, cercadors });
   return (r) => fs.readFileSync(path.join(t, '_site', r), 'utf8');
 }
 
@@ -117,4 +117,11 @@ test("el kit porta el post, el WhatsApp, els cartells al carrusel i un missatge 
   assert.strictEqual((kit.text.match(/^### /gm) || []).length, 1);
   assert.strictEqual(perAlCarrusel('https://res.cloudinary.com/x/image/upload/w_600,h_800,c_limit/v1/a.webp'), 'https://res.cloudinary.com/x/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/v1/a.webp');
   assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes(WEB));
+});
+
+test('mentre és una mostra, cap pàgina no surt als cercadors i no hi ha sitemap (D-29)', () => {
+  const mostra = web([acte('a')], null, false);
+  for (const r of ['index.html', 'setmana/index.html', 'acte/a/index.html', 'poble/ceret/index.html', '404.html']) assert.ok(mostra(r).includes('content="noindex"'), r);
+  assert.throws(() => mostra('sitemap.xml'), /ENOENT/);
+  assert.ok(!web([acte('a')])('index.html').includes('noindex'));
 });
