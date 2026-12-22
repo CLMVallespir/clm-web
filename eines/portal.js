@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// PORTAL — prepara el que necessita la pàgina «Catalunya Nord viva»
+// PORTAL — prepara el que necessita la pàgina «Catalunya del Nord viva»
 //
 //   mapaSvg()            els 226 pobles com a camins SVG, dibuixats aquí una
 //                        sola vegada (cap tesela, cap biblioteca de mapes)
@@ -79,7 +79,7 @@ function mapaSvg(pobles) {
     const nom = (pobles[insee] || {}).ca || insee;
     camins.push(`<path d="${d}" data-poble="${insee}" tabindex="0" role="button" aria-label="${escapa(nom)}"></path>`);
   }
-  const svg = `<svg id="mapa" viewBox="0 0 ${AMPLADA} ${alcada}" role="group" aria-label="Mapa dels pobles de Catalunya Nord">${camins.join('')}<g id="cercles"></g></svg>`;
+  const svg = `<svg id="mapa" viewBox="0 0 ${AMPLADA} ${alcada}" role="group" aria-label="Mapa dels pobles de Catalunya del Nord">${camins.join('')}<g id="cercles"></g></svg>`;
   return { svg, centres };
 }
 

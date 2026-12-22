@@ -1,4 +1,4 @@
-# CLAUDE.md — web de CLM i portal «Catalunya Nord viva»
+# CLAUDE.md — web de CLM i portal «Catalunya del Nord viva»
 
 *Constitució del projecte per a l'agent de codi. Descriu el sistema tal com ha
 de ser; la història i les decisions tancades són a `NOTES.md`; els criteris de
@@ -10,8 +10,8 @@ seguretat, a `docs/SEGURETAT.md`; el format comú de les dades, a
 ## 1. Què és
 
 El web de l'associació CLM (Cultures, Llengües i Memòries del Vallespir) a
-`clm.cat`, que substitueix el web Framer, i el portal **«Catalunya Nord viva»**:
-un mapa dels pobles de Catalunya Nord on cada poble té una fitxa amb el seu nom
+`clm.cat`, que substitueix el web Framer, i el portal **«Catalunya del Nord viva»**:
+un mapa dels pobles de Catalunya del Nord on cada poble té una fitxa amb el seu nom
 català, el que s'hi fa avui i la seva memòria.
 
 Propietari: Miquel, voluntari, **no és desenvolupador professional**. Tot ha de

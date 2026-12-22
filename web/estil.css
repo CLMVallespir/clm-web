@@ -304,7 +304,7 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .socis img.logo-sobre-negre { background: #1a1a1a; }
 
 /* ==========================================================================
-   Portal «Catalunya Nord viva» (prototip v4, validat el 16/12/2026)
+   Portal «Catalunya del Nord viva» (prototip v4, validat el 16/12/2026)
    ========================================================================== */
 .visualment-amagat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .portal-cap { padding-top: 1.8rem; }
