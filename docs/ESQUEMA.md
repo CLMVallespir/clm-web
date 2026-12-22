@@ -43,7 +43,7 @@ Si no hi és o ha caducat, `eines/setmana.js` tria sol.
 | Camp | Exemple |
 | --- | --- |
 | `del`, `fins` | `2026-12-24`, `2026-12-30` |
-| `intro_ca`, `intro_fr` | una frase, opcional |
+| `intro_ca`, `intro_fr` | una frase, opcional; només surt al kit (post i WhatsApp), no al web (D-30) |
 | `actes` | de 1 a 5: `{ "id": "quefas:…", "ca": "per què val la pena", "fr": "…" }` |
 
 ## Camp de pas: `imatge_font`

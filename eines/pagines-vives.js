@@ -205,8 +205,6 @@ function paginaSetmana(s, pobles) {
   <p class="banderola">${escapa(diaIMes(s.del, 'ca'))} → ${escapa(diaIMes(s.fins, 'ca'))}</p>
   <h1>Aquesta setmana</h1>
   <p class="fr" lang="fr">Cette semaine en Catalogne Nord</p>
-  <p class="entradeta">${escapa(s.intro_ca || 'Unes quantes coses per fer, per saber i per escoltar. En dos minuts.')}</p>
-  ${fr(s.intro_fr || 'Quelques choses à faire, à savoir et à écouter. En deux minutes.')}
 </section>
 <section class="contingut-ample">
   <h2>Per sortir de casa</h2><p class="fr" lang="fr">Pour sortir</p>

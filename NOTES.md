@@ -132,6 +132,8 @@
   `eines/adreca.js`; sense sitemap). GuiaCatNord i Singlantana Sound decidiran
   sobre el web fet. Si un diu que no: `espera: true` a `fonts-dades/index.js`.
   Es torna a `true` quan el web s'obri de debò al públic (propietari, 22/12).
+- **D-30 · 22/12.** Sense frase d'introducció sota el títol de «Catalunya Nord
+  viva» ni d'«Aquesta setmana» (propietari). La de l'edició queda per al post.
 
 ## 3. Fonts: el que se'n sap
 

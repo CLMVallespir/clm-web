@@ -119,6 +119,12 @@ test("el kit porta el post, el WhatsApp, els cartells al carrusel i un missatge 
   assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes(WEB));
 });
 
+test("la frase de l'edició és per al post, no surt a la pàgina de la setmana (D-30)", () => {
+  const edicio = { del: '2026-12-21', fins: '2026-12-27', intro_ca: 'Frase del post', intro_fr: 'Phrase du post', actes: [{ id: 'quefas:a', ca: 'Perquè sí', fr: 'Parce que' }] };
+  const pagina = web([acte('a')], edicio)('setmana/index.html');
+  assert.ok(pagina.includes('Perquè sí') && !pagina.includes('Frase del post') && !pagina.includes('Phrase du post'));
+});
+
 test('mentre és una mostra, cap pàgina no surt als cercadors i no hi ha sitemap (D-29)', () => {
   const mostra = web([acte('a')], null, false);
   for (const r of ['index.html', 'setmana/index.html', 'acte/a/index.html', 'poble/ceret/index.html', '404.html']) assert.ok(mostra(r).includes('content="noindex"'), r);
