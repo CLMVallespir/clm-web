@@ -10,7 +10,8 @@
 //               d'Instagram), en ordre de calendari
 //
 // No publica ni envia res: ho fa una persona. «--sense-web» fa servir l'adreça
-// de l'agenda mentre el web no estigui publicat.
+// de l'agenda mentre el web no estigui publicat; és automàtic
+// mentre és una mostra (CERCADORS a eines/adreca.js, D-29).
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -21,7 +22,7 @@ const { fesSetmana, llegeixEdicio } = require('./setmana');
 const { baixa } = require('../fonts-dades/comu');
 const { dadesPortal } = require('./portal');
 const { posaAdreces, quan } = require('./pagines-vives');
-const { WEB } = require('./adreca');
+const { WEB, CERCADORS } = require('./adreca');
 
 const AGENDA = 'https://agenda.clm.cat/';
 
@@ -62,7 +63,7 @@ async function principal(args) {
   const falten = edicio.actes.filter((a) => !setmana.actes.some((x) => x.e.id === a.id)).map((a) => a.id);
   if (falten.length) throw new Error(`Actes triats que no són a l'agenda: ${falten.join(', ')}`);
   posaAdreces({ elements, pobles });
-  const kit = fesKit({ setmana, pobles, senseWeb: args.includes('--sense-web') });
+  const kit = fesKit({ setmana, pobles, senseWeb: args.includes('--sense-web') || !CERCADORS });
   fs.mkdirSync(carpeta, { recursive: true });
   fs.writeFileSync(path.join(carpeta, 'kit.md'), kit.text);
   const originals = new Map(JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'quefas.json'), 'utf8')).elements.map((e) => [e.id, e.imatge_font]));

@@ -10,8 +10,7 @@ paràmetres.*
 `clm.cat`, `agenda.clm.cat` i `mm.clm.cat` no canvien en cap d'aquests passos.
 
 1. ✓ Doble autenticació, clau de recanvi i col·laboradors (S13, 1 a 3): fets, 22/12.
-2. Domini `clm.cat` verificat a GitHub: S14, punt 2. Tenir-hi `agenda.clm.cat` no
-   basta: no cobreix `viu.clm.cat`.
+2. ✓ Domini `clm.cat` verificat a GitHub (S14, punt 2): fet, 22/12.
 3. ✓ PR 5 fusionada, 22/12. La construcció corre, però encara no publica res.
 4. Repositori → *Settings* → *General* → *Danger Zone* → *Change visibility* →
    *Public*. **No té tornada enrere real**: tothom pot llegir i copiar el codi,
@@ -20,8 +19,10 @@ paràmetres.*
 6. *Settings* → *Pages*: a *Source*, tria *GitHub Actions*; a *Custom domain*,
    escriu `viu.clm.cat` i desa. **Primer això, i després el DNS**: a l'inrevés,
    algú altre podria ocupar l'adreça.
-7. Al DNS de `clm.cat`, un registre nou: tipus `CNAME`, nom `viu`, destí
-   `clmvallespir.github.io`. Si el DNS és a Cloudflare, en gris (*DNS only*).
+7. A Cloudflare → `clm.cat` → *DNS* → *Records*, un registre nou: tipus `CNAME`,
+   nom `viu`, destí `clmvallespir.github.io`, núvol en gris (*DNS only*). **No a
+   Dinahosting**: els seus DNS no estan activats, i activar-los trencaria
+   l'agenda, `mm` i el correu.
 8. *Actions* → *Actualitza i publica* → *Run workflow*.
 9. Quan GitHub ho permeti (fins a 24 h), marca *Enforce HTTPS*.
 
@@ -60,9 +61,8 @@ Captura a enviar: la pàgina *Two-factor authentication* (Enabled) i la llista d
 Fes-ho **abans** de canviar el DNS; res d'això afecta `agenda.clm.cat` ni
 `mm.clm.cat`.
 
-1. **Bloqueig al registrador.** A l'espai client del registrador de `clm.cat`
-   ([per completar]: quin registrador?), cerca *Transfer lock* / *Bloqueig de
-   transferència* i activa'l. Activa també la doble autenticació del compte del
+1. **Bloqueig al registrador.** A Dinahosting, on `clm.cat` és registrat, cerca
+   *Transfer lock* / *Bloqueig de transferència* i activa'l. Activa també la doble autenticació del compte del
    registrador. Captura de l'estat «bloquejat».
 2. **Domini verificat a GitHub.** github.com → foto → *Settings* (del compte, no
    del repositori) → *Pages*. `agenda.clm.cat` ja hi és: deixa'l com és. Només

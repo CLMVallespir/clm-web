@@ -23,7 +23,7 @@ const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
 const { dataLlegible } = require('./dates');
 const { dadesPortal } = require('./portal');
-const { WEB } = require('./adreca');
+const { WEB, CERCADORS } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const vives = require('./pagines-vives');
 const { credits } = require('../fonts-dades');
@@ -132,7 +132,7 @@ function escriu(sortida, ruta, html) {
   fs.writeFileSync(fitxer, html);
 }
 
-function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10) } = {}) {
+function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10), cercadors = CERCADORS } = {}) {
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
   const pagines = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
@@ -149,6 +149,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     imatge: escapa(WEB + (imatge || '/img/portada.jpg')),
     descripcio: escapa(descripcio),
     web: WEB,
+    cercadors: cercadors ? '' : '  <meta name="robots" content="noindex">\n',
     ruta: escapa(ruta),
     menu: menu(pagines, ruta),
     cos,
@@ -198,7 +199,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     if (v.ics) fs.writeFileSync(path.join(sortida, v.ruta, 'acte.ics'), v.ics);
   }
   const rutes = [...pagines.map((p) => p.ruta).filter((r) => r !== '/404.html'), ...articles.map((a) => `/blog/${a.slug}/`), ...fetes.map((v) => v.ruta)];
-  fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  if (cercadors) fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics
   for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
