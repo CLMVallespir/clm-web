@@ -9,9 +9,10 @@ paràmetres.*
 
 `clm.cat`, `agenda.clm.cat` i `mm.clm.cat` no canvien en cap d'aquests passos.
 
-1. Doble autenticació i col·laboradors: S13, aquí sota.
-2. Domini `clm.cat` verificat a GitHub: S14, punt 2. Val també per a `viu.clm.cat`.
-3. Fusiona la PR. La construcció corre, però encara no publica res.
+1. ✓ Doble autenticació, clau de recanvi i col·laboradors (S13, 1 a 3): fets, 22/12.
+2. Domini `clm.cat` verificat a GitHub: S14, punt 2. Tenir-hi `agenda.clm.cat` no
+   basta: no cobreix `viu.clm.cat`.
+3. ✓ PR 5 fusionada, 22/12. La construcció corre, però encara no publica res.
 4. Repositori → *Settings* → *General* → *Danger Zone* → *Change visibility* →
    *Public*. **No té tornada enrere real**: tothom pot llegir i copiar el codi,
    `NOTES.md`, l'historial i les PR.
@@ -42,8 +43,14 @@ el blog és, doncs, protegir els comptes GitHub que tenen accés al repositori.
    *Collaborators*. Hi ha d'haver només persones que coneixes pel nom, cadascuna
    amb doble autenticació (demana-los la captura del pas 1). Ningú amb
    *Admin* si no cal: *Write* basta per escriure articles.
-4. **Aplicacions autoritzades.** *Settings* (del compte) → *Applications* →
-   *Authorized OAuth Apps*: Pages CMS hi ha de ser; revoca el que no reconeguis.
+4. **Connecta Pages CMS** (només cal per escriure al blog; no atura la
+   publicació). Entra a `app.pagescms.org` amb GitHub, instal·la-hi la seva
+   aplicació al compte `CLMVallespir`, tria *Only select repositories* i marca
+   només `clm-web`. Després obre `clm-web` des de Pages CMS.
+   És una *GitHub App*: surt a *Settings* (del compte) → *Applications* →
+   *Installed GitHub Apps*, no a *Authorized OAuth Apps*. Demana escriptura al
+   contingut i a les Actions: per això, un sol repositori.
+5. **Repassa les tres pestanyes** d'*Applications* i revoca el que no reconeguis.
 
 Captura a enviar: la pàgina *Two-factor authentication* (Enabled) i la llista de
 *Collaborators*.
@@ -57,11 +64,14 @@ Fes-ho **abans** de canviar el DNS; res d'això afecta `agenda.clm.cat` ni
    ([per completar]: quin registrador?), cerca *Transfer lock* / *Bloqueig de
    transferència* i activa'l. Activa també la doble autenticació del compte del
    registrador. Captura de l'estat «bloquejat».
-2. **Domini verificat a GitHub.** github.com → *Settings* (del compte) →
-   *Pages* → *Add a domain* → `clm.cat`. GitHub dona un registre TXT
-   (`_github-pages-challenge-…`): afegeix-lo a la zona DNS de `clm.cat`, espera
-   que es propagui i clica *Verify*. Així ningú altre no pot fer servir
-   `clm.cat` a GitHub Pages.
+2. **Domini verificat a GitHub.** github.com → foto → *Settings* (del compte, no
+   del repositori) → *Pages*. `agenda.clm.cat` ja hi és: deixa'l com és. Només
+   protegeix aquella adreça, i per això cal afegir el domini sencer:
+   *Add a domain* → `clm.cat`, sense res al davant. GitHub dona un registre TXT
+   (`_github-pages-challenge-CLMVallespir`): afegeix-lo al DNS de `clm.cat`,
+   espera que es propagui (fins a 24 h) i clica *Verify*. No esborris mai el
+   registre. `clm.cat` verificat cobreix també `viu`, `agenda` i `mm`; el web de
+   Framer no canvia.
 3. **HTTPS obligatori.** Només després del canvi de DNS: repositori →
    *Settings* → *Pages* → *Custom domain* → quan el certificat és
    llest, marca *Enforce HTTPS*. Captura de la casella marcada.
