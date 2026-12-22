@@ -31,6 +31,6 @@ test('S12: una validació humana mana sobre la proposta', () => {
   assert.deepStrictEqual(aplicaValidacio(e, { 'radioarrels:noticia-1': '' }), { id: 'radioarrels:noticia-1' });
 });
 
-test('S12: validacions.json només accepta codis INSEE de Catalunya Nord', () => {
+test('S12: validacions.json només accepta codis INSEE de Catalunya del Nord', () => {
   assert.throws(() => aplicaValidacio({ id: 'x:1' }, { 'x:1': '75056' }), /INSEE/);
 });

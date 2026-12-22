@@ -9,22 +9,22 @@
   {
     "fitxer": "setmana.html",
     "ruta": "/setmana/",
-    "titol": "Aquesta setmana a Catalunya Nord · CLM",
+    "titol": "Aquesta setmana a Catalunya del Nord · CLM",
     "descripcio": "Unes quantes coses per fer, per saber i per escoltar aquesta setmana. Que faire cette semaine en Catalogne Nord.",
     "menu": { "ca": "Aquesta setmana", "fr": "Cette semaine" }
   },
   {
     "fitxer": "portal.html",
     "ruta": "/catalunya-nord-viva/",
-    "titol": "Catalunya Nord viva · CLM",
-    "descripcio": "Cada poble de Catalunya Nord amb el seu nom català, el que s'hi fa avui i la seva memòria.",
-    "menu": { "ca": "Catalunya Nord viva", "fr": "Catalogne Nord vivante" }
+    "titol": "Catalunya del Nord viva · CLM",
+    "descripcio": "Cada poble de Catalunya del Nord amb el seu nom català, el que s'hi fa avui i la seva memòria.",
+    "menu": { "ca": "Catalunya del Nord viva", "fr": "Catalogne Nord vivante" }
   },
   {
     "fitxer": "agenda.html",
     "ruta": "/agenda/",
-    "titol": "Què fas? L'agenda de Catalunya Nord · CLM",
-    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya Nord, en català i en francès.",
+    "titol": "Què fas? L'agenda de Catalunya del Nord · CLM",
+    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya del Nord, en català i en francès.",
     "menu": { "ca": "Què fas?", "fr": "Agenda" }
   },
   {

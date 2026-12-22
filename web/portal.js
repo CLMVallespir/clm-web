@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// PORTAL «Catalunya Nord viva» — mapa, capes, fitxa de poble, previsualització
+// PORTAL «Catalunya del Nord viva» — mapa, capes, fitxa de poble, previsualització
 // Aquí només es dibuixa; què es mostra ho decideix portal-regles.js.
 //
 // Llegeix /portal/dades.json (fet cada nit per eines/actualitza.js i
@@ -176,7 +176,7 @@
     fitxa.replaceChildren();
     if (!actual) return tot();
     var p = D.pobles[actual];
-    var torna = el('button', 'boto-mes', '← Tota Catalunya Nord'); torna.type = 'button';
+    var torna = el('button', 'boto-mes', '← Tota Catalunya del Nord'); torna.type = 'button';
     torna.addEventListener('click', function () { obre(''); });
     fitxa.appendChild(torna);
     fitxa.appendChild(el('p', 'comarca', p.co));
@@ -189,7 +189,7 @@
   }
   function tot() {
     fitxa.appendChild(el('p', 'comarca', 'Tot el país'));
-    fitxa.appendChild(el('h2', '', 'Tota Catalunya Nord'));
+    fitxa.appendChild(el('h2', '', 'Tota Catalunya del Nord'));
     fitxa.appendChild(el('p', '', "Clica un poble per veure'n la fitxa. Aquí, les properes activitats i el que encara no té poble."));
     var fr = el('p', 'fr', "Cliquez sur un village. Ici, les prochaines activités et ce qui concerne tout le pays."); fr.lang = 'fr'; fitxa.appendChild(fr);
     R.seccions(D, actives, '', avui()).forEach(function (x) { fitxa.appendChild(seccio(x)); });

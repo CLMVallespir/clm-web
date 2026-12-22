@@ -84,7 +84,7 @@ const targeta = (e, pobles) => (e.pagina ? targetaActe(e, pobles) : targetaFora(
 
 function paginaActe(e, pobles) {
   const p = pobles[e.poble];
-  const nom = p ? p.ca : e.comarca || 'Catalunya Nord';
+  const nom = p ? p.ca : e.comarca || 'Catalunya del Nord';
   const missatge = `Hi anem? · On y va ?\n${e.titol}\n${[quan(e, 'ca'), nom].filter(Boolean).join(' · ')}`;
   const calendari = e.data_inici && !e.periodicitat;
   const cos = `<article class="contingut-ample acte">
@@ -139,7 +139,7 @@ function ics(e, nom) {
   const dates = h && !(e.data_fi && e.data_fi !== e.data_inici)
     ? [`DTSTART:${dia(e.data_inici)}T${h}00`, 'DURATION:PT2H']
     : [`DTSTART;VALUE=DATE:${dia(e.data_inici)}`, `DTEND;VALUE=DATE:${dia(suma(e.data_fi || e.data_inici, 1))}`];
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CLM//Catalunya Nord viva//CA', 'BEGIN:VEVENT', `UID:${net(e.id)}@clm.cat`,
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CLM//Catalunya del Nord viva//CA', 'BEGIN:VEVENT', `UID:${net(e.id)}@clm.cat`,
     `DTSTAMP:${dia(e.data_inici)}T000000Z`, ...dates, `SUMMARY:${net(e.titol)}`, `LOCATION:${net([e.lloc, nom].filter(Boolean).join(', '))}`,
     `URL:${WEB}${e.pagina}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
@@ -196,7 +196,7 @@ const llistaSetmana = (s, pobles) => `<ul class="llista-viva">${s.actes.map((a) 
 
 function paginaSetmana(s, pobles) {
   const mes = [['Per aprendre', 'Pour apprendre', s.curs], ['Per escoltar', 'À écouter', s.musica], ['Per mirar', 'À regarder', s.video], ["Un lloc on t'atenen en català", 'Une adresse où l\'on parle catalan', s.lloc]].filter((x) => x[2]);
-  const missatge = `Aquesta setmana a Catalunya Nord · Cette semaine en Catalogne Nord\n${s.actes.map((a) => `• ${a.e.titol} (${pobles[a.e.poble] ? pobles[a.e.poble].ca : a.e.comarca || ''}, ${diaIMes(a.e.data_inici, 'ca')})`).join('\n')}`;
+  const missatge = `Aquesta setmana a Catalunya del Nord · Cette semaine en Catalogne Nord\n${s.actes.map((a) => `• ${a.e.titol} (${pobles[a.e.poble] ? pobles[a.e.poble].ca : a.e.comarca || ''}, ${diaIMes(a.e.data_inici, 'ca')})`).join('\n')}`;
   const primera = s.actes.find((a) => a.e.imatge);
   return {
     ruta: '/setmana/',
@@ -225,7 +225,7 @@ ${mes.length ? `<section class="contingut-ample bloc mes-setmana">${mes.map(([ca
 function blocPortada(s, pobles) {
   if (!s.actes.length) return '';
   return `<section class="contingut-ample bloc">
-  <h2>Aquesta setmana a Catalunya Nord</h2>
+  <h2>Aquesta setmana a Catalunya del Nord</h2>
   <p class="fr" lang="fr">Cette semaine en Catalogne Nord</p>
   ${llistaSetmana(s, pobles)}
   <p class="accions-portada"><a class="boto boto-ple" href="/setmana/">Tota la setmana <span lang="fr">· Toute la semaine</span></a>
