@@ -1,6 +1,6 @@
 ---
 titol: "TVallespir arriba a YouTube i a TikTok"
-resum: "«Veus del Vallespir», les nostres primeres converses llargues, ja es poden veure"
+resum: "«Veus del Vallespir», la sèrie de converses llargues, ja es pot veure"
 autor: "CLM del Vallespir"
 data: 2026-09-12
 imatge: /img/blog/tvallespir-youtube.jpg
