@@ -49,13 +49,13 @@ test('el portal es construeix encara que no hi hagi dades (abans de la primera n
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8')).elements, []);
 });
 
-test('S6/S10: el portal i la prèvia no fan servir HTML i només carrega YouTube sense galetes, després d\'un clic', () => {
+test('S6/S10: el portal i la prèvia no fan servir HTML i només carrega YouTube sense galetes i Spotify, després d\'un clic', () => {
   const codi = ['portal.js', 'previa.js', 'portal-regles.js', 'menu.js'].map((f) => fs.readFileSync(path.join(ARREL, 'web', f), 'utf8')).join('\n').replace(/(^|\s)\/\/\s.*$/gm, '');
   for (const perill of ['.innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'setAttribute(\'style']) {
     assert.ok(!codi.includes(perill), `un script del portal conté ${perill}`);
   }
   const adreces = codi.match(/https:\/\/[a-z0-9.\-]+/g) || [];
-  assert.deepStrictEqual([...new Set(adreces)].sort(), ['https://www.youtube-nocookie.com']);
+  assert.deepStrictEqual([...new Set(adreces)].sort(), ['https://open.spotify.com', 'https://www.youtube-nocookie.com']);
   // L'únic iframe del web neix dins el clic a ▶.
   assert.strictEqual(codi.split("createElement('iframe')").length, 2);
   assert.match(codi, /play\.addEventListener\('click', function \(\) \{\s*var f = document\.createElement\('iframe'\)/);

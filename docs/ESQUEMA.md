@@ -17,6 +17,7 @@ un error. Res més: un camp que no és aquí no arriba al web.
 | `organitza` | text pla: l'entitat que ho organitza, mai una persona (S11) | no | `Aire Nou de Bao` |
 | `descripcio_ca`, `descripcio_fr` | text pla, màx. 600 caràcters | no | |
 | `url` | adreça `https:` (S7) | no | |
+| `audio` | reproductor de Spotify, `https://open.spotify.com/embed/episode/<id>`; cap altra adreça no passa (D-40) | no | |
 | `imatge` | camí local d'una miniatura generada | no | `imatges/a1b2c3.jpg` |
 | `poble` | codi INSEE, o buit si no n'hi ha | no | `66136` |
 | `comarca` | quan no hi ha poble però sí comarca | no | `Conflent` |

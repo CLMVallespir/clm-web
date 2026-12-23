@@ -72,8 +72,9 @@ function safeChar(n) {
 const CAPES = new Map(capes.map((c) => [c.k, c]));
 const ESTATS = new Set(['font', 'proposat', 'validat']);
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
+const AUDIO = /^https:\/\/open\.spotify\.com\/embed\/episode\/[A-Za-z0-9]{22}$/; // l'únic reproductor permès (S5)
 const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc', 'organitza',
-  'descripcio_ca', 'descripcio_fr', 'url', 'imatge_font', 'poble', 'comarca', 'poble_estat'];
+  'descripcio_ca', 'descripcio_fr', 'url', 'audio', 'imatge_font', 'poble', 'comarca', 'poble_estat'];
 
 /**
  * Retorna un element net amb només els camps de l'esquema, o llança un error.
@@ -104,6 +105,7 @@ function validaElement(e) {
   for (const camp of ['url', 'imatge_font']) {
     if (net[camp] && !urlSegura(net[camp]).startsWith('https://')) delete net[camp]; // S7: fora, sense aturar res
   }
+  if (net.audio && !AUDIO.test(net.audio)) delete net.audio;
   if (net.poble && !/^66\d{3}$/.test(net.poble)) falla('poble ha de ser un codi INSEE dels Pirineus Orientals');
   if (net.poble && !ESTATS.has(net.poble_estat)) falla('falta poble_estat');
   if (!net.poble) delete net.poble_estat;

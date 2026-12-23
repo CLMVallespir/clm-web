@@ -69,6 +69,23 @@ test('Ràdio Arrels: notícies amb poble proposat (a validar)', () => {
   assert.strictEqual(r[0].imatge_font, 'https://www.radioarrels.cat/imgMini/300/200/9');
 });
 
+test('D-40: el reportatge de cada notícia, només si és un episodi de Spotify; una pàgina que falla no atura res', async () => {
+  const id = 'a1B2c3D4e5F6g7H8i9J0kL';
+  const marc = (src) => `<p>Text</p><iframe allow="autoplay" height="152" src="${src}" width="100%"></iframe>`;
+  assert.strictEqual(radioarrels.audioDeLaNoticia(marc(`https://open.spotify.com/embed/episode/${id}?utm_source=generator&amp;si=1`)), `https://open.spotify.com/embed/episode/${id}`);
+  for (const src of ['https://www.ivoox.com/player_ej_1.html', `https://open.spotify.com.dolent.example/embed/episode/${id}`, `https://open.spotify.com/embed/episode/${id}/../../x`]) {
+    assert.strictEqual(radioarrels.audioDeLaNoticia(marc(src)), '');
+  }
+  const item = (n) => `<item><title>Notícia ${n}</title><link>https://www.radioarrels.cat/noticia/${n}/x</link><description>x</description></item>`;
+  const original = global.fetch;
+  global.fetch = async (url) => (url.endsWith('/rss') ? new Response(`<rss>${item(1)}${item(2)}</rss>`)
+    : url.includes('/noticia/1/') ? new Response(marc(`https://open.spotify.com/embed/episode/${id}`)) : new Response('', { status: 500 }));
+  try {
+    const r = await radioarrels.llegeixNoticies();
+    assert.deepStrictEqual(r.map((e) => e.audio), [`https://open.spotify.com/embed/episode/${id}`, undefined]);
+  } finally { global.fetch = original; }
+});
+
 test('S11: els pòdcasts de «Memòria» no publiquen el nom de la persona', () => {
   const fila = (num, prog, titol, data) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1"><span>Dv</span> ${data} 12:00</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
   const r = radioarrels.interpretaPodcasts(fila(1, 'Memòria', 'Memòria 239: Nom Cognom', '26/05/2028') + fila(2, 'Ressona', 'Concert a Ceret', '10/12/2026'), '2026-12-17');

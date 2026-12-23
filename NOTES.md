@@ -186,6 +186,13 @@
 - **D-39 · 23/12.** La icona de la pestanya torna a ser la muntanya de TVallespir
   (propietari): les franges de la tela no s'hi llegeixen. El logotip continua
   fora de la capçalera (D-33).
+- **D-40 · 23/12.** «Escoltar» es queda (propietari): 28 de les 30 notícies de
+  Ràdio Arrels porten el reportatge dins la pàgina, 27 a Spotify i una a iVoox.
+  La finestra del portal el fa sonar amb un botó ▶, i per això S5 permet també
+  els marcs d'`open.spotify.com`. Spotify només es carrega després del clic; un
+  cop carregat, pot posar les seves galetes. El flux RSS no porta l'àudio:
+  cada nit es llegeixen les 30 pàgines, de cinc en cinc. iVoox queda fora per
+  no obrir el web a un altre servidor per una sola notícia: s'escolta a la font.
 
 ## 3. Fonts: el que se'n sap
 

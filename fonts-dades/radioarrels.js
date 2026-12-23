@@ -1,7 +1,9 @@
 // ---------------------------------------------------------------------------
 // FONT Ràdio Arrels (radioarrels.cat) — autoritza la reutilització (NOTES.md)
 //
-//   llegeixNoticies()  el flux /rss (30 darreres notícies) -> capa «actualitat»
+//   llegeixNoticies()  el flux /rss (30 darreres notícies) -> capa «actualitat»;
+//                      el reportatge de ràdio (camp «audio»), de la pàgina de
+//                      cada notícia, perquè el flux no el porta (D-40)
 //   llegeixPodcasts()  les primeres pàgines de /podcasts    -> capa «podcasts»
 //
 // Els pòdcasts s'acumulen d'una nit a l'altra (eines/actualitza.js): cada nit
@@ -108,7 +110,23 @@ function interpretaPodcasts(html, avui) {
   return elements;
 }
 
-const llegeixNoticies = async () => interpretaRss(await baixaText(`${ARREL}/rss`));
+/** La pàgina d'una notícia -> l'adreça del primer reportatge de ràdio a Spotify, o ''. */
+function audioDeLaNoticia(html) {
+  const id = (String(html).match(/<iframe[^>]+src="https:\/\/open\.spotify\.com\/embed\/episode\/([A-Za-z0-9]{22})[?"]/) || [])[1];
+  return id ? `https://open.spotify.com/embed/episode/${id}` : '';
+}
+
+/** De cinc en cinc. Una pàgina que falla deixa la notícia sense botó d'escoltar, i prou. */
+async function llegeixNoticies() {
+  const noticies = interpretaRss(await baixaText(`${ARREL}/rss`));
+  for (let i = 0; i < noticies.length; i += 5) {
+    await Promise.all(noticies.slice(i, i + 5).map(async (e) => {
+      const audio = await baixaText(e.url, { temps: 10000 }).then(audioDeLaNoticia, () => '');
+      if (audio) e.audio = audio;
+    }));
+  }
+  return validaLlista(noticies, 'Ràdio Arrels notícies');
+}
 
 async function llegeixPodcasts({ avui, pagines = PAGINES_PODCASTS } = {}) {
   const tots = [];
@@ -119,4 +137,4 @@ async function llegeixPodcasts({ avui, pagines = PAGINES_PODCASTS } = {}) {
   return validaLlista([...new Map(tots.map((e) => [e.id, e])).values()], 'Ràdio Arrels pòdcasts');
 }
 
-module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, dataRss, amagaNoms, MEMORIA_AMB_NOMS };
+module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, audioDeLaNoticia, dataRss, amagaNoms, MEMORIA_AMB_NOMS };

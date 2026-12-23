@@ -439,7 +439,8 @@ section.bloc-fitxa + details.bloc-fitxa { margin-top: 1rem; }
 .previa-imatge { position: relative; aspect-ratio: 16 / 10; background: var(--placeholder-fons); }
 .previa-imatge.quadrada { aspect-ratio: 4 / 3; }
 .previa-imatge iframe { width: 100%; height: 100%; border: 0; display: block; }
-.previa-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 .95rem var(--tipo-ui); min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 999px; background: var(--banderola-fons); color: var(--banderola-text); cursor: pointer; }
+.previa-so { width: 100%; height: 152px; border: 0; display: block; }
+.previa-play { position: absolute; width: max-content; max-width: 92%; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 .95rem var(--tipo-ui); min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 999px; background: var(--banderola-fons); color: var(--banderola-text); cursor: pointer; }
 .previa-cos { padding: 1.1rem 1.2rem 1.3rem; }
 .previa-cos h2 { font-size: clamp(1.4rem, 4vw, 1.9rem); margin-top: .2rem; }
 .previa-cos p { margin: .6rem 0 0; font-size: .95rem; }

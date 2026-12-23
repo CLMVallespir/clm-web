@@ -6,8 +6,8 @@
 // aquest fitxer, la targeta és un enllaç normal a la font.
 //   S6  tot text de les fonts entra amb textContent, MAI amb innerHTML
 //   S7  un enllaç només si comença per https://
-//   S10 un vídeo de YouTube només es carrega quan el visitant hi clica,
-//       i des de youtube-nocookie.com
+//   S10 un vídeo de YouTube o un reportatge de ràdio de Spotify només es carrega
+//       quan el visitant hi clica; YouTube, des de youtube-nocookie.com
 // ---------------------------------------------------------------------------
 
 (function () {
@@ -35,6 +35,22 @@
     m = /^https:\/\/www\.youtube\.com\/playlist\?list=([A-Za-z0-9_\-]{10,64})$/.exec(url || '');
     return m ? { tipus: 'llista', id: m[1] } : null;
   }
+  function idSpotify(url) {
+    var m = /^https:\/\/open\.spotify\.com\/embed\/episode\/([A-Za-z0-9]{22})$/.exec(url || '');
+    return m ? m[1] : '';
+  }
+  /** El botó ▶. S10: cap petició a YouTube ni a Spotify abans d'aquest clic. */
+  function reproductor(text, titol, adreca, posa) {
+    var play = el('button', 'previa-play', text); play.type = 'button';
+    play.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = adreca; f.title = titol;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      posa(f, play);
+    });
+    return play;
+  }
   function imatge(x) {
     if (x.imatge && /^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(x.imatge)) {
       var i = el('img'); i.src = '/' + x.imatge; i.alt = ''; i.loading = 'lazy'; return i;
@@ -46,7 +62,7 @@
     if (finestra) return finestra;
     finestra = el('dialog'); finestra.id = 'previa'; finestra.setAttribute('aria-label', 'Previsualització');
     finestra.addEventListener('click', function (ev) { if (ev.target === finestra) finestra.close(); });
-    finestra.addEventListener('close', function () { finestra.replaceChildren(); }); // atura el vídeo
+    finestra.addEventListener('close', function () { finestra.replaceChildren(); }); // atura el que sona
     document.body.appendChild(finestra);
     return finestra;
   }
@@ -58,17 +74,12 @@
     var yt = idYoutube(x.url);
     var cap = el('div', 'previa-imatge' + (x.font === 'Què fas?' ? ' quadrada' : ''));
     cap.appendChild(imatge(x));
-    if (yt) {
-      var play = el('button', 'previa-play', '▶ Mira-ho aquí · Regarder ici'); play.type = 'button';
-      play.addEventListener('click', function () { // S10: res de YouTube abans d'aquest clic
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + (yt.tipus === 'video' ? yt.id : 'videoseries?list=' + yt.id) + '?autoplay=1';
-        f.title = x.titol; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        cap.replaceChildren(f); cap.classList.add('amb-video');
-      });
-      cap.appendChild(play);
-    }
+    if (yt) cap.appendChild(reproductor('▶ Mira-ho aquí · Regarder ici', x.titol,
+      'https://www.youtube-nocookie.com/embed/' + (yt.tipus === 'video' ? yt.id : 'videoseries?list=' + yt.id) + '?autoplay=1',
+      function (marc) { cap.replaceChildren(marc); cap.classList.add('amb-video'); }));
+    var so = idSpotify(x.audio);
+    if (so) cap.appendChild(reproductor('▶ Escolta-ho aquí · Écouter ici', x.titol, 'https://open.spotify.com/embed/episode/' + so,
+      function (marc, boto) { marc.className = 'previa-so'; boto.remove(); cap.after(marc); }));
     previa.appendChild(cap);
     var cos = el('div', 'previa-cos');
     cos.appendChild(el('p', 'comarca', [x.font, on || x.comarca].filter(Boolean).join(' · ')));
