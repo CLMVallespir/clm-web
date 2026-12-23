@@ -12,10 +12,10 @@
 (function (arrel) {
   'use strict';
 
-  /** D-05: les capes d'avui, actives; els arxius, no. */
+  /** D-37: les capes d'avui i de demà, actives; les d'ahir, no. */
   function activesPerDefecte(capes) {
     var actives = {};
-    capes.forEach(function (c) { actives[c.k] = !c.arxiu; });
+    capes.forEach(function (c) { actives[c.k] = c.grup !== 'ahir'; });
     return actives;
   }
 
@@ -86,7 +86,7 @@
   }
 
   /**
-   * Les seccions de la fitxa, en l'ordre de web/capes.json:
+   * Les seccions de la fitxa (d'un poble, o tot el país), en l'ordre de web/capes.json:
    * [{ titol, subtitol, targeta, elements, buit }]. Una secció buida només
    * surt si porta un text per dir-ho («buit»), i mai a la fitxa de tot el país.
    */
@@ -101,7 +101,7 @@
         out.push({
           titol: s.titol, subtitol: s.subtitol, targeta: s.targeta, buit: (poble && s.buit) || '',
           elements: dades.elements.filter(function (e) {
-            return e.capa === c.k && (!s.font || s.font === e.font) && pobleDe(dades, e) === poble;
+            return e.capa === c.k && (!s.font || s.font === e.font) && (!poble || pobleDe(dades, e) === poble);
           }),
         });
       });

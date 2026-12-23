@@ -37,6 +37,7 @@ test('el portal es fa amb mapa, dades i miniatures', () => {
   assert.strictEqual(d.elements[1].imatge, undefined);
   assert.strictEqual(d.elements[2].imatge, undefined);
   assert.ok(fs.existsSync(path.join(t, '_site', 'imatges', '0123456789abcdef.jpg')));
+  assert.deepStrictEqual(d.grups.map((g) => g.ca), ['Ahir', 'Avui', 'Demà']);
   assert.strictEqual(d.pobles['66049'].gent, 'ceretans');
   for (const e of d.elements) for (const k of Object.keys(e)) assert.ok(CAMPS.has(k), `camp no previst ${k}`);
 });
@@ -61,10 +62,10 @@ test('S6/S10: el portal i la prèvia no fan servir HTML i només carrega YouTube
 });
 
 test('capes.json: cada capa té seccions que portal.js sap pintar', () => {
-  const { capes } = require('../web/capes.json');
+  const { grups, capes } = require('../web/capes.json');
   const codi = fs.readFileSync(path.join(ARREL, 'web', 'portal.js'), 'utf8');
   for (const c of capes) {
-    assert.ok(c.k && c.ca && c.fr && c.credit && typeof c.arxiu === 'boolean' && typeof c.caduca === 'boolean' && c.unitat.length === 2, c.k);
+    assert.ok(c.k && c.ca && c.fr && grups.some((g) => g.k === c.grup) && typeof c.caduca === 'boolean' && c.unitat.length === 2, c.k);
     assert.ok(c.seccions.length > 0, c.k);
     for (const s of c.seccions) assert.ok(s.titol && codi.includes(`${s.targeta}: ${s.targeta}`), `${c.k}: ${s.targeta}`);
   }

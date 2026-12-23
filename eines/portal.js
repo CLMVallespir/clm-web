@@ -5,7 +5,7 @@
 //                        sola vegada (cap tesela, cap biblioteca de mapes)
 //   dadesPortal(arrel)   pobles (nom català, francès, comarca, gentilicis) i
 //                        elements de dades/elements.json, sense els actes passats,
-//                        i les capes de web/capes.json
+//                        i les capes i els grups de web/capes.json
 //
 // Si dades/ no existeix (abans de la primera nit), el portal surt buit però
 // la construcció no falla.
@@ -18,7 +18,7 @@ const path = require('path');
 const { escapa } = require('./text');
 const { MAPA_POBLES } = require('../lloc/mapa-dades');
 const CONTORNS = require('../lloc/contorns.json');
-const { capes: CAPES } = require('../web/capes.json');
+const { grups: GRUPS, capes: CAPES } = require('../web/capes.json');
 
 const CADUQUEN = new Set(CAPES.filter((c) => c.caduca).map((c) => c.k));
 
@@ -104,7 +104,7 @@ function dadesPortal(arrel, avui = new Date().toISOString().slice(0, 10)) {
       }
       return e;
     });
-  return { svg, json: { generat: avui, capes: CAPES, pobles, elements } };
+  return { svg, json: { generat: avui, grups: GRUPS, capes: CAPES, pobles, elements } };
 }
 
 module.exports = { dadesPortal, mapaSvg, fitxesPobles };

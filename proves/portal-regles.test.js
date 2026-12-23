@@ -11,7 +11,7 @@ const dades = (elements) => ({ capes, pobles: { 66049: { ca: 'Ceret' }, 66136: {
 const totes = Object.fromEntries(capes.map((c) => [c.k, true]));
 const titols = (s) => s.map((x) => x.titol);
 
-test('D-05, D-35: les capes d\'avui i els vídeos, actius; els arxius, no', () => {
+test('D-37: les capes d\'avui i de demà, actives; les d\'ahir, no', () => {
   const a = activesPerDefecte(capes);
   assert.deepStrictEqual(Object.keys(a).filter((k) => a[k]), ['agenda', 'memoria', 'actualitat', 'aprendre', 'en-catala']);
   const una = nomesCapa(capes, 'musica');
@@ -77,6 +77,13 @@ test('el que compta al cercle surt sempre a la fitxa, per a cada capa i font', (
   const d = dades(elements);
   const visibles = seccions(d, totes, '66049', AVUI).reduce((n, s) => n + s.elements.length, 0);
   assert.strictEqual(visibles, compta(d, totes)[66049]);
+});
+
+test('tot el país ho porta tot, amb poble o sense: la llista i el nombre del botó són el mateix', () => {
+  const d = dades([
+    { id: 'l', capa: 'podcasts', font: 'TVallespir', poble: '66049' }, { id: 'r', capa: 'podcasts', font: 'Ràdio Arrels' },
+  ]);
+  assert.deepStrictEqual(seccions(d, nomesCapa(capes, 'podcasts'), '', AVUI).map((s) => [s.subtitol, s.elements.length]), [['TVallespir', 1], ['Ràdio Arrels', 1]]);
 });
 
 test('un poble desconegut no es perd: surt a tot el país', () => {

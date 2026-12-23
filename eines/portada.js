@@ -33,8 +33,11 @@ function nomFont({ credit, web }) {
 }
 
 /** El més recent primer. Una data que encara no ha arribat és un error de la font: fora. */
-const recents = (elements, capa, avui) => elements.filter((e) => e.capa === capa && e.data_inici && e.data_inici <= avui)
+const recents = (elements, quins, avui) => elements.filter((e) => quins(e) && e.data_inici && e.data_inici <= avui)
   .sort((a, b) => (a.data_inici < b.data_inici ? 1 : -1));
+
+// Curts i llargs junts: al mapa són dues capes (D-38), aquí és el mateix canal.
+const deTVallespir = (e) => e.font === 'TVallespir';
 
 function vinyeta(e, pobles) {
   const on = pobles[e.poble] ? pobles[e.poble].ca : '';
@@ -71,9 +74,9 @@ function prestatges({ elements, articles, pobles, avui }) {
   const musica = elements.filter((e) => e.capa === 'musica' && e.imatge);
   const inici = musica.length ? (setmana(avui) * PER_FILA) % musica.length : 0;
   return [
-    { clau: 'videos', ca: 'Per mirar', fr: 'À regarder', targetes: fila(recents(elements, 'memoria', avui)),
+    { clau: 'videos', ca: 'Per mirar', fr: 'À regarder', targetes: fila(recents(elements, deTVallespir, avui)),
       enllacos: [font('TVallespir'), alMapa('memoria')] },
-    { clau: 'actualitat', ca: 'Per saber què passa', fr: "L'actualité", targetes: fila(recents(elements, 'actualitat', avui)),
+    { clau: 'actualitat', ca: 'Per saber què passa', fr: "L'actualité", targetes: fila(recents(elements, (e) => e.capa === 'actualitat', avui)),
       enllacos: [font('Ràdio Arrels'), alMapa('actualitat')] },
     { clau: 'musica', ca: 'Per escoltar', fr: 'À écouter', targetes: fila([...musica.slice(inici), ...musica.slice(0, inici)]),
       enllacos: [font('Singlantana Sound'), alMapa('musica')] },
@@ -95,7 +98,7 @@ function fonts({ elements, capes }) {
 }
 
 const darrersVideos = ({ elements, pobles, avui }) => {
-  const videos = recents(elements, 'memoria', avui).slice(0, 12);
+  const videos = recents(elements, deTVallespir, avui).slice(0, 12);
   return videos.length ? `<section class="contingut-ample bloc">
   <h2>Els darrers vídeos</h2>
   <p class="fr" lang="fr">Les dernières vidéos</p>

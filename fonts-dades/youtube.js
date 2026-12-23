@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // FONT YouTube — API de dades v3, amb la clé YOUTUBE_API_KEY (secret de GitHub)
 //
-//   TVallespir        un element per vídeo            -> capa «memoria»
+//   TVallespir        un element per vídeo            -> capa «memoria», o
+//                     «podcasts» si és un format llarg, de més de 3 minuts (D-38)
 //   Singlantana Sound un element per llista (artista) -> capa «musica»
 //
 // La clau només viatja en una capçalera (X-Goog-Api-Key), mai a l'adreça:
@@ -48,14 +49,23 @@ const esVisible = (s) => s && s.title && !/^(Private|Deleted) video$/.test(s.tit
 const miniatura = (s) => ((s.thumbnails || {}).medium || (s.thumbnails || {}).default || {}).url || '';
 const idVideo = (s) => ((s.resourceId || {}).videoId || '').replace(/[^A-Za-z0-9_\-]/g, '');
 
-/** TVallespir: items de playlistItems -> elements. */
-function interpretaTVallespir(items) {
+// El màxim d'un Short de YouTube: un vídeo més llarg s'escolta com un pòdcast.
+const MAX_CURT = 180;
+
+/** «PT19M1S» -> 1141 segons. */
+function segons(durada) {
+  const [, h, m, s] = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(durada || '') || [];
+  return (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
+}
+
+/** TVallespir: items de playlistItems, i les durades { id de vídeo: «PT…» } -> elements. */
+function interpretaTVallespir(items, durades = {}) {
   const elements = items.map((it) => it.snippet).filter(esVisible).map((s) => {
     const v = idVideo(s);
     const poble = proposaPoble(s.title, s.description);
     return {
       id: 'youtube:' + v,
-      capa: 'memoria',
+      capa: segons(durades[v]) > MAX_CURT ? 'podcasts' : 'memoria',
       font: 'TVallespir',
       titol: s.title,
       data_inici: String(s.publishedAt || '').slice(0, 10),
@@ -109,7 +119,14 @@ async function llegeixTVallespir({ clau = process.env.YOUTUBE_API_KEY } = {}) {
   const canal = await crida('channels', { part: 'contentDetails', id: TVALLESPIR }, clau);
   const pujades = (((canal.items || [])[0] || {}).contentDetails || {}).relatedPlaylists || {};
   if (!pujades.uploads) throw new Error('TVallespir: no es troba la llista de vídeos del canal');
-  return interpretaTVallespir(await totesLesPagines('playlistItems', { part: 'snippet', playlistId: pujades.uploads }, clau));
+  const items = await totesLesPagines('playlistItems', { part: 'snippet', playlistId: pujades.uploads }, clau);
+  const ids = items.map((it) => idVideo(it.snippet || {})).filter(Boolean);
+  const durades = {};
+  for (let i = 0; i < ids.length; i += 50) { // 50 per crida, el màxim de l'API
+    const d = await crida('videos', { part: 'contentDetails', id: ids.slice(i, i + 50).join(',') }, clau);
+    for (const v of d.items || []) durades[v.id] = (v.contentDetails || {}).duration;
+  }
+  return interpretaTVallespir(items, durades);
 }
 
 async function llegeixSinglantana({ clau = process.env.YOUTUBE_API_KEY } = {}) {

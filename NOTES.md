@@ -38,7 +38,10 @@
 - **23/12/2026 · el portal és la portada.** La portada passa a ser el mapa, i
   l'associació té el seu menú (D-33 a D-36). 93 proves verdes. Navegador (320,
   390, 820 i 1280 px, clar i fosc): 0 errors, 0 peticions a tercers abans del
-  clic ▶, cap desbordament.
+  clic ▶, cap desbordament. Publicat a `viu.clm.cat` el mateix dia; el
+  propietari hi ha comprovat que els vídeos es reprodueixen.
+- **23/12/2026 · ahir, avui, demà.** Les capes del mapa en tres columnes, amb
+  verbs (D-37); els formats llargs de TVallespir, amb els pòdcasts (D-38).
 
 ## 2. Decisions en vigor
 
@@ -50,7 +53,7 @@
   codi, són condició de publicació.
 - **D-04 · 16/12 · substituïda per D-24.** Carta gràfica de «Què fas?» per a tot el web (decisió del
   propietari, que hi fa una excepció a la regla que la reservava a l'agenda).
-- **D-05 · 16/12 · en part substituïda per D-35.** Capes «Avui» (agenda, actualitat, aprendre, en català)
+- **D-05 · 16/12 · substituïda per D-37.** Capes «Avui» (agenda, actualitat, aprendre, en català)
   actives per defecte; arxius (memòria TVallespir, pòdcasts, música) inactius.
 - **D-06 · 16/12.** Cada contingut s'obre primer en previsualització al web, amb
   imatge, abans d'enviar a la font.
@@ -158,15 +161,31 @@
   passen de la portada a `/associacio/`, sense canviar-ne cap text. Tot surt de
   «menu» a `web/pagines.json`, també el peu; una adreça que no és cap pàgina
   atura la construcció.
-- **D-35 · 23/12 (proposta; en vigor si el propietari fusiona la PR).** Els
-  vídeos de TVallespir, actius al mapa per defecte: són un dels fluxos propis
-  que el portal ha de portar. Per tornar a D-05: `"arxiu": true` a la capa
-  `memoria` de `web/capes.json`.
-- **D-36 · 23/12 (proposta; en vigor si el propietari fusiona la PR).** Sense la
+- **D-35 · 23/12.** Els vídeos de TVallespir, actius al mapa per defecte: són un
+  dels fluxos propis que el portal ha de portar. Els llargs: D-38.
+- **D-36 · 23/12.** Sense la
   tria de la setmana, la portada s'obria amb el flux turístic (una donació de
   sang, una *murder party*). A «Properes activitats», la vida del país dels set
   dies que vénen va primer; després, tot per ordre de data (`delPais` a
   `web/portal-regles.js`, els mateixos mots que la tria de la setmana).
+- **D-37 · 23/12.** Les capes del mapa es llegeixen d'ahir a demà (propietari).
+  Ahir: Pòdcasts i Música, inactives per defecte. Avui: Espiar (els vídeos;
+  «espiar» és mirar en rossellonès), Escoltar (les notícies de Ràdio Arrels) i
+  Comprar (els comerços que atenen en català). Demà: Gaudir (l'agenda) i Aprendre, perquè
+  el futur passa per aprendre el català. Avui és una lectura: el propietari no ha dit
+  què hi anava. El francès, sota cada nom, perquè els verbs no
+  s'endevinen. Al telèfon, els botons van sota el mapa. Substitueix D-05. Els
+  noms i les columnes, a `web/capes.json`; les claus (`agenda`, `memoria`…) no
+  canvien, perquè són a les adreces.
+- **D-38 · 23/12.** Els formats llargs de TVallespir van a Pòdcasts, a Ahir
+  (propietari). Llarg vol dir més de 3 minuts, el màxim d'un Short de YouTube:
+  el 23/12 n'hi ha 3 de 56, de 15 a 23 minuts. La llista de «Tota Catalunya del
+  Nord» porta ara també el que té poble (abans només es veia al cercle): si no,
+  «Pòdcasts» no n'hauria ensenyat cap. A «Per mirar» i a la pàgina de
+  TVallespir hi surten tots, curts i llargs.
+- **D-39 · 23/12.** La icona de la pestanya torna a ser la muntanya de TVallespir
+  (propietari): les franges de la tela no s'hi llegeixen. El logotip continua
+  fora de la capçalera (D-33).
 
 ## 3. Fonts: el que se'n sap
 
@@ -223,7 +242,7 @@ Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
 | GuiaCatNord | en català | nom del comerç, sector, nivell de català, adreça, enllaç, imatge, poble | nom del comerç (sovint el del titular) |
 | Ràdio Arrels | actualitat | títol, data, resum, enllaç, imatge, poble proposat | les de la notícia publicada |
 | Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt, imatge del programa (D-23) | «Memòria»: cap nom (D-17) |
-| TVallespir | memòria | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
+| TVallespir | memòria, pòdcasts | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
 | Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, títol del primer, enllaç, imatge, poble proposat | nom artístic |
 
 ## 6. Revisió de codi, fase 5 (20/12)
