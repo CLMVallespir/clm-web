@@ -153,3 +153,32 @@ test('Revisió fase 5: trampes S11 i D-08', () => {
   ]);
   assert.strictEqual(ss[0].poble, undefined);
 });
+
+test('D-41: TVallespir, l\'etiqueta mana i els crèdits no compten', () => {
+  const lloc = (description, title = 'Vídeo') => youtube.llocTVallespir({ title, description });
+  assert.strictEqual(lloc('La Paola és de Reiners. #Vallespir #Palaldà'), '66003');
+  assert.strictEqual(lloc('Som a la fira, amb un celler de Tuïr. #LaVajol'), '');
+  assert.strictEqual(lloc('Un vídeo. 🎶 Música: Cobla a Perpinyà. Difusió amb finalitats divulgatives'), '');
+});
+
+test('D-41: Singlantana, ni títols de cançons ni un sol concert entre molts vídeos', () => {
+  const v = (title, description = '') => ({ snippet: { title, description, resourceId: { videoId: 'x' } } });
+  const poble = (videos) => youtube.interpretaSinglantana([{ llista: { id: 'PL1', snippet: { title: 'Grup' } }, videos }])[0].poble;
+  assert.strictEqual(poble([v('Canta Perpinyà'), v('Caminem - Cotlliure a l\'hivern')]), undefined);
+  assert.strictEqual(poble([v('Concert a Alenyà, 1984'), v('Cançó')]), '66002');
+  assert.strictEqual(poble([v('Cançó', 'Lloc: La Fàbrica, Illa (Riberal)')]), '66088');
+  assert.strictEqual(poble([v('Concert a Alenyà, 1984'), v('a'), v('b'), v('c'), v('d')]), undefined);
+});
+
+test('D-41: els territoris que marca la redacció de Ràdio Arrels', () => {
+  const marca = (...noms) => noms.map((n) => `<a href='https://www.radioarrels.cat/noticies/territori/x'>${n}</a>`).join(', ');
+  assert.deepStrictEqual(radioarrels.territorisDeLaNoticia(marca('Conflent', 'Prada') + '<a href="/noticies">x</a>'), ['Conflent', 'Prada']);
+  const e = { id: 'radioarrels:noticia-1', titol: 'El concert de desembre' };
+  const situat = { ...e, poble: '66106', poble_estat: 'proposat' };
+  assert.deepStrictEqual(radioarrels.situa(e, ['Conflent', 'Prada']), { ...e, poble: '66149', poble_estat: 'font' });
+  assert.deepStrictEqual(radioarrels.situa(situat, ['Món']), e);
+  assert.deepStrictEqual(radioarrels.situa(e, ['Catalunya Nord', 'Conflent']), { ...e, comarca: 'Conflent' });
+  assert.deepStrictEqual(radioarrels.situa(situat, []), situat);
+  const alTitol = { ...e, titol: 'Festa a Toluges', poble: '66213', poble_estat: 'proposat' };
+  assert.deepStrictEqual(radioarrels.situa(alTitol, ['Perpinyà']), alTitol);
+});

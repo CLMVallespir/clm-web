@@ -1,4 +1,4 @@
 {
-  "_nota": "Noms de poble que també són paraules corrents o noms de persona. No es fan servir per deduir un poble a partir d'un text lliure (D-08). Afegeix-hi una paraula en minúscules i sense accents quan un element cau en un poble equivocat.",
-  "mots": ["via", "vila", "mosset", "clara", "vives", "porta", "eina", "sant", "oms", "vira", "ur", "pia", "bao", "sales", "soler", "ponts", "prats"]
+  "_nota": "Noms de poble que també són paraules corrents o noms de persona. Dins un text lliure només valen darrere d'«a» o «d'» («al Soler», «d'Illa») i mai com a etiqueta (D-08, D-41). Afegeix-hi una paraula en minúscules i sense accents quan un element cau en un poble equivocat.",
+  "mots": ["via", "vila", "mosset", "clara", "vives", "porta", "eina", "sant", "oms", "vira", "ur", "pia", "sales", "soler", "ponts", "prats", "illa", "real", "passa", "cervera", "calce", "angles", "tec", "py", "planes", "maury", "mauri", "serrallonga", "canaveilles", "torreilles"]
 }

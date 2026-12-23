@@ -3,12 +3,14 @@
 //
 //   llegeixNoticies()  el flux /rss (30 darreres notícies) -> capa «actualitat»;
 //                      el reportatge de ràdio (camp «audio»), de la pàgina de
-//                      cada notícia, perquè el flux no el porta (D-40)
+//                      cada notícia, perquè el flux no el porta (D-40);
+//                      i els territoris que hi marca la redacció (D-41)
 //   llegeixPodcasts()  les primeres pàgines de /podcasts    -> capa «podcasts»
 //
 // Els pòdcasts s'acumulen d'una nit a l'altra (eines/actualitza.js): cada nit
 // es llegeixen només les pàgines més recents, sense recórrer les 228 pàgines.
-// El poble es dedueix del títol o del text: estat «proposat», a validar (S12).
+// El poble: el que marca la redacció (estat «font») o, si no, el del títol o el
+// text (estat «proposat», a validar, S12).
 //
 // S11: el programa «Memòria» porta el nom de la persona entrevistada al títol.
 // Mentre Ràdio Arrels no ho hagi acordat per escrit, el nom no es publica.
@@ -17,7 +19,7 @@
 'use strict';
 
 const { baixaText, validaLlista, textPla } = require('./comu');
-const { proposaPoble } = require('../lloc/poble');
+const { pobleDeNom, proposaPoble, COMARCA } = require('../lloc/poble');
 
 const ARREL = 'https://www.radioarrels.cat';
 const IMATGE_MEMORIA = `${ARREL}/img/700/700/4091/force`; // imatge de /programa/memoria
@@ -116,13 +118,37 @@ function audioDeLaNoticia(html) {
   return id ? `https://open.spotify.com/embed/episode/${id}` : '';
 }
 
-/** De cinc en cinc. Una pàgina que falla deixa la notícia sense botó d'escoltar, i prou. */
+/** Els territoris que la redacció marca a la notícia: ['Conflent', 'Prada']. */
+function territorisDeLaNoticia(html) {
+  return [...String(html).matchAll(/<a href=['"][^'"]*\/noticies\/territori\/[^'"]*['"]>([^<]+)<\/a>/g)].map((m) => textPla(m[1], 60));
+}
+
+const COMARQUES = new Set([...COMARCA.values(), 'Cerdanya-Capcir', 'Fenolleda']);
+
+/**
+ * Situa una notícia amb els seus territoris. Un poble marcat val si el títol no
+ * en diu un altre. Si tots són de fora («Món», «P.P.C.C.»), cap poble. Sense
+ * poble, almenys la comarca, si n'hi ha una de sola.
+ */
+function situa(e, territoris) {
+  if (!territoris.length) return e;
+  const { poble, poble_estat, ...sense } = e;
+  const marcat = territoris.map(pobleDeNom).find(Boolean);
+  if (marcat && [marcat, ''].includes(proposaPoble(e.titol))) return { ...sense, poble: marcat, poble_estat: 'font' };
+  const comarques = territoris.filter((t) => COMARQUES.has(t));
+  if (!marcat && !comarques.length && !territoris.includes('Catalunya Nord')) return sense;
+  if (!poble && comarques.length === 1) return { ...sense, comarca: comarques[0] };
+  return e;
+}
+
+/** De cinc en cinc. Una pàgina que falla deixa la notícia sense àudio ni territoris, i prou. */
 async function llegeixNoticies() {
   const noticies = interpretaRss(await baixaText(`${ARREL}/rss`));
   for (let i = 0; i < noticies.length; i += 5) {
-    await Promise.all(noticies.slice(i, i + 5).map(async (e) => {
-      const audio = await baixaText(e.url, { temps: 10000 }).then(audioDeLaNoticia, () => '');
-      if (audio) e.audio = audio;
+    await Promise.all(noticies.slice(i, i + 5).map(async (e, j) => {
+      const html = await baixaText(e.url, { temps: 10000 }).catch(() => '');
+      const audio = audioDeLaNoticia(html);
+      noticies[i + j] = { ...situa(e, territorisDeLaNoticia(html)), ...(audio ? { audio } : {}) };
     }));
   }
   return validaLlista(noticies, 'Ràdio Arrels notícies');
@@ -137,4 +163,4 @@ async function llegeixPodcasts({ avui, pagines = PAGINES_PODCASTS } = {}) {
   return validaLlista([...new Map(tots.map((e) => [e.id, e])).values()], 'Ràdio Arrels pòdcasts');
 }
 
-module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, audioDeLaNoticia, dataRss, amagaNoms, MEMORIA_AMB_NOMS };
+module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, audioDeLaNoticia, territorisDeLaNoticia, situa, dataRss, amagaNoms, MEMORIA_AMB_NOMS };

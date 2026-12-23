@@ -8,15 +8,17 @@
 // La clau només viatja en una capçalera (X-Goog-Api-Key), mai a l'adreça:
 // així no surt mai en un missatge d'error ni en un registre (S1).
 // Cost aproximat: menys de 300 unitats per nit, d'un quota gratuït de 10.000.
-// Poble deduït del títol o de la descripció: estat «proposat» (S12).
-// Singlantana: només el camp «Lloc de l'enregistrament» (el peu de les
-// descripcions porta l'adreça de l'associació a Elna: no es llegeix mai, D-08).
+// Poble deduït: estat «proposat» (S12, D-41).
+//   TVallespir: l'etiqueta de poble de la descripció (#SantCebriàDeRosselló);
+//   si no n'hi ha, el títol i el text, sense els crèdits de música i de mapes.
+//   Singlantana: on es va enregistrar cada vídeo. El peu de les descripcions
+//   porta l'adreça de l'associació: no es llegeix mai (D-08).
 // ---------------------------------------------------------------------------
 
 'use strict';
 
 const { baixaText, validaLlista, textPla } = require('./comu');
-const { proposaPoble } = require('../lloc/poble');
+const { mencions, pobleDeNom, proposaPoble, pobleDEtiquetes } = require('../lloc/poble');
 
 const API = 'https://www.googleapis.com/youtube/v3';
 const TVALLESPIR = 'UCkAyRT870EK8bp9t7s8oHkA';
@@ -58,11 +60,18 @@ function segons(durada) {
   return (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
 }
 
+/** On passa un vídeo de TVallespir: el poble de l'etiqueta mana sobre el text. */
+function llocTVallespir(s) {
+  const etiqueta = pobleDEtiquetes(s.description);
+  if (etiqueta !== undefined) return etiqueta || ''; // null: un lloc de fora, com #LaVajol
+  return proposaPoble(s.title, String(s.description || '').split(/🎶\s*Música|🎼|🗺️\s*Mapa|Mapes:|Difusió amb/)[0]);
+}
+
 /** TVallespir: items de playlistItems, i les durades { id de vídeo: «PT…» } -> elements. */
 function interpretaTVallespir(items, durades = {}) {
   const elements = items.map((it) => it.snippet).filter(esVisible).map((s) => {
     const v = idVideo(s);
-    const poble = proposaPoble(s.title, s.description);
+    const poble = llocTVallespir(s);
     return {
       id: 'youtube:' + v,
       capa: segons(durades[v]) > MAX_CURT ? 'podcasts' : 'memoria',
@@ -79,16 +88,19 @@ function interpretaTVallespir(items, durades = {}) {
   return validaLlista(elements, 'TVallespir');
 }
 
-/** On es va enregistrar un vídeo de Singlantana, segons la seva descripció. */
+/**
+ * On es va enregistrar un vídeo de Singlantana: el camp «Lloc» de la descripció
+ * (res més, D-08) o, si no hi és, un títol que ho digui («Concert a Alenyà»).
+ * El nom d'una cançó («Canta Perpinyà») no diu d'on és l'artista.
+ */
 function llocSinglantana(s) {
-  const d = String(s.description || '');
-  const camp = d.match(/Lloc de l.enregistrament\s*:\s*([^/\n]+)/i);
-  if (camp) return proposaPoble(camp[1]);
-  // D-08: res més de la descripció (el peu porta l'adreça d'Elna). Només el títol.
-  return proposaPoble(s.title);
+  const camp = String(s.description || '').match(/^\s*Lloc(?: de l.enregistrament)?\s*:\s*([^/\n]+)/im);
+  if (camp) return proposaPoble(camp[1]) || camp[1].split(/[,()]/).map(pobleDeNom).find(Boolean) || '';
+  const lloc = /actuaci|concert|recital/i.test(s.title) && mencions(s.title).find((l) => l.aqui);
+  return lloc ? lloc.insee || '' : '';
 }
 
-/** Singlantana: [{ llista, videos }] -> un element per artista, al poble més repetit. */
+/** Singlantana: [{ llista, videos }] -> un element per artista. El poble, el més repetit, si almenys un de cada quatre vídeos hi és. */
 function interpretaSinglantana(llistes) {
   const elements = [];
   for (const { llista, videos } of llistes) {
@@ -99,7 +111,7 @@ function interpretaSinglantana(llistes) {
       const p = llocSinglantana(s);
       if (p) vots.set(p, (vots.get(p) || 0) + 1);
     }
-    const poble = [...vots.entries()].sort((a, b) => b[1] - a[1])[0];
+    const poble = [...vots.entries()].sort((a, b) => b[1] - a[1]).find(([, n]) => n * 4 >= visibles.length);
     elements.push({
       id: 'youtube:' + String(llista.id).replace(/[^A-Za-z0-9_\-]/g, ''),
       capa: 'musica',
@@ -138,4 +150,4 @@ async function llegeixSinglantana({ clau = process.env.YOUTUBE_API_KEY } = {}) {
   return interpretaSinglantana(resultat);
 }
 
-module.exports = { llegeixTVallespir, llegeixSinglantana, interpretaTVallespir, interpretaSinglantana, llocSinglantana };
+module.exports = { llegeixTVallespir, llegeixSinglantana, interpretaTVallespir, interpretaSinglantana, llocTVallespir, llocSinglantana };

@@ -193,6 +193,19 @@
   cop carregat, pot posar les seves galetes. El flux RSS no porta l'àudio:
   cada nit es llegeixen les 30 pàgines, de cinc en cinc. iVoox queda fora per
   no obrir el web a un altre servidor per una sola notícia: s'escolta a la font.
+- **D-41 · 23/12.** On és cada contingut (propietari: «Un sol català, mil sabors»
+  sortia a Passà i és a Sant Cebrià). Causes: el verb «passa» es llegia com el
+  poble Passà; «Sant Cebrià» no era a la taula; els crèdits i els títols de
+  cançons comptaven com a lloc. Ara:
+  un nom de lloc ha de portar majúscula; mana on passa la cosa («a Ceret») i no
+  el primer poble citat; si és a la Vajol, a Rabós o a Girona, cap poble
+  (`lloc/fora.json`). A TVallespir mana l'etiqueta (#SantCebriàDeRosselló): una
+  etiqueta de poble a cada vídeo basta perquè caigui bé. A Ràdio Arrels, el
+  poble o la comarca que marca la redacció. A Singlantana, només el camp «Lloc»
+  o «Concert a…», i si almenys un de cada quatre vídeos de la llista hi és.
+  Val més cap poble que un de fals. Els casos que el text no resol són a
+  `lloc/validacions.json`, amb la font de cada un a la PR; fusionar-la els
+  confirma (S12).
 
 ## 3. Fonts: el que se'n sap
 

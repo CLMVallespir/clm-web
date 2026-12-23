@@ -73,7 +73,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | Carpeta | Paper |
 | --- | --- |
 | `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
-| `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
+| `lloc/` | taula de pobles, mots exclosos, llocs de fora (`fora.json`), `validacions.json`, assignació de poble (D-41) |
 | `imatges/` | miniatures generades a la construcció |
 | `web/` | la portada és el portal (`pagines/inici.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `previa.js`: la finestra d'un contingut, `capes.json`: les capes); els projectes i l'associació, a `pagines/`; `pagines.json`: pàgines i menú |
 | `content/` | `blog/`: articles en Markdown (els escriu Pages CMS); `setmana.json`: l'edició de la setmana (`docs/ESQUEMA.md`) |

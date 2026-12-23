@@ -5,6 +5,7 @@
 //   1. pobleDeNom('Perpinyà')        -> la font dona el municipi      (estat «font»)
 //   2. pobleDePunt(lon, lat)         -> la font dona les coordenades  (estat «font»)
 //   3. proposaPoble('Concert a Ceret…') -> es dedueix d'un text lliure (estat «proposat»)
+//      pobleDEtiquetes('#Ceret')         -> ídem, de les etiquetes d'un vídeo
 // Un poble «proposat» surt «a validar» fins que una persona el confirma a
 // lloc/validacions.json (S12). aplicaValidacio() fa aquest pas.
 // ---------------------------------------------------------------------------
@@ -32,10 +33,28 @@ for (const [insee, comarca, , , noms] of MAPA_POBLES) {
 for (const [alies, insee] of Object.entries(ALIES_MANUALS)) PER_NOM.set(normalitza(alies), insee);
 for (const [alies, insee] of Object.entries(require('./alies.json').alies)) PER_NOM.set(normalitza(alies), insee);
 
-// Per buscar dins un text: els noms més llargs primer («Sant Llorenç de Cerdans» abans que «Cerdans»).
-const PER_TEXT = [...PER_NOM.entries()]
-  .filter(([n]) => n.length >= 4 && !EXCLOSOS.has(n))
-  .sort((a, b) => b[0].length - a[0].length);
+// Per buscar dins un text: cada nom amb els seus mots, sense accents. Un nom que
+// comença amb article («El Soler») també es troba contret: «al Soler», «du Soler».
+const FORA = require('./fora.json').llocs;
+const ARTICLE = /^(?:el|la|els|les|le|l) /;
+const DAVANT_ARTICLE = '(?:al|als|del|dels|pel|pels|el|els|la|les|l|au|aux|du|des|le)';
+const ACTE_A = /(?:^| )(?:a|al|als|au|aux)(?: la| les| l)? $/i; // «a Ceret», «al Soler», «à la Vajol»
+
+function patro(nom, insee) {
+  const curt = nom.replace(ARTICLE, '');
+  const text = curt === nom || curt.length < 4 ? nom : `(?:${DAVANT_ARTICLE} )${curt}`;
+  // «eus», «illa», «soler»…: curts, o també mots o cognoms: només valen darrere d'«a» o «d'»
+  return { insee, dubtos: nom.length < 4 || EXCLOSOS.has(nom) || EXCLOSOS.has(curt), re: new RegExp(`(?<= )${text}(?= )`, 'gi') };
+}
+const PER_TEXT = [...PER_NOM.entries()].filter(([n]) => n.length >= 2).map(([n, insee]) => patro(n, insee))
+  .concat(FORA.map((n) => patro(normalitza(n), null)));
+
+// Les etiquetes: #SantCebriàDeRosselló -> «santcebriaderossello».
+const junt = (t) => normalitza(t).replace(/ /g, '');
+const PER_ETIQUETA = new Map([
+  ...[...PER_NOM].filter(([n]) => n.length >= 3 && !EXCLOSOS.has(n)).map(([n, insee]) => [junt(n), insee]),
+  ...FORA.map((n) => [junt(n), null]),
+]);
 
 function pobleDeNom(nom) {
   return PER_NOM.get(normalitza(nom)) || '';
@@ -59,13 +78,53 @@ function pobleDePunt(lon, lat) {
   return '';
 }
 
+/**
+ * Els llocs que un text anomena, en l'ordre en què surten: [{ insee, aqui }].
+ * insee és null si el lloc és fora de Catalunya del Nord (lloc/fora.json);
+ * «aqui», si el text hi situa alguna cosa («a Ceret») i no només el cita.
+ * Un nom de lloc porta majúscula: «passa» no és Passà.
+ */
+function mencions(text) {
+  const t = ` ${String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim()} `;
+  const trobades = [];
+  for (const { insee, dubtos, re } of PER_TEXT) {
+    for (const m of t.matchAll(re)) {
+      const nom = m[0].replace(new RegExp(`^${DAVANT_ARTICLE} `, 'i'), '');
+      if (!/^[A-Z]/.test(nom)) continue;
+      const inici = m.index + m[0].length - nom.length;
+      const article = m[0].slice(0, -nom.length).trim();
+      const aqui = /^(?:al|als|au|aux)$/i.test(article) || ACTE_A.test(t.slice(0, inici));
+      if (dubtos && !aqui && !/ d $/i.test(t.slice(0, inici))) continue;
+      trobades.push({ insee, aqui, inici, fi: m.index + m[0].length });
+    }
+  }
+  // «Sant Llorenç de Cerdans» abans que «Cerdans»: d'un mateix tros, el nom més llarg
+  return trobades
+    .filter((x) => !trobades.some((y) => y !== x && y.inici <= x.inici && y.fi >= x.fi && y.fi - y.inici > x.fi - x.inici))
+    .sort((x, y) => x.inici - y.inici);
+}
+
+/**
+ * El poble d'un text lliure. Mana el primer text que anomena un lloc; dins
+ * d'un text, el primer lloc on passa alguna cosa («a Ceret») i, si no n'hi ha,
+ * el primer citat. Si aquest lloc és fora de Catalunya del Nord, cap poble:
+ * val més cap poble que un de fals.
+ */
 function proposaPoble(...textos) {
   for (const text of textos) {
-    const t = ` ${normalitza(text)} `;
-    if (t.trim() === '') continue;
-    for (const [nom, insee] of PER_TEXT) if (t.includes(` ${nom} `)) return insee;
+    const llocs = mencions(text);
+    if (llocs.length) return (llocs.find((l) => l.aqui) || llocs[0]).insee || '';
   }
   return '';
+}
+
+/** La primera etiqueta que és un lloc: el codi INSEE, null si és fora, undefined si no n'hi ha cap. */
+function pobleDEtiquetes(text) {
+  for (const [, etiqueta] of String(text || '').matchAll(/#([\p{L}\p{N}_]+)/gu)) {
+    const clau = junt(etiqueta);
+    if (PER_ETIQUETA.has(clau)) return PER_ETIQUETA.get(clau);
+  }
+  return undefined;
 }
 
 /** Aplica lloc/validacions.json a un element (es crida al final de cada font). */
@@ -80,4 +139,4 @@ function aplicaValidacio(element, validacions) {
   return element;
 }
 
-module.exports = { normalitza, pobleDeNom, pobleDePunt, proposaPoble, aplicaValidacio, NOM_CATALA, COMARCA };
+module.exports = { normalitza, pobleDeNom, pobleDePunt, mencions, proposaPoble, pobleDEtiquetes, aplicaValidacio, NOM_CATALA, COMARCA };
