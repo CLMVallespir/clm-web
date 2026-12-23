@@ -5,7 +5,8 @@
 // capa no té cap secció per a ella, una secció a web/capes.json.
 //
 //   nom      fitxer dades/<nom>.json
-//   credit   nom públic, citat sol al peu del portal
+//   credit   nom públic, el mateix que porten els seus elements (camp «font»)
+//   web      on viu: la porta de «Les fonts del portal» (una pàgina nostra o https:; opcional)
 //   llegeix  funció de lectura: retorna elements vàlids o llança un error
 //   imatges  servidors d'on es poden baixar les seves imatges (S5)
 //   espera   true: no es llegeix, no es publica, no se cita, i el que hi havia
@@ -27,13 +28,13 @@ const youtube = require('./youtube');
 const OPLC_EN_ESPERA = true;
 
 const FONTS = [
-  { nom: 'quefas', credit: '«Què fas?»', llegeix: quefas.llegeix, imatges: ['res.cloudinary.com'] },
+  { nom: 'quefas', credit: 'Què fas?', web: '/agenda/', llegeix: quefas.llegeix, imatges: ['res.cloudinary.com'] },
   { nom: 'oplc-ensenyament', credit: 'OPLC', llegeix: oplc.llegeix, espera: OPLC_EN_ESPERA },
-  { nom: 'guiacatnord', credit: 'GuiaCatNord', llegeix: guiacatnord.llegeix, imatges: ['guiacatnord.cat'] },
-  { nom: 'radioarrels-noticies', credit: 'Ràdio Arrels', llegeix: radioarrels.llegeixNoticies, imatges: ['www.radioarrels.cat'] },
-  { nom: 'radioarrels-podcasts', credit: 'Ràdio Arrels', llegeix: radioarrels.llegeixPodcasts, imatges: ['www.radioarrels.cat'], acumula: true, neteja: radioarrels.amagaNoms },
-  { nom: 'tvallespir', credit: 'TVallespir', llegeix: youtube.llegeixTVallespir, imatges: ['i.ytimg.com'] },
-  { nom: 'singlantana', credit: 'Singlantana Sound', llegeix: youtube.llegeixSinglantana, imatges: ['i.ytimg.com'] },
+  { nom: 'guiacatnord', credit: 'GuiaCatNord', web: 'https://guiacatnord.cat/', llegeix: guiacatnord.llegeix, imatges: ['guiacatnord.cat'] },
+  { nom: 'radioarrels-noticies', credit: 'Ràdio Arrels', web: 'https://www.radioarrels.cat/', llegeix: radioarrels.llegeixNoticies, imatges: ['www.radioarrels.cat'] },
+  { nom: 'radioarrels-podcasts', credit: 'Ràdio Arrels', web: 'https://www.radioarrels.cat/', llegeix: radioarrels.llegeixPodcasts, imatges: ['www.radioarrels.cat'], acumula: true, neteja: radioarrels.amagaNoms },
+  { nom: 'tvallespir', credit: 'TVallespir', web: '/tele/', llegeix: youtube.llegeixTVallespir, imatges: ['i.ytimg.com'] },
+  { nom: 'singlantana', credit: 'Singlantana Sound', web: 'https://www.youtube.com/@SinglantanaSound', llegeix: youtube.llegeixSinglantana, imatges: ['i.ytimg.com'] },
 ];
 
 // Noms i gentilicis dels pobles: no són elements, tenen el seu propi fitxer.
@@ -42,10 +43,7 @@ const TOPONIMIA = { nom: 'toponimia', llegeix: oplc.llegeixToponimia, espera: OP
 /** Els servidors d'imatges de totes les fonts. */
 const origensImatges = (fonts = FONTS) => new Set(fonts.flatMap((f) => f.imatges || []));
 
-/** «Què fas?», GuiaCatNord i TVallespir: les fonts que es publiquen, sense repetir-ne cap. */
-function credits(fonts = FONTS) {
-  const noms = [...new Set(fonts.filter((f) => !f.espera).map((f) => f.credit))];
-  return noms.length > 1 ? `${noms.slice(0, -1).join(', ')} i ${noms[noms.length - 1]}` : noms.join('');
-}
+/** Les fonts que es publiquen, sense repetir-ne cap: [{ credit, web }]. */
+const fontsPubliques = (fonts = FONTS) => [...new Map(fonts.filter((f) => !f.espera).map((f) => [f.credit, { credit: f.credit, web: f.web || '' }])).values()];
 
-module.exports = { FONTS, TOPONIMIA, origensImatges, credits };
+module.exports = { FONTS, TOPONIMIA, origensImatges, fontsPubliques };

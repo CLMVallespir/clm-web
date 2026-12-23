@@ -1,74 +1,51 @@
+<script src="/portal-regles.js" defer></script>
+<script src="/previa.js" defer></script>
+<script src="/portal.js" defer></script>
 <section class="portada">
   <img class="portada-imatge" src="/img/portada.jpg" alt="Les muntanyes del Vallespir">
   <div class="contingut-ample portada-text">
-    <h1>Cultures, Llengües i Memòries del Vallespir</h1>
-    <p class="fr" lang="fr">Cultures, Langues et Mémoires du Vallespir</p>
+    <h1>Cultures, Llengües i Memòries</h1>
+    <p class="fr" lang="fr">Cultures, Langues et Mémoires</p>
+    <form class="cerca" role="search">
+      <label class="visualment-amagat" for="cerca">Cerca un poble · Chercher un village</label>
+      <input id="cerca" type="search" list="noms-pobles" placeholder="El teu poble · Votre village" autocomplete="off" enterkeyhint="search">
+      <button type="submit">Cerca</button>
+      <datalist id="noms-pobles"></datalist>
+    </form>
+    <div id="cerca-respostes" aria-live="polite"></div>
   </div>
 </section>
 
-{{setmana-portada}}
-
-<section class="contingut-ample bloc">
-  <h2>Tres projectes, una mateixa vall</h2>
-  <p class="fr" lang="fr">Trois projets, une même vallée</p>
-  <ul class="projectes">
-    <li><a href="/tele/">
-      <img src="/img/tvallespir.jpg" alt="">
-      <span class="banderola">Mitjà comunitari</span>
-      <span class="projecte-nom">TVallespir</span>
-    </a></li>
-    <li><a href="/agenda/">
-      <img src="/img/quefas.jpg" alt="">
-      <span class="banderola">L'agenda de Cat Nord</span>
-      <span class="projecte-nom">Què fas?</span>
-    </a></li>
-    <li><a href="/mm/">
-      <img src="/img/mm.jpg" alt="">
-      <span class="banderola">Gastronomia catalana</span>
-      <span class="projecte-nom">Mar i Muntanya</span>
-    </a></li>
-  </ul>
+<section id="portal">
+  <h2 class="contingut-ample portal-nom">Catalunya del Nord <span class="accent">viva</span></h2>
+  <div class="contingut-ample capes" id="capes" aria-label="Capes del mapa"></div>
+  <div class="contingut-ample portal">
+    <div class="mapa-caixa">
+      {{mapa}}
+      <div id="etiqueta" hidden></div>
+      <p class="mapa-llegenda">Un cercle per poble: com més gran, més continguts a les capes actives. <span lang="fr">Un cercle par village.</span></p>
+    </div>
+    <aside id="fitxa" aria-live="polite"><p class="buit">Carregant les dades… <span lang="fr">Chargement…</span></p></aside>
+  </div>
 </section>
 
-<section class="contingut-ample bloc">
-  <h2>Temàtiques del CLM</h2>
-  <p class="fr" lang="fr">Les thèmes de CLM</p>
-  <p class="entradeta">El CLM cerca preservar, posar en valor i desenvolupar la vall del Tec com a territori de muntanya transfronterer, especialment ric en patrimoni cultural, històric, lingüístic i natural.</p>
-  <ul class="temes">
-    <li><img src="/img/tema-llengua.jpg" alt="" loading="lazy"><h3>Llengua compartida</h3><p>El català com a llengua de transmissió, d’expressió i de vida quotidiana.</p></li>
-    <li><img src="/img/tema-patrimoni.jpg" alt="" loading="lazy"><h3>Patrimoni viu</h3><p>El Vallespir és un territori de memòria, d’història i de paisatges habitats.</p></li>
-    <li><img src="/img/tema-cultura.jpg" alt="" loading="lazy"><h3>Cultura en moviment</h3><p>Festes, concerts i tradicions com a espais de trobada i de creació.</p></li>
-    <li><img src="/img/tema-saber-fer.jpg" alt="" loading="lazy"><h3>Saber fer</h3><p>La creació artesanal com a expressió d’un territori viu.</p></li>
-  </ul>
-</section>
-
-<section class="contingut-ample bloc">
-  <h2>Publicacions</h2>
-  <p class="fr" lang="fr">Publications</p>
-  {{darrers-articles}}
-  <p class="centrat"><a class="boto" href="/blog/">Tots els articles <span lang="fr">· Tous les articles</span></a></p>
-</section>
+<div class="contingut-ample prestatges">
+{{prestatges}}
+</div>
 
 <section class="xarxa">
   <div class="contingut-ample">
-    <div class="xarxa-titol">
-      <span class="ma" aria-hidden="true">Fem xarxa!</span>
-      <h2>Les col·laboracions que ens permeten arribar més lluny</h2>
-    </div>
-    <p class="fr" lang="fr">Les partenariats qui nous permettent d'aller plus loin</p>
-    <ul class="socis">
-      <li><img src="/img/socis/cccv.jpg" alt="" loading="lazy"><span>Centre Cultural Català del Vallespir</span></li>
-      <li><img src="/img/socis/radio-arrels.jpg" alt="" loading="lazy"><span>Ràdio Arrels</span></li>
-      <li><img src="/img/socis/amic.jpg" alt="" loading="lazy"><span>Associació de Mitjans d'Informació i Comunicació</span></li>
-      <li><img src="/img/socis/singlantana.jpg" alt="" loading="lazy"><span>Singlantana Sound</span></li>
-    </ul>
+    <h2>Les fonts del portal</h2>
+    <p class="fr" lang="fr">Les sources du portail</p>
+    {{fonts}}
     <div class="participa">
       <div>
-        <h3>La vostra associació hi té lloc</h3>
-        <p>Un acte per a l'agenda, un reportatge, una idea per a la vall: escriviu-nos.</p>
-        <p class="fr" lang="fr">Votre association y a sa place : un événement, un reportage, une idée ? Écrivez-nous.</p>
+        <h3>Voleu sortir al mapa?</h3>
+        <p>Envieu-nos els vostres actes o digueu-nos on publiqueu: el portal ho llegirà cada nit.</p>
+        <p class="fr" lang="fr">Vous voulez figurer sur la carte ? Envoyez-nous vos événements ou dites-nous où vous publiez : le portail le lira chaque nuit.</p>
       </div>
       <a class="boto" href="mailto:contacte@clm.cat">contacte@clm.cat</a>
     </div>
+    <p class="fonts-nota">Contorns dels municipis: IGN Admin Express (Licence Ouverte). Un poble marcat «a validar» s'ha deduït automàticament del text. <span lang="fr">Un village marqué « à valider » a été déduit automatiquement du texte.</span></p>
   </div>
 </section>

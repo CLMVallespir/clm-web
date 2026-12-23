@@ -27,7 +27,8 @@ const { dadesPortal } = require('./portal');
 const { WEB, CERCADORS } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const vives = require('./pagines-vives');
-const { credits } = require('../fonts-dades');
+const portada = require('./portada');
+const { menuDalt, menuSeccio, menuPeu } = require('./menu');
 
 const ARREL = path.join(__dirname, '..');
 
@@ -71,15 +72,6 @@ function llegeixArticles(carpeta) {
 }
 
 // --- Peces de pàgina ----------------------------------------------------------
-
-/** El menú: les pàgines de web/pagines.json que porten «menu», en el mateix ordre. */
-function menu(pagines, rutaActual) {
-  return pagines.filter((p) => p.menu).map(({ ruta, menu: { ca, fr } }) => {
-    const actual = ruta === '/' ? rutaActual === '/' : rutaActual.startsWith(ruta);
-    return `<li><a href="${ruta}"${actual ? ' aria-current="page"' : ''}><span class="menu-ca">${escapa(ca)}</span>` +
-      (fr !== ca ? `<span class="menu-fr" lang="fr">${escapa(fr)}</span>` : '') + '</a></li>';
-  }).join('\n        ');
-}
 
 function omple(plantilla, valors) {
   return plantilla.replace(/\{\{([a-z-]+)\}\}/g, (tot, clau) => {
@@ -136,7 +128,10 @@ function escriu(sortida, ruta, html) {
 function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10), cercadors = CERCADORS } = {}) {
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
-  const pagines = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
+  const { pagines, menu: entrades } = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
+  for (const { pagina } of entrades.flatMap((m) => m.pagines || [m])) {
+    if (!pagines.some((p) => p.ruta === pagina)) throw new Error(`web/pagines.json: el menú porta a ${pagina}, que no és cap pàgina`);
+  }
   // Es comproven tots; només es pinten els que ja han arribat a la seva data.
   const articles = llegeixArticles(path.join(arrel, 'content', 'blog')).filter((a) => a.data <= avui);
   const redireccions = JSON.parse(fs.readFileSync(path.join(arrel, 'content', 'redireccions.json'), 'utf8'));
@@ -145,6 +140,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   fs.rmSync(sortida, { recursive: true, force: true });
   fs.mkdirSync(sortida, { recursive: true });
 
+  const peu = menuPeu(entrades);
   // «imatge» és la que ensenyen WhatsApp i Facebook quan algú envia l'adreça.
   const pinta = (ruta, titol, descripcio, cos, imatge) => omple(plantilla, {
     titol: escapa(titol),
@@ -153,7 +149,9 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     web: WEB,
     cercadors: cercadors ? '' : '  <meta name="robots" content="noindex">\n',
     ruta: escapa(ruta),
-    menu: menu(pagines, ruta),
+    menu: menuDalt(entrades, ruta),
+    'menu-seccio': menuSeccio(entrades, ruta),
+    'menu-peu': peu,
     cos,
   });
 
@@ -163,15 +161,21 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   vives.posaAdreces(portal.json);
   const setmana = fesSetmana({ elements, pobles, edicio: llegeixEdicio(arrel), avui });
   const paginaSetmana = vives.paginaSetmana(setmana, pobles);
+  const dades = { elements, pobles, capes: portal.json.capes, articles, avui };
+  const blocs = {
+    prestatges: portada.prestatges(dades),
+    fonts: portada.fonts(dades),
+    'darrers-videos': portada.darrersVideos(dades),
+    'properes-activitats': portada.properesActivitats(dades),
+  };
   for (const p of pagines) {
     const fragment = fs.readFileSync(path.join(web, 'pagines', p.fitxer), 'utf8');
     const cos = omple(fragment, {
       'darrers-articles': llistaArticles(articles.slice(0, 3)),
       'tots-els-articles': llistaArticles(articles),
       mapa: portal.svg,
-      'setmana-portada': vives.blocPortada(setmana, pobles),
       setmana: paginaSetmana.cos,
-      credits: escapa(credits()),
+      ...blocs,
     });
     escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos, p.ruta === paginaSetmana.ruta ? paginaSetmana.imatge : ''));
   }
@@ -204,7 +208,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   if (cercadors) fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'portal-regles.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'menu.js', 'portal-regles.js', 'previa.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
   // 7. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)

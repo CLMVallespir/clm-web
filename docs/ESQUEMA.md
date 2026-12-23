@@ -23,12 +23,14 @@ un error. Res més: un camp que no és aquí no arriba al web.
 | `poble_estat` | `font` (el dona la font) · `proposat` (deduït, a validar) · `validat` | sí si hi ha `poble` | `proposat` |
 
 Les capes es defineixen en un sol lloc, `web/capes.json`: nom, ordre, arxiu o
-no, si caduca, i les seccions de la fitxa. Un element d'una font sense secció a
+no, si caduca, com es compten (`unitat`, a «Les fonts del portal») i les
+seccions de la fitxa. Un element d'una font sense secció a
 la seva capa és un error de lectura (S9), no un cercle buit al mapa.
 
-Les capes `agenda`, `actualitat`, `aprendre` i `en-catala` són actives per
-defecte («Avui»); `memoria`, `podcasts` i `musica` són arxius, inactives per
-defecte (decisió del propietari, 16/12/2026).
+Les capes `agenda`, `memoria` (els vídeos de TVallespir), `actualitat`, `aprendre`
+i `en-catala` són actives per defecte («Avui»); `podcasts` i `musica` són arxius,
+inactives per defecte (D-05, D-35). `/#musica` obre el mapa amb aquella sola
+capa; `/#66049`, amb la fitxa d'un poble.
 
 ## Camp de la construcció: `pagina`
 

@@ -35,6 +35,10 @@
   setmana», compartir i calendari (D-27); el kit de difusió setmanal
   (`eines/kit-setmana.js`). 80 proves verdes. Navegador (mòbil i escriptori, 6
   pàgines): 0 errors, 0 peticions a tercers, cap desbordament.
+- **23/12/2026 · el portal és la portada.** La portada passa a ser el mapa, i
+  l'associació té el seu menú (D-33 a D-36). 93 proves verdes. Navegador (320,
+  390, 820 i 1280 px, clar i fosc): 0 errors, 0 peticions a tercers abans del
+  clic ▶, cap desbordament.
 
 ## 2. Decisions en vigor
 
@@ -46,7 +50,7 @@
   codi, són condició de publicació.
 - **D-04 · 16/12 · substituïda per D-24.** Carta gràfica de «Què fas?» per a tot el web (decisió del
   propietari, que hi fa una excepció a la regla que la reservava a l'agenda).
-- **D-05 · 16/12.** Capes «Avui» (agenda, actualitat, aprendre, en català)
+- **D-05 · 16/12 · en part substituïda per D-35.** Capes «Avui» (agenda, actualitat, aprendre, en català)
   actives per defecte; arxius (memòria TVallespir, pòdcasts, música) inactius.
 - **D-06 · 16/12.** Cada contingut s'obre primer en previsualització al web, amb
   imatge, abans d'enviar a la font.
@@ -83,8 +87,8 @@
   buits: el mòdul hi afegeix una empremta estable del títol i el municipi.
   Formes catalanes que falten a la taula de pobles: `lloc/alies.json`.
 
-- **D-19 · 17/12.** El portal és a `/catalunya-nord-viva/`, entrada pròpia al
-  menú. El mapa és un SVG fet a la construcció (`eines/portal.js`); el navegador
+- **D-19 · 17/12.** ~~El portal és a `/catalunya-nord-viva/`, entrada pròpia al
+  menú~~ (D-33). El mapa és un SVG fet a la construcció (`eines/portal.js`); el navegador
   només hi posa els cercles i la fitxa (`web/portal.js`, sense `innerHTML`).
 - **D-20 · 17/12.** Miniatures: 4 baixades alhora; un origen que falla 3 cops
   seguits es deixa per a la nit següent (GuiaCatNord mut el 17/12 hauria
@@ -116,8 +120,8 @@
   Què mostra el portal, a `web/portal-regles.js`, provat sense navegador.
 - **D-27 · 21/12 (proposta; en vigor si el propietari fusiona la PR).** El que es
   comparteix és un acte, un poble o una setmana, no «una agenda»: cada un té la
-  seva adreça i la seva imatge a WhatsApp i Facebook. La portada s'obre amb la
-  setmana. L'edició es tria a `content/setmana.json` (5 actes, un perquè en una
+  seva adreça i la seva imatge a WhatsApp i Facebook. ~~La portada s'obre amb la
+  setmana~~ (D-33). L'edició es tria a `content/setmana.json` (5 actes, un perquè en una
   frase); si ningú no la fa, la tria automàtica omple la pàgina. Vida del país
   primer, 2 actes per comarca com a màxim. La raó: 282 dels 321 actes vénen del
   flux turístic (21/12) i, sense tria, les entitats no s'hi veuen.
@@ -141,6 +145,28 @@
 - **D-32 · 22/12.** Un article del blog amb data futura es comprova però no surt:
   la construcció de cada nit el publica quan arriba el dia. El fitxer es pot
   llegir abans al repositori, que és públic.
+- **D-33 · 23/12.** El portal és la portada (propietari): és el projecte que
+  reuneix els altres i el que fa venir gent. S'obre amb «Cultures, Llengües i
+  Memòries», sense «del Vallespir» ni el logotip de TVallespir; el nom legal
+  sencer queda al peu, a L'associació i a Qui sem?. La setmana surt de la portada
+  i conserva la seva pàgina. `/catalunya-nord-viva/` redirigeix a `/` (un poble
+  escrit a l'adreça, `#66049`, s'hi perd). Sota el mapa, una fila per flux, i
+  les notícies de l'associació hi entren com un flux més (`eines/portada.js`).
+- **D-34 · 23/12.** Menú (propietari): Portal, Aquesta setmana, Els nostres
+  projectes (Què fas?, TVallespir, Mar i Muntanya), La nostra associació
+  (L'associació, Blog, Qui sem?). Temàtiques, publicacions i col·laboracions
+  passen de la portada a `/associacio/`, sense canviar-ne cap text. Tot surt de
+  «menu» a `web/pagines.json`, també el peu; una adreça que no és cap pàgina
+  atura la construcció.
+- **D-35 · 23/12 (proposta; en vigor si el propietari fusiona la PR).** Els
+  vídeos de TVallespir, actius al mapa per defecte: són un dels fluxos propis
+  que el portal ha de portar. Per tornar a D-05: `"arxiu": true` a la capa
+  `memoria` de `web/capes.json`.
+- **D-36 · 23/12 (proposta; en vigor si el propietari fusiona la PR).** Sense la
+  tria de la setmana, la portada s'obria amb el flux turístic (una donació de
+  sang, una *murder party*). A «Properes activitats», la vida del país dels set
+  dies que vénen va primer; després, tot per ordre de data (`delPais` a
+  `web/portal-regles.js`, els mateixos mots que la tria de la setmana).
 
 ## 3. Fonts: el que se'n sap
 

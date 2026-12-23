@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// LA SETMANA — què surt a «Aquesta setmana» (/setmana/ i la portada)
+// LA SETMANA — què surt a «Aquesta setmana» (/setmana/)
 //
 // Dos camins, i la pàgina no queda mai buida:
 //   1. content/setmana.json: l'edició triada per una persona (o proposada per
@@ -17,20 +17,17 @@
 const fs = require('fs');
 const path = require('path');
 const { suma, setmana } = require('./dates');
+const { delPais } = require('../web/portal-regles.js'); // la mateixa llista de mots que ordena la portada
 
 const MAX_ACTES = 5;
 const MAX_PER_COMARCA = 2;
 const DIES = 7;
 
-// El que distingeix aquesta pàgina d'una agenda turística: la vida del país.
-const DEL_PAIS = /catal[aà]|sardan|\brif(l|fl)|gegant|castell(s|ers)\b|\bti[oó]\b|pessebre|goigs|cobla|havaner|correfoc|gralla|aplec|cantada|caramelles|\breis\b|bressola/i;
-
-const text = (e) => [e.titol, e.organitza, e.descripcio_ca].filter(Boolean).join(' ');
 const durada = (e) => (e.data_fi ? (Date.parse(e.data_fi) - Date.parse(e.data_inici)) / 864e5 : 0);
 
 /** 4 punts si és vida del país, 2 si se sap quina entitat l'organitza, 1 si té cartell. */
 function punts(e) {
-  return (DEL_PAIS.test(text(e)) ? 4 : 0) + (e.organitza ? 2 : 0) + (e.imatge ? 1 : 0);
+  return (delPais(e) ? 4 : 0) + (e.organitza ? 2 : 0) + (e.imatge ? 1 : 0);
 }
 
 function esDeLaSetmana(e, avui) {

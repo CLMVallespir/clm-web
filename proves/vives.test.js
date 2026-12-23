@@ -128,7 +128,7 @@ test("la frase de l'edició és per al post, no surt a la pàgina de la setmana 
 test('els textos del web escriuen «Catalunya del Nord» (D-31)', () => {
   const pagina = web([acte('a')]);
   assert.ok(pagina('index.html').includes('Catalunya del Nord viva')); // la portada també porta títols del blog, que no es toquen
-  for (const r of ['setmana/index.html', 'catalunya-nord-viva/index.html', 'agenda/index.html', 'qui-sem/index.html', 'acte/a/index.html']) assert.ok(pagina(r).includes('Catalunya del Nord') && !pagina(r).includes('Catalunya Nord'), r);
+  for (const r of ['setmana/index.html', 'agenda/index.html', 'qui-sem/index.html', 'acte/a/index.html']) assert.ok(pagina(r).includes('Catalunya del Nord') && !pagina(r).includes('Catalunya Nord'), r);
 });
 
 test('mentre és una mostra, cap pàgina no surt als cercadors i no hi ha sitemap (D-29)', () => {

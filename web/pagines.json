@@ -1,64 +1,79 @@
-[
-  {
-    "fitxer": "inici.html",
-    "ruta": "/",
-    "titol": "CLM · Cultures, Llengües i Memòries del Vallespir",
-    "descripcio": "Associació del Vallespir per la llengua, el patrimoni i la cultura catalana: TVallespir, Què fas? i Mar i Muntanya, a Taula!",
-    "menu": { "ca": "Inici", "fr": "Accueil" }
-  },
-  {
-    "fitxer": "setmana.html",
-    "ruta": "/setmana/",
-    "titol": "Aquesta setmana a Catalunya del Nord · CLM",
-    "descripcio": "Unes quantes coses per fer, per saber i per escoltar aquesta setmana. Que faire cette semaine en Catalogne Nord.",
-    "menu": { "ca": "Aquesta setmana", "fr": "Cette semaine" }
-  },
-  {
-    "fitxer": "portal.html",
-    "ruta": "/catalunya-nord-viva/",
-    "titol": "Catalunya del Nord viva · CLM",
-    "descripcio": "Cada poble de Catalunya del Nord amb el seu nom català, el que s'hi fa avui i la seva memòria.",
-    "menu": { "ca": "Catalunya del Nord viva", "fr": "Catalogne Nord vivante" }
-  },
-  {
-    "fitxer": "agenda.html",
-    "ruta": "/agenda/",
-    "titol": "Què fas? L'agenda de Catalunya del Nord · CLM",
-    "descripcio": "Les activitats culturals de les cinc comarques de Catalunya del Nord, en català i en francès.",
-    "menu": { "ca": "Què fas?", "fr": "Agenda" }
-  },
-  {
-    "fitxer": "tele.html",
-    "ruta": "/tele/",
-    "titol": "TVallespir · CLM",
-    "descripcio": "TVallespir, el mitjà comunitari i col·laboratiu del Vallespir, en català i en francès.",
-    "menu": { "ca": "TVallespir", "fr": "TVallespir" }
-  },
-  {
-    "fitxer": "mm.html",
-    "ruta": "/mm/",
-    "titol": "Mar i Muntanya, a Taula! · CLM",
-    "descripcio": "Quatre festes de tardor, dos vessants de la carena: la gastronomia catalana transfronterera.",
-    "menu": { "ca": "Mar i Muntanya", "fr": "Mar i Muntanya" }
-  },
-  {
-    "fitxer": "blog.html",
-    "ruta": "/blog/",
-    "titol": "Publicacions · CLM",
-    "descripcio": "Articles, memòries d'activitats i premsa sobre el CLM i TVallespir.",
-    "menu": { "ca": "Blog", "fr": "Blog" }
-  },
-  {
-    "fitxer": "qui-sem.html",
-    "ruta": "/qui-sem/",
-    "titol": "Qui sem? · CLM",
-    "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta.",
-    "menu": { "ca": "Qui sem?", "fr": "Qui sommes-nous ?" }
-  },
-  {
-    "fitxer": "404.html",
-    "ruta": "/404.html",
-    "titol": "Pàgina no trobada · CLM",
-    "descripcio": "Aquesta pàgina no existeix."
-  }
-]
+{
+  "_nota": "Les pàgines del web i el menú. menu: l'ordre en què surten a dalt i al peu; una adreça sola és un botó, un grup amb «pagines» és un desplegable. curt: el nom que surt al telèfon, on hi ha poc lloc.",
+  "menu": [
+    { "pagina": "/", "ca": "Portal", "fr": "Portail" },
+    { "pagina": "/setmana/", "ca": "Aquesta setmana", "fr": "Cette semaine", "curt": { "ca": "Setmana", "fr": "Semaine" } },
+    {
+      "ca": "Els nostres projectes", "fr": "Nos projets", "curt": { "ca": "Projectes", "fr": "Projets" },
+      "pagines": [
+        { "pagina": "/agenda/", "ca": "Què fas?", "fr": "L'agenda culturel", "logo": "/img/quefas.jpg" },
+        { "pagina": "/tele/", "ca": "TVallespir", "fr": "Le média communautaire", "logo": "/img/tvallespir.jpg" },
+        { "pagina": "/mm/", "ca": "Mar i Muntanya", "fr": "La gastronomie catalane", "logo": "/img/mm.jpg" }
+      ]
+    },
+    {
+      "ca": "La nostra associació", "fr": "Notre association", "curt": { "ca": "Associació", "fr": "Association" },
+      "pagines": [
+        { "pagina": "/associacio/", "ca": "L'associació", "fr": "L'association" },
+        { "pagina": "/blog/", "ca": "Blog", "fr": "Articles et actualités" },
+        { "pagina": "/qui-sem/", "ca": "Qui sem?", "fr": "Qui sommes-nous ?" }
+      ]
+    }
+  ],
+  "pagines": [
+    {
+      "fitxer": "inici.html",
+      "ruta": "/",
+      "titol": "Cultures, Llengües i Memòries · Catalunya del Nord viva",
+      "descripcio": "Cada poble de Catalunya del Nord amb el seu nom català, el que s'hi fa avui i la seva memòria."
+    },
+    {
+      "fitxer": "setmana.html",
+      "ruta": "/setmana/",
+      "titol": "Aquesta setmana a Catalunya del Nord · CLM",
+      "descripcio": "Unes quantes coses per fer, per saber i per escoltar aquesta setmana. Que faire cette semaine en Catalogne Nord."
+    },
+    {
+      "fitxer": "agenda.html",
+      "ruta": "/agenda/",
+      "titol": "Què fas? L'agenda de Catalunya del Nord · CLM",
+      "descripcio": "Les activitats culturals de les cinc comarques de Catalunya del Nord, en català i en francès."
+    },
+    {
+      "fitxer": "tele.html",
+      "ruta": "/tele/",
+      "titol": "TVallespir · CLM",
+      "descripcio": "TVallespir, el mitjà comunitari i col·laboratiu del Vallespir, en català i en francès."
+    },
+    {
+      "fitxer": "mm.html",
+      "ruta": "/mm/",
+      "titol": "Mar i Muntanya, a Taula! · CLM",
+      "descripcio": "Quatre festes de tardor, dos vessants de la carena: la gastronomia catalana transfronterera."
+    },
+    {
+      "fitxer": "associacio.html",
+      "ruta": "/associacio/",
+      "titol": "L'associació · CLM",
+      "descripcio": "Associació del Vallespir per la llengua, el patrimoni i la cultura catalana: temàtiques, publicacions i col·laboracions."
+    },
+    {
+      "fitxer": "blog.html",
+      "ruta": "/blog/",
+      "titol": "Publicacions · CLM",
+      "descripcio": "Articles, memòries d'activitats i premsa sobre el CLM i TVallespir."
+    },
+    {
+      "fitxer": "qui-sem.html",
+      "ruta": "/qui-sem/",
+      "titol": "Qui sem? · CLM",
+      "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta."
+    },
+    {
+      "fitxer": "404.html",
+      "ruta": "/404.html",
+      "titol": "Pàgina no trobada · CLM",
+      "descripcio": "Aquesta pàgina no existeix."
+    }
+  ]
+}

@@ -19,6 +19,41 @@
     return actives;
   }
 
+  /** Una sola capa oberta: és on porten els enllaços «Al mapa» (/#memoria). */
+  function nomesCapa(capes, k) {
+    var actives = {};
+    capes.forEach(function (c) { actives[c.k] = c.k === k; });
+    return actives;
+  }
+
+  /** «St. Llorenç», «Saint-Laurent» i «sant llorenc» s'han de poder trobar igual. */
+  function pla(t) {
+    return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/\b(sant|saint)\b/g, 'st').replace(/\b(santa|sainte)\b/g, 'ste')
+      .replace(/^(el|la|els|les|le|l) (?=.)/, '');
+  }
+
+  /**
+   * Els pobles que responen a un text, en català o en francès, del més semblant
+   * al menys. Un nom exacte surt sol; si no, fins a 6 per triar.
+   */
+  function trobaPobles(dades, text) {
+    var q = pla(text);
+    if (!q) return [];
+    var trobats = Object.keys(dades.pobles).map(function (k) {
+      var p = dades.pobles[k];
+      var punts = Math.min.apply(null, [p.ca, p.fr].map(function (nom) {
+        var n = pla(nom);
+        return n === q ? 0 : n.indexOf(q) === 0 ? 1 : (' ' + n).indexOf(' ' + q) > 0 ? 2 : 9;
+      }));
+      return { k: k, punts: punts, nom: p.ca };
+    }).filter(function (x) { return x.punts < 9; })
+      .sort(function (a, b) { return a.punts - b.punts || a.nom.localeCompare(b.nom, 'ca'); });
+    if (trobats.length && trobats[0].punts === 0) trobats = trobats.filter(function (x) { return x.punts === 0; });
+    return trobats.slice(0, 6).map(function (x) { return x.k; });
+  }
+
   /** El poble d'un element, o '' si no en té o no és al mapa. */
   function pobleDe(dades, e) { return e.poble && dades.pobles[e.poble] ? e.poble : ''; }
 
@@ -34,11 +69,20 @@
 
   function dies(e) { return e.data_fi ? (new Date(e.data_fi) - new Date(e.data_inici)) / 864e5 : 0; }
 
-  /** D-21: per a tot el país, només els actes amb imatge, no periòdics i de 5 dies o menys. */
+  // La vida del país: el que distingeix el portal d'una agenda turística.
+  var DEL_PAIS = /catal[aà]|sardan|\brif(l|fl)|gegant|castell(s|ers)\b|\bti[oó]\b|pessebre|goigs|cobla|havaner|correfoc|gralla|aplec|cantada|caramelles|\breis\b|bressola/i;
+  function delPais(e) { return DEL_PAIS.test([e.titol, e.organitza, e.descripcio_ca].filter(Boolean).join(' ')); }
+
+  /**
+   * D-21: per a tot el país, només els actes amb imatge, no periòdics i de 5 dies o menys.
+   * D-36: primer la vida del país dels set dies que vénen; després, tot per ordre de data.
+   */
   function properes(dades, avui) {
+    var limit = new Date(Date.parse(avui + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+    function clau(e) { return (e.data_inici < limit && delPais(e) ? '0' : '1') + e.data_inici; }
     return dades.elements.filter(function (e) {
       return e.capa === 'agenda' && !e.periodicitat && e.imatge && e.data_inici >= avui && dies(e) <= 5;
-    }).sort(function (a, b) { return a.data_inici < b.data_inici ? -1 : a.data_inici > b.data_inici ? 1 : 0; });
+    }).sort(function (a, b) { return clau(a) < clau(b) ? -1 : clau(a) > clau(b) ? 1 : 0; });
   }
 
   /**
@@ -68,7 +112,7 @@
   /** S12: el poble s'ha deduït i ningú no l'ha confirmat. */
   function aValidar(e) { return e.poble_estat === 'proposat'; }
 
-  var regles = { activesPerDefecte: activesPerDefecte, compta: compta, seccions: seccions, aValidar: aValidar };
+  var regles = { activesPerDefecte: activesPerDefecte, nomesCapa: nomesCapa, trobaPobles: trobaPobles, compta: compta, seccions: seccions, delPais: delPais, aValidar: aValidar };
   if (typeof module !== 'undefined' && module.exports) module.exports = regles;
   else arrel.ReglesPortal = regles;
 })(typeof window !== 'undefined' ? window : globalThis);

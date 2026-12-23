@@ -1,13 +1,14 @@
 // ---------------------------------------------------------------------------
-// PORTAL «Catalunya del Nord viva» — mapa, capes, fitxa de poble, previsualització
-// Aquí només es dibuixa; què es mostra ho decideix portal-regles.js.
+// PORTAL «Catalunya del Nord viva» — mapa, capes, fitxa de poble, cerca
+// Aquí només es dibuixa; què es mostra ho decideix portal-regles.js, i la
+// finestra de cada contingut és a previa.js.
 //
 // Llegeix /portal/dades.json (fet cada nit per eines/actualitza.js i
-// eines/construeix.js). Regles que no es toquen:
+// eines/construeix.js). L'adreça diu què hi ha obert:
+//   /#66049     la fitxa d'un poble
+//   /#memoria   una sola capa (les claus de web/capes.json)
+// Regles que no es toquen:
 //   S6  tot text de les fonts entra amb textContent, MAI amb innerHTML
-//   S7  un enllaç només si comença per https://
-//   S10 un vídeo de YouTube només es carrega quan el visitant hi clica,
-//       i des de youtube-nocookie.com
 //   S12 un poble deduït automàticament porta «a validar»
 // ---------------------------------------------------------------------------
 
@@ -15,7 +16,8 @@
   'use strict';
 
   var R = window.ReglesPortal; // què es mostra: portal-regles.js
-  var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  var P = window.Previa;       // la finestra i les peces comunes: previa.js
+  var el = P.el; var data = P.data; var quan = P.quan; var imatge = P.imatge;
   var MAX = 6; // elements per secció abans de «Veure'n més»
 
   var actives = {};
@@ -27,50 +29,23 @@
   var mapa = document.getElementById('mapa');
   var cercles = document.getElementById('cercles');
   var fitxa = document.getElementById('fitxa');
-  var previa = document.getElementById('previa');
+  var portal = document.getElementById('portal');
   var capes = document.getElementById('capes');
   var etiqueta = document.getElementById('etiqueta');
   var SVG = 'http://www.w3.org/2000/svg';
 
-  // --- petites eines ----------------------------------------------------------
-  function el(nom, classe, text) {
-    var e = document.createElement(nom);
-    if (classe) e.className = classe;
-    if (text !== undefined && text !== null && text !== '') e.textContent = text;
-    return e;
-  }
-  function segura(url) { return typeof url === 'string' && url.indexOf('https://') === 0 ? url : ''; }
   function avui() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function data(d) { if (!d) return ''; var p = d.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
-  function quan(x) {
-    if (x.periodicitat) return x.periodicitat;
-    if (x.data_fi && x.data_fi !== x.data_inici) return data(x.data_inici) + ' → ' + data(x.data_fi);
-    return data(x.data_inici) + (x.hora ? ' · ' + x.hora : '');
-  }
   function nomPoble(insee) { return D.pobles[insee] ? D.pobles[insee].ca : ''; }
-  function idYoutube(url) {
-    var m = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_\-]{6,20})$/.exec(url || '');
-    if (m) return { tipus: 'video', id: m[1] };
-    m = /^https:\/\/www\.youtube\.com\/playlist\?list=([A-Za-z0-9_\-]{10,64})$/.exec(url || '');
-    return m ? { tipus: 'llista', id: m[1] } : null;
-  }
-  function imatge(x) {
-    if (x.imatge && /^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(x.imatge)) {
-      var i = el('img'); i.src = '/' + x.imatge; i.alt = ''; i.loading = 'lazy'; return i;
-    }
-    return el('span', 'sense-imatge', x.capa === 'podcasts' ? '🎙' : '✦');
-  }
+  function mostra(x) { P.mostra(x, nomPoble(x.poble)); }
 
   // --- capes ------------------------------------------------------------------
   function compta(k) { return D.elements.filter(function (e) { return e.capa === k; }).length; }
-  function pintaCapes() {
-    capes.replaceChildren();
+  function pintaCapes() { // una sola vegada; després, marcaCapes
     [['Avui', "Aujourd'hui", false], ['Arxius', 'Archives', true]].forEach(function (g) {
       var grup = el('div', 'grup-capes');
       var t = el('span', 'grup-nom', g[0]); t.appendChild(el('span', 'fr-petit', g[1])); grup.appendChild(t);
       D.capes.filter(function (c) { return c.arxiu === g[2]; }).forEach(function (c) {
         var b = el('button', 'capa'); b.type = 'button'; b.dataset.capa = c.k;
-        b.setAttribute('aria-pressed', actives[c.k] ? 'true' : 'false');
         b.appendChild(el('i'));
         b.appendChild(document.createTextNode(c.ca + ' '));
         b.appendChild(el('small', '', c.credit + ' · ' + compta(c.k)));
@@ -78,12 +53,16 @@
       });
       capes.appendChild(grup);
     });
+    marcaCapes();
+  }
+  function marcaCapes() {
+    capes.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', actives[b.dataset.capa] ? 'true' : 'false'); });
   }
   capes.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-capa]');
     if (!b) return;
     actives[b.dataset.capa] = !actives[b.dataset.capa];
-    pintaCapes(); pintaCercles(); obre(actual);
+    marcaCapes(); obre(actual);
   });
 
   // --- mapa -------------------------------------------------------------------
@@ -123,10 +102,10 @@
   mapa.addEventListener('mouseleave', function () { etiqueta.hidden = true; });
 
   // --- fitxa ------------------------------------------------------------------
-  function seccio(x) {
+  function seccio(x, plegada) {
     var elements = x.elements; var pinta = TARGETES[x.targeta];
-    var s = el('section', 'bloc-fitxa');
-    var h = el('h3'); h.appendChild(el('b', '', x.titol)); h.appendChild(el('span', '', x.subtitol + ' · ' + elements.length)); s.appendChild(h);
+    var s = el(plegada ? 'details' : 'section', 'bloc-fitxa');
+    var h = el(plegada ? 'summary' : 'h3'); h.appendChild(el('b', '', x.titol)); h.appendChild(el('span', '', x.subtitol + ' · ' + elements.length)); s.appendChild(h);
     if (!elements.length) { s.appendChild(el('p', 'buit', x.buit)); return s; }
     var cos = el('div', x.targeta === 'cartell' ? 'llista' : 'mur');
     elements.slice(0, MAX).forEach(function (x) { cos.appendChild(pinta(x)); });
@@ -187,73 +166,52 @@
     if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble.'));
     s.forEach(function (x) { fitxa.appendChild(seccio(x)); });
   }
-  function tot() {
-    fitxa.appendChild(el('p', 'comarca', 'Tot el país'));
-    fitxa.appendChild(el('h2', '', 'Tota Catalunya del Nord'));
-    fitxa.appendChild(el('p', '', "Clica un poble per veure'n la fitxa. Aquí, les properes activitats i el que encara no té poble."));
-    var fr = el('p', 'fr', "Cliquez sur un village. Ici, les prochaines activités et ce qui concerne tout le pays."); fr.lang = 'fr'; fitxa.appendChild(fr);
-    R.seccions(D, actives, '', avui()).forEach(function (x) { fitxa.appendChild(seccio(x)); });
-    if (!D.capes.some(function (c) { return c.arxiu && actives[c.k]; })) {
-      fitxa.appendChild(el('p', 'buit', "Activa les capes d'arxiu per veure aquí la memòria, els pòdcasts i la música."));
-    }
+  function tot() { // la primera secció oberta; les altres, plegades: les darreres novetats ja són als prestatges de sota
+    fitxa.appendChild(el('h2', 'fitxa-pais', 'Tota Catalunya del Nord'));
+    var ajuda = el('p', 'buit', 'Tria un poble al mapa. '); var fr = el('span', '', 'Choisissez un village sur la carte.'); fr.lang = 'fr';
+    ajuda.appendChild(fr); fitxa.appendChild(ajuda);
+    R.seccions(D, actives, '', avui()).forEach(function (x, i) { fitxa.appendChild(seccio(x, i > 0)); });
   }
-
-  // --- previsualització (D-06) -------------------------------------------------
-  function mostra(x) {
-    previa.replaceChildren();
-    var yt = idYoutube(x.url);
-    var cap = el('div', 'previa-imatge' + (x.font === 'Què fas?' ? ' quadrada' : ''));
-    cap.appendChild(imatge(x));
-    if (yt) {
-      var play = el('button', 'previa-play', '▶ Mira-ho aquí · Regarder ici'); play.type = 'button';
-      play.addEventListener('click', function () { // S10: res de YouTube abans d'aquest clic
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + (yt.tipus === 'video' ? yt.id : 'videoseries?list=' + yt.id) + '?autoplay=1';
-        f.title = x.titol; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
-        f.referrerPolicy = 'strict-origin-when-cross-origin';
-        cap.replaceChildren(f); cap.classList.add('amb-video');
-      });
-      cap.appendChild(play);
-    }
-    previa.appendChild(cap);
-    var cos = el('div', 'previa-cos');
-    cos.appendChild(el('p', 'comarca', [x.font, nomPoble(x.poble) || x.comarca].filter(Boolean).join(' · ')));
-    cos.appendChild(el('h2', '', x.titol));
-    if (x.data_inici || x.periodicitat) cos.appendChild(el('p', 'dt', quan(x)));
-    if (x.lloc) cos.appendChild(el('p', 'pl', x.lloc));
-    if (x.organitza) cos.appendChild(el('p', 'pl', 'Organitza: ' + x.organitza));
-    if (x.categoria && x.capa !== 'agenda') cos.appendChild(el('p', 'pl', x.categoria));
-    if (x.descripcio_ca) cos.appendChild(el('p', '', x.descripcio_ca));
-    if (x.descripcio_fr) { var f = el('p', 'fr', x.descripcio_fr); f.lang = 'fr'; cos.appendChild(f); }
-    if (R.aValidar(x)) cos.appendChild(el('p', 'nota-validar', 'Poble proposat automàticament: a validar. · Village proposé automatiquement : à valider.'));
-    var accions = el('div', 'previa-accions');
-    var url = segura(x.url);
-    if (x.pagina) {
-      var pag = el('a', 'boto boto-ple', 'Comparteix-ho · Partager'); pag.href = x.pagina;
-      accions.appendChild(pag);
-    }
-    if (url) {
-      var a = el('a', x.pagina ? 'boto' : 'boto boto-ple', yt ? 'Obre a YouTube ↗' : 'Veure a la font · Voir la source ↗');
-      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      accions.appendChild(a);
-    }
-    var tanca = el('button', 'boto', 'Tanca · Fermer'); tanca.type = 'button';
-    tanca.addEventListener('click', function () { previa.close(); });
-    accions.appendChild(tanca);
-    cos.appendChild(accions);
-    previa.appendChild(cos);
-    previa.showModal();
-  }
-  previa.addEventListener('click', function (ev) { if (ev.target === previa) previa.close(); });
-  previa.addEventListener('close', function () { previa.replaceChildren(); }); // atura el vídeo
 
   // --- cerca ------------------------------------------------------------------
   var cerca = document.getElementById('cerca');
-  cerca.addEventListener('change', function () {
-    var v = cerca.value.trim().toLowerCase();
-    var trobat = Object.keys(D.pobles).filter(function (k) { return D.pobles[k].ca.toLowerCase() === v || D.pobles[k].fr.toLowerCase() === v; })[0];
-    if (trobat) obre(trobat);
+  var respostes = document.getElementById('cerca-respostes');
+  function ves(insee) { // del camp de cerca al que s'ha trobat
+    respostes.replaceChildren(); cerca.value = nomPoble(insee); cerca.blur();
+    obre(insee);
+    (window.innerWidth < 860 ? fitxa : portal).scrollIntoView({ behavior: 'smooth' });
+  }
+  function busca() {
+    if (!D || !cerca.value.trim()) return;
+    var trobats = R.trobaPobles(D, cerca.value);
+    if (trobats.length === 1) return ves(trobats[0]);
+    respostes.replaceChildren(el('span', '', trobats.length ? 'Quin? · Lequel ?' : 'Cap poble amb aquest nom · Aucun village de ce nom'));
+    trobats.forEach(function (insee) {
+      var b = el('button', '', nomPoble(insee)); b.type = 'button';
+      b.addEventListener('click', function () { ves(insee); });
+      respostes.appendChild(b);
+    });
+  }
+  cerca.form.addEventListener('submit', function (ev) { ev.preventDefault(); busca(); });
+  cerca.addEventListener('change', function () { // triat a la llista del navegador: el nom és exacte
+    var t = R.trobaPobles(D || { pobles: {} }, cerca.value);
+    if (t.length === 1 && nomPoble(t[0]) === cerca.value) ves(t[0]);
   });
+
+  // --- l'adreça: un poble, o una sola capa --------------------------------------
+  function segonsAdreca() {
+    var h = location.hash.slice(1);
+    var capa = D.capes.some(function (c) { return c.k === h; });
+    if (!capa && !D.pobles[h]) return false;
+    if (capa) {
+      actives = R.nomesCapa(D.capes, h); marcaCapes();
+      capes.scrollLeft = capes.querySelector('[data-capa="' + h + '"]').offsetLeft - 40; // al telèfon, la fila de capes és més ampla que la pantalla
+    }
+    obre(capa ? '' : h);
+    portal.scrollIntoView();
+    return true;
+  }
+  window.addEventListener('hashchange', function () { if (D) segonsAdreca(); });
 
   // --- inici ------------------------------------------------------------------
   fetch('/portal/dades.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (dades) {
@@ -262,7 +220,8 @@
     var noms = document.getElementById('noms-pobles');
     Object.keys(D.pobles).map(function (k) { return D.pobles[k].ca; }).sort(function (a, b) { return a.localeCompare(b, 'ca'); })
       .forEach(function (n) { var o = document.createElement('option'); o.value = n; noms.appendChild(o); });
-    pintaCapes(); pintaCercles(); obre(location.hash.slice(1));
+    pintaCapes();
+    if (!segonsAdreca()) obre('');
   }).catch(function () {
     fitxa.replaceChildren(el('p', 'buit', "No s'han pogut carregar les dades. Torna-ho a provar més tard."));
   });

@@ -180,7 +180,7 @@ ${seccions.map((s) => `<section class="bloc-fitxa"><h2>${escapa(s.titol)}</h2><p
 <section class="contingut-ample bloc">
   <h2>A prop</h2><p class="fr" lang="fr">À côté</p>
   <ul class="veins">${veins(insee, dades.pobles, ambActes).map((k) => `<li><a class="boto" href="${escapa(dades.pobles[k].pagina)}">${escapa(dades.pobles[k].ca)}</a></li>`).join('')}
-  <li><a class="boto boto-ple" href="/catalunya-nord-viva/#${insee}">Al mapa <span lang="fr">· Sur la carte</span></a></li></ul>
+  <li><a class="boto boto-ple" href="/#${insee}">Al mapa <span lang="fr">· Sur la carte</span></a></li></ul>
 </section>
 <script src="/comparteix.js" defer></script>`;
   const noms = p.fr !== p.ca ? `${p.ca} · ${p.fr}` : p.ca;
@@ -221,16 +221,4 @@ ${mes.length ? `<section class="contingut-ample bloc mes-setmana">${mes.map(([ca
   };
 }
 
-/** El bloc de la portada: el web s'obre amb el que passa, no amb el que som. */
-function blocPortada(s, pobles) {
-  if (!s.actes.length) return '';
-  return `<section class="contingut-ample bloc">
-  <h2>Aquesta setmana a Catalunya del Nord</h2>
-  <p class="fr" lang="fr">Cette semaine en Catalogne Nord</p>
-  ${llistaSetmana(s, pobles)}
-  <p class="accions-portada"><a class="boto boto-ple" href="/setmana/">Tota la setmana <span lang="fr">· Toute la semaine</span></a>
-  <a class="boto" href="/catalunya-nord-viva/">Busca el teu poble <span lang="fr">· Votre village</span></a></p>
-</section>`;
-}
-
-module.exports = { posaAdreces, aAdreca, paginaActe, paginaPoble, paginaSetmana, blocPortada, ics, quan };
+module.exports = { posaAdreces, aAdreca, paginaActe, paginaPoble, paginaSetmana, targetaActe, ics, quan };
