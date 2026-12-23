@@ -193,6 +193,33 @@
   cop carregat, pot posar les seves galetes. El flux RSS no porta l'àudio:
   cada nit es llegeixen les 30 pàgines, de cinc en cinc. iVoox queda fora per
   no obrir el web a un altre servidor per una sola notícia: s'escolta a la font.
+- **D-41 · 23/12.** On és cada contingut (propietari: «Un sol català, mil sabors»
+  sortia a Passà i és a Sant Cebrià). Causes: el verb «passa» es llegia com el
+  poble Passà; «Sant Cebrià» no era a la taula; els crèdits i els títols de
+  cançons comptaven com a lloc. Ara:
+  un nom de lloc ha de portar majúscula; mana on passa la cosa («a Ceret») i no
+  el primer poble citat; si és a la Vajol, a Rabós o a Girona, cap poble
+  (`lloc/fora.json`). A TVallespir mana l'etiqueta (#SantCebriàDeRosselló): una
+  etiqueta de poble a cada vídeo basta perquè caigui bé. A Ràdio Arrels, el
+  poble o la comarca que marca la redacció. A Singlantana, només el camp «Lloc»
+  o «Concert a…», i si almenys un de cada quatre vídeos de la llista hi és.
+  Val més cap poble que un de fals. Els casos que el text no resol són a
+  `lloc/validacions.json`, amb la font de cada un a la PR; fusionar-la els
+  confirma (S12).
+- **D-42 · 23/12.** El propietari corregeix D-41: una cançó que parla d'un poble
+  serveix per situar-la, perquè si no tot cau on hi ha l'estudi. Cada cançó (o
+  concert, o conversa) de Singlantana que diu un poble al títol té el seu
+  element en aquest poble; les versions curtes i per parts no es repeteixen. La
+  fitxa de l'artista, per ordre: on va cantar, el poble que canta, l'estudi dels
+  crèdits (`lloc/estudis.json`), i si no, cap. A Ràdio Arrels, quan res no diu
+  el lloc, l'estudi: Prada per al Conflent, el Soler per a tot el país. No hi
+  van els fets de fora, ni els d'una altra comarca, ni «Memòria». S'hi afegeixen
+  senceres tres sèries: Vilatges del Conflent, Pobles abandonats del Conflent
+  (les dues amb botó d'escolta) i Rutes amb història. «El Piló
+  d'en Gil» és a Illa (propietari).
+  «Memòria»: el poble que l'entrevistador diu en començar («Soc a Ceret, a casa
+  de…»), escoltat als 45 episodis i posat a `lloc/validacions.json`, sense cap
+  nom de persona (S11).
 
 ## 3. Fonts: el que se'n sap
 

@@ -24,7 +24,7 @@
         { "font": "TVallespir", "titol": "Pòdcasts", "subtitol": "TVallespir", "targeta": "vinyeta" },
         { "font": "Ràdio Arrels", "titol": "Pòdcasts", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }
       ] },
-    { "k": "musica", "grup": "ahir", "ca": "Música", "fr": "Musique", "caduca": false, "unitat": ["artistes i cobles", "artistes et coblas"],
+    { "k": "musica", "grup": "ahir", "ca": "Música", "fr": "Musique", "caduca": false, "unitat": ["artistes i cançons", "artistes et chansons"],
       "seccions": [{ "titol": "Música", "subtitol": "Singlantana Sound", "targeta": "vinyeta" }] }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "_nota": "On treballen els estudis i els enregistradors que surten als crèdits de Singlantana Sound i als programes de Ràdio Arrels. Només serveix quan res més no diu on és un contingut (D-42). Clau: el nom tal com surt als crèdits; valor: codi INSEE.",
+  "estudis": {
+    "Ràdio Arrels": "66195",
+    "André de Vera": "66136",
+    "Andreu de Vera": "66136",
+    "Studio du Moulin": "66012"
+  }
+}

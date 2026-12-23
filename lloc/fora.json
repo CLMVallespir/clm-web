@@ -1,0 +1,32 @@
+{
+  "_nota": "Llocs de fora de Catalunya del Nord que surten sovint als textos. Si un text situa el contingut en un d'aquests, l'element es queda sense poble: el mapa no els té. Afegeix-n'hi un quan un element cau en un poble equivocat perquè parla d'un lloc de fora.",
+  "llocs": [
+    "La Vajol",
+    "Rabós",
+    "Rabós d'Empordà",
+    "Girona",
+    "Gérone",
+    "Barcelona",
+    "Barcelone",
+    "Figueres",
+    "Tarragona",
+    "Lleida",
+    "València",
+    "Mallorca",
+    "Illes Balears",
+    "Banyoles",
+    "Olot",
+    "Besalú",
+    "Ripoll",
+    "Puigcerdà",
+    "Vic",
+    "Gombrèn",
+    "Andorra",
+    "Montpeller",
+    "Montpellier",
+    "Tolosa",
+    "Toulouse",
+    "París",
+    "Madrid"
+  ]
+}

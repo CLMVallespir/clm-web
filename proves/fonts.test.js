@@ -153,3 +153,76 @@ test('Revisió fase 5: trampes S11 i D-08', () => {
   ]);
   assert.strictEqual(ss[0].poble, undefined);
 });
+
+test('D-41: TVallespir, l\'etiqueta mana i els crèdits no compten', () => {
+  const lloc = (description, title = 'Vídeo') => youtube.llocTVallespir({ title, description });
+  assert.strictEqual(lloc('La Paola és de Reiners. #Vallespir #Palaldà'), '66003');
+  assert.strictEqual(lloc('Som a la fira, amb un celler de Tuïr. #LaVajol'), '');
+  assert.strictEqual(lloc('Un vídeo. 🎶 Música: Cobla a Perpinyà. Difusió amb finalitats divulgatives'), '');
+});
+
+test('D-42: un artista, on va cantar; si no, el poble que canta; si no, l\'estudi', () => {
+  const v = (title, description = '') => ({ snippet: { title, description, resourceId: { videoId: 'x' } } });
+  const poble = (videos, title = 'Grup') => youtube.interpretaSinglantana([{ llista: { id: 'PL1', snippet: { title } }, videos }])[0].poble;
+  assert.strictEqual(poble([v('Concert a Alenyà, 1984'), v('Cançó')]), '66002');
+  assert.strictEqual(poble([v('Cançó', 'Lloc: La Fàbrica, Illa (Riberal)')]), '66088');
+  assert.strictEqual(poble([v('Grup - Cotlliure a l\'hivern', 'Enregistrament: Studio du Moulin, Bao'), v('Grup - Cançó')]), '66053');
+  assert.strictEqual(poble([v('Cançó', 'Enregistrament: Studio OK, Perpinyà')]), '66136');
+  assert.strictEqual(poble([v('Cançó', 'Enregistrament. Albert Noguer, Ràdio Arrels')]), '66195');
+  assert.strictEqual(poble([v('Cançó', 'Enregistrament i mescles: Odéon, París')]), undefined);
+  assert.strictEqual(poble([v('Cançó')], 'Pere Figueres'), undefined);
+});
+
+test('D-42: una cançó que parla d\'un poble hi és, una sola vegada', () => {
+  assert.strictEqual(youtube.llocCanco('Joan Pau Giné - Concert a Alenyà, 1984 - Bages'), '66011'); // el poble cantat, no el del concert
+  assert.strictEqual(youtube.llocCanco('Joan Pau Giné - Concert a Alenyà, 1984 - Adiu, ça va?'), '66002');
+  assert.strictEqual(youtube.llocCanco("Coral Santa Eulària d'Elna - Lo pardal"), ''); // Elna és el nom de la coral
+  assert.strictEqual(youtube.llocCanco('Grup Guillem de Cabestany, Reinald Dedies, Minyoneta, 1971'), '');
+  assert.strictEqual(youtube.llocCanco('Maties Mazarico - A la ciutat de Lleida'), '');
+  const v = (id, title) => ({ snippet: { title, description: '', resourceId: { videoId: id }, thumbnails: {} } });
+  const llistes = ['PL1', 'PL2'].map((id) => ({ llista: { id, snippet: { title: id } }, videos: [v('a', 'X - El pastor de Sautó (short)'), v('b', 'X - El pastor de Sautó'), v('c', 'X - Una altra')] }));
+  const cancons = youtube.interpretaSinglantana(llistes).filter((e) => e.url.includes('watch'));
+  assert.deepStrictEqual(cancons.map((e) => [e.id, e.poble_estat, e.descripcio_ca]), [['youtube:b', 'proposat', 'De la llista «PL1»']]);
+});
+
+test('D-42: un capítol d\'una sèrie és al poble que descriu', () => {
+  const c = (titol, html) => { const { poble, poble_estat } = radioarrels.situaCapitol({ titol, poble: '66195', poble_estat: 'proposat' }, html); return [poble, poble_estat]; };
+  assert.deepStrictEqual(c('Tarerac amb Jean-Louis Salies'), ['66201', 'font']);
+  assert.deepStrictEqual(c('RUTES AMB HISTÒRIA 23 - Calce'), ['66030', 'font']);
+  assert.deepStrictEqual(c('Pobles abandonats del Conflent - Coma', "<p>Coma és un poble abandonat del municipi d’Eus, al Conflent</p>"), ['66074', 'font']);
+  assert.deepStrictEqual(c('RUTES AMB HISTÒRIA 15 - El barratge de Vinçà'), ['66230', 'proposat']);
+  assert.deepStrictEqual(c('RUTES AMB HISTÒRIA 05 - El Piló d’en Gil'), [undefined, undefined]); // ni a l'estudi
+});
+
+test('D-42: les sèries de pobles es llegeixen senceres, amb l\'àudio', async () => {
+  const id = '5uSIA3VImh9PdzEvfSqOtR';
+  const fila = (num, prog, titol) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1">10/12/2025</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
+  const original = global.fetch;
+  global.fetch = async (url) => new Response(/\/podcast\/2$/.test(url) || url.endsWith('/podcast/2/x-y') ? `<iframe src="https://open.spotify.com/embed/episode/${id}?x"></iframe>`
+    : url.includes('/programa/vilatges-del-conflent') ? '<img src="img/350/350/4784/force" alt="x">' + fila(2, 'Vilatges del Conflent', 'Escaró amb Nom')
+      : url.includes('/podcasts') ? fila(1, 'Aires del Conflent', 'El convidat') + fila(3, 'Ressona', 'Un disc') : '');
+  try {
+    const r = await radioarrels.llegeixPodcasts({ avui: '2026-12-23', pagines: 1 });
+    assert.deepStrictEqual(r.map((e) => [e.id, e.poble]), [['radioarrels:podcast-1', '66149'], ['radioarrels:podcast-3', '66195'], ['radioarrels:podcast-2', '66068']]);
+    assert.strictEqual(r[2].audio, `https://open.spotify.com/embed/episode/${id}`);
+    assert.strictEqual(r[2].imatge_font, 'https://www.radioarrels.cat/img/350/350/4784/force');
+  } finally { global.fetch = original; }
+});
+
+test('D-41: els territoris que marca la redacció de Ràdio Arrels', () => {
+  const marca = (...noms) => noms.map((n) => `<a href='https://www.radioarrels.cat/noticies/territori/x'>${n}</a>`).join(', ');
+  assert.deepStrictEqual(radioarrels.territorisDeLaNoticia(marca('Conflent', 'Prada') + '<a href="/noticies">x</a>'), ['Conflent', 'Prada']);
+  const e = { id: 'radioarrels:noticia-1', titol: 'El concert de desembre' };
+  const situat = { ...e, poble: '66106', poble_estat: 'proposat' };
+  assert.deepStrictEqual(radioarrels.situa(e, ['Conflent', 'Prada']), { ...e, poble: '66149', poble_estat: 'font' });
+  assert.deepStrictEqual(radioarrels.situa(situat, ['Món']), e);
+  // D-42: sense poble, l'estudi: Prada per al Conflent, el Soler per a tot el país
+  assert.deepStrictEqual(radioarrels.situa(e, ['Catalunya Nord', 'Conflent']), { ...e, comarca: 'Conflent', poble: '66149', poble_estat: 'proposat' });
+  assert.deepStrictEqual(radioarrels.situa(e, ['Catalunya Nord']), { ...e, poble: '66195', poble_estat: 'proposat' });
+  assert.deepStrictEqual(radioarrels.situa(e, ['Vallespir']), { ...e, comarca: 'Vallespir' });
+  const aGirona = { ...e, titol: 'Exposa a Girona' };
+  assert.deepStrictEqual(radioarrels.situa(aGirona, ['Catalunya Nord']), aGirona);
+  assert.deepStrictEqual(radioarrels.situa(situat, []), situat);
+  const alTitol = { ...e, titol: 'Festa a Toluges', poble: '66213', poble_estat: 'proposat' };
+  assert.deepStrictEqual(radioarrels.situa(alTitol, ['Perpinyà']), alTitol);
+});
