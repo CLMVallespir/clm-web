@@ -27,7 +27,7 @@ const pagines = htmls(sortida);
 
 test('es fan totes les pàgines', () => {
   assert.ok(resultat.articles >= 11);
-  for (const r of ['index.html', 'qui-sem/index.html', 'tele/index.html', 'mm/index.html', 'agenda/index.html', 'blog/index.html', '404.html']) {
+  for (const r of ['index.html', 'qui-sem/index.html', 'tele/index.html', 'mm/index.html', 'agenda/index.html', 'setmana/index.html', 'associacio/index.html', 'blog/index.html', '404.html']) {
     assert.ok(fs.existsSync(path.join(sortida, r)), r);
   }
 });
@@ -78,6 +78,10 @@ test('els errors coneguts del web Framer no hi tornen', () => {
 test('les adreces antigues del blog redirigeixen', () => {
   const f = path.join(sortida, 'blog', 'memòria-d-activitats-2024-2025', 'index.html');
   assert.ok(fs.readFileSync(f, 'utf8').includes('url=/blog/memoria-d-activitats-2024-2025/'));
+});
+
+test('D-33: l\'adreça antiga del portal porta a la portada', () => {
+  assert.ok(fs.readFileSync(path.join(sortida, 'catalunya-nord-viva', 'index.html'), 'utf8').includes('url=/"'));
 });
 
 test('dates en català i en francès', () => {

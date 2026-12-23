@@ -75,9 +75,9 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, `validacions.json`, assignació de poble |
 | `imatges/` | miniatures generades a la construcció |
-| `web/` | aparador (Inici, Qui sem, TVallespir, Mar i Muntanya, Què fas?) i portal (`pagines/portal.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `capes.json`: les capes); `pagines.json`: pàgines i menú |
+| `web/` | la portada és el portal (`pagines/inici.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `previa.js`: la finestra d'un contingut, `capes.json`: les capes); els projectes i l'associació, a `pagines/`; `pagines.json`: pàgines i menú |
 | `content/` | `blog/`: articles en Markdown (els escriu Pages CMS); `setmana.json`: l'edició de la setmana (`docs/ESQUEMA.md`) |
-| `eines/` | `adreca.js` (on es publica: `viu.clm.cat`, D-28), `construeix.js`, `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `verifica-*.js` |
+| `eines/` | `adreca.js` (on es publica: `viu.clm.cat`, D-28), `construeix.js`, `portada.js` (el que hi ha sota el mapa), `menu.js`, `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa |
 | `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md`, `CAPTURES.md` |
 

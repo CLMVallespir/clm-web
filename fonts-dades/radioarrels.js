@@ -82,14 +82,13 @@ function interpretaRss(xml) {
 /** Una pàgina de /podcasts -> elements. «avui» serveix per descartar dates impossibles. */
 function interpretaPodcasts(html, avui) {
   const elements = [];
-  const limit = `${Number(avui.slice(0, 4)) + 1}${avui.slice(4)}`;
   for (const [, url, num, cos] of html.matchAll(/<a class="link-secundari" href="(https:\/\/www\.radioarrels\.cat\/podcast\/(\d+)\/[a-z0-9\-]+)">([\s\S]*?)<\/a>/g)) {
     const cela = (n) => textPla((cos.match(new RegExp(`cell-${n}">([\\s\\S]*?)</(?:div|time)>`)) || [])[1] || '', 200);
     const programa = cela(2);
     const titol = cela(3);
     const d = (cos.match(/(\d{2})\/(\d{2})\/(\d{4})/) || []);
     let data = d[3] ? `${d[3]}-${d[2]}-${d[1]}` : '';
-    if (data > limit) data = ''; // la web mostra algunes dates del 2028: millor cap data que una de falsa
+    if (data > avui) data = ''; // el seu web en mostra del 2027 i del 2028: millor cap data que una de falsa
     const poble = programa === 'Memòria' ? '' : proposaPoble(titol);
     elements.push(amagaNoms({
       id: 'radioarrels:podcast-' + num,

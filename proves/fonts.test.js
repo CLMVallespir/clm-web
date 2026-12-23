@@ -75,7 +75,7 @@ test('S11: els pòdcasts de «Memòria» no publiquen el nom de la persona', () 
   assert.strictEqual(r[0].titol, 'Memòria 239');
   assert.strictEqual(r[0].url, 'https://www.radioarrels.cat/podcast/1');
   assert.ok(!JSON.stringify(r[0]).includes('Cognom'));
-  assert.strictEqual(r[0].data_inici, ''); // 2028: data impossible
+  assert.strictEqual(r[0].data_inici, ''); // 2028: un pòdcast publicat no pot tenir data futura
   assert.strictEqual(r[1].data_inici, '2026-12-10');
   assert.strictEqual(r[1].poble, '66049');
 });

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { FONTS, TOPONIMIA, origensImatges, credits } = require('../fonts-dades');
+const { FONTS, TOPONIMIA, origensImatges, fontsPubliques } = require('../fonts-dades');
 
 test('cada font té la seva fitxa completa', () => {
   assert.strictEqual(new Set(FONTS.map((f) => f.nom)).size, FONTS.length);
@@ -12,10 +12,11 @@ test('cada font té la seva fitxa completa', () => {
 test('D-22: l\'OPLC espera sencer, i una font en espera no se cita', () => {
   const oplc = FONTS.find((f) => f.credit === 'OPLC');
   assert.strictEqual(oplc.espera, TOPONIMIA.espera);
-  assert.strictEqual(credits().includes('OPLC'), !oplc.espera);
+  const noms = (fonts) => fontsPubliques(fonts).map((f) => f.credit);
+  assert.strictEqual(noms().includes('OPLC'), !oplc.espera);
   const fonts = [{ credit: 'A' }, { credit: 'B', espera: true }, { credit: 'C' }, { credit: 'C' }];
-  assert.strictEqual(credits(fonts), 'A i C');
-  assert.strictEqual(credits(fonts.map((f) => ({ ...f, espera: false }))), 'A, B i C');
+  assert.deepStrictEqual(noms(fonts), ['A', 'C']);
+  assert.deepStrictEqual(noms(fonts.map((f) => ({ ...f, espera: false }))), ['A', 'B', 'C']);
 });
 
 test('S5: servidors d\'imatges permesos', () => {
