@@ -220,6 +220,10 @@
   «Memòria»: el poble que l'entrevistador diu en començar («Soc a Ceret, a casa
   de…»), escoltat als 45 episodis i posat a `lloc/validacions.json`, sense cap
   nom de persona (S11).
+- **D-43 · 23/12.** Vist al web amb tots els vídeos (de 65 cançons a 230): els
+  talls d'un concert omplien el poble on es va fer. Ara un concert és un sol
+  element, el vídeo sencer si hi és, i una cançó també, encara que es repeteixi
+  en quatre concerts. «Fulla de tardor» no és Fullà, ni Alà Taurinyà, Taurinyà.
 
 ## 3. Fonts: el que se'n sap
 

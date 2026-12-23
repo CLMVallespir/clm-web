@@ -185,6 +185,15 @@ test('D-42: una cançó que parla d\'un poble hi és, una sola vegada', () => {
   assert.deepStrictEqual(cancons.map((e) => [e.id, e.poble_estat, e.descripcio_ca]), [['youtube:b', 'proposat', 'De la llista «PL1»']]);
 });
 
+test('D-43: un concert o una cançó, un sol element al poble', () => {
+  const v = (id, title) => ({ snippet: { title, description: '', resourceId: { videoId: id }, thumbnails: {} } });
+  const titols = ['Joan Pau Giné - Concert a Alenyà, 1984 - El grec', 'Joan Pau Giné - Concert a Alenyà, 1984 - Versió integral', 'Joan Pau Giné - Concert a Alenyà, 1984 - Bages',
+    'Joan Pau Giné, concert a Pesillà de la ribera, 1990 - Bages', 'Joan Pau Giné - Fulla de tardor', "Catalanades d'Un Tal, Alà Taurinyà, 1986", 'Jordi Barre - Canta Perpinyà, 1998', 'Jordi Barre - Canta Perpinyà, 2010',
+    "Ramon Malet - L'enterro d'abans - Banyuls dels Aspres", "Ramon Malet - El carnaval d'abans - Banyuls dels Aspres"];
+  const r = youtube.interpretaSinglantana([{ llista: { id: 'PL1', snippet: { title: 'Joan Pau Giné' } }, videos: titols.map((t, i) => v(`v${i}`, t)) }]).filter((e) => e.url.includes('watch'));
+  assert.deepStrictEqual(r.map((e) => [e.id, e.poble]).sort(), [['youtube:v1', '66002'], ['youtube:v2', '66011'], ['youtube:v6', '66136'], ['youtube:v8', '66015'], ['youtube:v9', '66015']]);
+});
+
 test('D-42: un capítol d\'una sèrie és al poble que descriu', () => {
   const c = (titol, html) => { const { poble, poble_estat } = radioarrels.situaCapitol({ titol, poble: '66195', poble_estat: 'proposat' }, html); return [poble, poble_estat]; };
   assert.deepStrictEqual(c('Tarerac amb Jean-Louis Salies'), ['66201', 'font']);
