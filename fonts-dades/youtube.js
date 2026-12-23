@@ -104,6 +104,7 @@ function llocSinglantana(s) {
   return lloc ? lloc.insee || '' : '';
 }
 
+const CONCERT = /concert|recital|actuaci/i;
 const ACTE = /concert|recital|actuaci|entrevista|homenatge/i;
 
 /**
@@ -112,9 +113,27 @@ const ACTE = /concert|recital|actuaci|entrevista|homenatge/i;
  * «Concert a Alenyà, 1984 - Bages» és una cançó de Bages.
  */
 function llocCanco(titol) {
-  const trossos = String(titol).split(/\s+[-–—]\s+/);
-  const resta = trossos.length > 1 && !mencions(trossos[0]).some((l) => l.aqui) ? trossos.slice(1) : trossos;
+  const resta = senseInterpret(titol);
   return proposaPoble(...resta.filter((t) => !ACTE.test(t)), ...resta.filter((t) => ACTE.test(t)));
+}
+
+/** Els trossos d'un títol, sense el primer si només diu qui canta. */
+function senseInterpret(titol) {
+  const trossos = String(titol).split(/\s+[-–—]\s+/);
+  return trossos.length > 1 && !mencions(trossos[0]).some((l) => l.aqui) ? trossos.slice(1) : trossos;
+}
+
+/**
+ * Dos vídeos amb la mateixa clau són el mateix per al mapa: una cançó, encara
+ * que l'hagi cantada en quatre concerts; o un concert, encara que sigui tallat
+ * cançó per cançó. Si no, un sol concert ompliria el poble.
+ */
+function clauCanco(titol) {
+  const lloc = llocCanco(titol);
+  const cantat = senseInterpret(titol).filter((t) => !ACTE.test(t)).join(' ');
+  if (mencions(cantat).length) return 'canco ' + normalitza(cantat.replace(/[[(][^\])]*[\])]|,? (?:anys )?(?:19|20)\d\d\b/g, ''));
+  if (CONCERT.test(titol)) return `concert ${lloc} ${(titol.match(/(?:19|20)\d\d/) || [''])[0]}`;
+  return normalitza(titol);
 }
 
 /** L'estudi dels crèdits: un poble escrit («Studio OK, Perpinyà») o un estudi de lloc/estudis.json. */
@@ -169,10 +188,12 @@ function interpretaSinglantana(llistes) {
       poble,
       poble_estat: poble ? 'proposat' : undefined,
     });
-    for (const s of senseVersions(visibles)) {
+    const situades = senseVersions(visibles).filter((s) => llocCanco(s.title) && idVideo(s))
+      .sort((a, b) => /integral/i.test(b.title) - /integral/i.test(a.title)); // d'un concert, el vídeo sencer
+    for (const s of new Map(situades.reverse().map((x) => [clauCanco(x.title), x])).values()) {
       const lloc = llocCanco(s.title);
       const v = idVideo(s);
-      if (!lloc || !v || cancons.has(v)) continue; // un vídeo pot ser a dues llistes
+      if (cancons.has(v)) continue; // un vídeo pot ser a dues llistes
       cancons.set(v, {
         id: 'youtube:' + v,
         capa: 'musica',
