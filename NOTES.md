@@ -171,9 +171,9 @@
 - **D-37 · 23/12.** Les capes del mapa es llegeixen d'ahir a demà (propietari).
   Ahir: Pòdcasts i Música, inactives per defecte. Avui: Espiar (els vídeos;
   «espiar» és mirar en rossellonès), Escoltar (les notícies de Ràdio Arrels) i
-  Comprar (els comerços que atenen en català). Demà: Gaudir (l'agenda) i Aprendre, perquè
-  el futur passa per aprendre el català. Avui és una lectura: el propietari no ha dit
-  què hi anava. El francès, sota cada nom, perquè els verbs no
+  Aprendre. Demà: Gaudir (l'agenda) i Comprar (els comerços que atenen en
+  català). El sentit, segons el propietari: el català s'aprèn avui, i comprar en
+  català és un pla per a demà. El francès, sota cada nom, perquè els verbs no
   s'endevinen. Al telèfon, els botons van sota el mapa. Substitueix D-05. Els
   noms i les columnes, a `web/capes.json`; les claus (`agenda`, `memoria`…) no
   canvien, perquè són a les adreces.
@@ -194,9 +194,9 @@
 - **OPLC**: dues cartes Google My Maps, KML a
   `https://www.google.com/maps/d/kml?mid=<id>&forcekml=1`. Reutilització pendent
   d'acord.
-- **GuiaCatNord**: WordPress + Toolset Maps, sense exportació; 168 establiments
-  als marcadors de la portada. Imatges majoritàriament 2018–2022. Reutilització
-  pendent d'acord.
+- **GuiaCatNord** (la porta Plataforma per la Llengua): WordPress + Toolset
+  Maps, sense exportació; 168 establiments als marcadors de la portada. Imatges
+  majoritàriament 2018–2022. Reutilització pendent d'acord.
 - **Ràdio Arrels**: CMS propi; `/rss` = 30 darreres notícies (sense pòdcasts);
   `/podcasts`, `/programa/<slug>`; ids seqüencials. Autoritza la reutilització.
   Falta la taula dels 239 episodis de «Memòria» (persona, poble).

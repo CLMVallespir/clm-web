@@ -12,12 +12,12 @@
       "seccions": [{ "titol": "Vídeos", "subtitol": "TVallespir", "targeta": "vinyeta" }] },
     { "k": "actualitat", "grup": "avui", "ca": "Escoltar", "fr": "Écouter", "credit": "Ràdio Arrels", "caduca": false, "unitat": ["notícies", "actualités"],
       "seccions": [{ "titol": "Actualitat", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }] },
-    { "k": "aprendre", "grup": "dema", "ca": "Aprendre", "fr": "Apprendre", "credit": "cursos", "caduca": true, "unitat": ["cursos de català", "cours de catalan"],
+    { "k": "aprendre", "grup": "avui", "ca": "Aprendre", "fr": "Apprendre", "credit": "cursos", "caduca": true, "unitat": ["cursos de català", "cours de catalan"],
       "seccions": [
         { "font": "Què fas?", "titol": "Aprendre el català", "subtitol": "cursos", "targeta": "cartell" },
         { "font": "OPLC", "titol": "Escoles", "subtitol": "ensenyament en català · OPLC", "targeta": "linia" }
       ] },
-    { "k": "en-catala", "grup": "avui", "ca": "Comprar", "fr": "Acheter", "credit": "en català", "caduca": false, "unitat": ["llocs on t'atenen en català", "adresses où l'on parle catalan"],
+    { "k": "en-catala", "grup": "dema", "ca": "Comprar", "fr": "Acheter", "credit": "en català", "caduca": false, "unitat": ["llocs on t'atenen en català", "adresses où l'on parle catalan"],
       "seccions": [{ "titol": "T'atenen en català", "subtitol": "GuiaCatNord", "targeta": "linia" }] },
     { "k": "podcasts", "grup": "ahir", "ca": "Pòdcasts", "fr": "Podcasts", "caduca": false, "unitat": ["pòdcasts", "podcasts"],
       "seccions": [

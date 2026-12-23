@@ -14,6 +14,9 @@ const titols = (s) => s.map((x) => x.titol);
 test('D-37: les capes d\'avui i de demà, actives; les d\'ahir, no', () => {
   const a = activesPerDefecte(capes);
   assert.deepStrictEqual(Object.keys(a).filter((k) => a[k]), ['agenda', 'memoria', 'actualitat', 'aprendre', 'en-catala']);
+  const grup = (g) => capes.filter((c) => c.grup === g).map((c) => c.ca);
+  assert.deepStrictEqual(grup('avui'), ['Espiar', 'Escoltar', 'Aprendre']);
+  assert.deepStrictEqual(grup('dema'), ['Gaudir', 'Comprar']);
   const una = nomesCapa(capes, 'musica');
   assert.deepStrictEqual(Object.keys(una).filter((k) => una[k]), ['musica']);
 });

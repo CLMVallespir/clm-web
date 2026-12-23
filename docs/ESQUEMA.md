@@ -29,8 +29,8 @@ la seva capa és un error de lectura (S9), no un cercle buit al mapa.
 
 Al mapa (D-37): Ahir, `podcasts` (els de Ràdio Arrels i els vídeos de TVallespir
 de més de 3 minuts) i `musica`, inactives per defecte; Avui, `memoria` (Espiar,
-els vídeos curts de TVallespir), `actualitat` (Escoltar) i `en-catala` (Comprar);
-Demà, `agenda` (Gaudir) i `aprendre`. `/#musica` obre el mapa amb aquella sola
+els vídeos curts de TVallespir), `actualitat` (Escoltar) i `aprendre`; Demà,
+`agenda` (Gaudir) i `en-catala` (Comprar). `/#musica` obre el mapa amb aquella sola
 capa; `/#66049`, amb la fitxa d'un poble.
 
 ## Camp de la construcció: `pagina`
