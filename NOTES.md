@@ -206,6 +206,17 @@
   Val més cap poble que un de fals. Els casos que el text no resol són a
   `lloc/validacions.json`, amb la font de cada un a la PR; fusionar-la els
   confirma (S12).
+- **D-42 · 23/12.** El propietari corregeix D-41: una cançó que parla d'un poble
+  serveix per situar-la, perquè si no tot cau on hi ha l'estudi. Cada cançó (o
+  concert, o conversa) de Singlantana que diu un poble al títol té el seu
+  element en aquest poble; les versions curtes i per parts no es repeteixen. La
+  fitxa de l'artista, per ordre: on va cantar, el poble que canta, l'estudi dels
+  crèdits (`lloc/estudis.json`), i si no, cap. A Ràdio Arrels, quan res no diu
+  el lloc, l'estudi: Prada per al Conflent, el Soler per a tot el país. No hi
+  van els fets de fora, ni els d'una altra comarca, ni «Memòria». S'hi afegeixen
+  senceres tres sèries: Vilatges del Conflent, Pobles abandonats del Conflent
+  (les dues amb botó d'escolta) i Rutes amb història. Sense poble, «El Piló
+  d'en Gil»: no s'ha trobat a quin terme és.
 
 ## 3. Fonts: el que se'n sap
 

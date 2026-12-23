@@ -1,4 +1,6 @@
 {
   "_nota": "Noms de poble que també són paraules corrents o noms de persona. Dins un text lliure només valen darrere d'«a» o «d'» («al Soler», «d'Illa») i mai com a etiqueta (D-08, D-41). Afegeix-hi una paraula en minúscules i sense accents quan un element cau en un poble equivocat.",
-  "mots": ["via", "vila", "mosset", "clara", "vives", "porta", "eina", "sant", "oms", "vira", "ur", "pia", "sales", "soler", "ponts", "prats", "illa", "real", "passa", "cervera", "calce", "angles", "tec", "py", "planes", "maury", "mauri", "serrallonga", "canaveilles", "torreilles"]
+  "mots": ["via", "vila", "mosset", "clara", "vives", "porta", "eina", "sant", "oms", "vira", "ur", "pia", "sales", "soler", "ponts", "prats", "illa", "real", "passa", "cervera", "calce", "angles", "tec", "py", "planes", "maury", "mauri", "serrallonga", "canaveilles", "torreilles"],
+  "_nota_noms": "Persones i grups que porten un nom de lloc: aquest nom no diu on són.",
+  "noms": ["Pere Figueres", "Joan Figueres", "Martina Figueres", "Guillem de Cabestany", "Miquel Perpinyà", "Cobla Barcelona", "Cobla Perpinyà", "Cobla Perpignan", "Cobla principal de Girona"]
 }

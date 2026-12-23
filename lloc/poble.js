@@ -14,7 +14,8 @@
 
 const { MAPA_POBLES, ALIES_MANUALS } = require('./mapa-dades');
 const CONTORNS = require('./contorns.json');
-const EXCLOSOS = new Set(require('./mots-exclosos.json').mots);
+const { mots, noms } = require('./mots-exclosos.json');
+const EXCLOSOS = new Set(mots);
 
 /** «L'Albera-Sant Joan» -> «l albera sant joan»: minúscules, sense accents ni signes. */
 function normalitza(text) {
@@ -56,6 +57,9 @@ const PER_ETIQUETA = new Map([
   ...FORA.map((n) => [junt(n), null]),
 ]);
 
+// Persones i grups que porten un nom de lloc: es tapen abans de buscar.
+const NOMS = new RegExp(`(?<= )(?:${noms.map(normalitza).join('|')})(?= )`, 'gi');
+
 function pobleDeNom(nom) {
   return PER_NOM.get(normalitza(nom)) || '';
 }
@@ -85,7 +89,8 @@ function pobleDePunt(lon, lat) {
  * Un nom de lloc porta majúscula: «passa» no és Passà.
  */
 function mencions(text) {
-  const t = ` ${String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim()} `;
+  const t = ` ${String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim()} `
+    .replace(NOMS, (nom) => nom.replace(/[a-z]/gi, '_')); // «Pere Figueres» no és a Figueres
   const trobades = [];
   for (const { insee, dubtos, re } of PER_TEXT) {
     for (const m of t.matchAll(re)) {
