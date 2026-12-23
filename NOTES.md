@@ -215,11 +215,11 @@
   el lloc, l'estudi: Prada per al Conflent, el Soler per a tot el país. No hi
   van els fets de fora, ni els d'una altra comarca, ni «Memòria». S'hi afegeixen
   senceres tres sèries: Vilatges del Conflent, Pobles abandonats del Conflent
-  (les dues amb botó d'escolta) i Rutes amb història. Sense poble, «El Piló
-  d'en Gil»: no s'ha trobat a quin terme és.
+  (les dues amb botó d'escolta) i Rutes amb història. «El Piló
+  d'en Gil» és a Illa (propietari).
   «Memòria»: el poble que l'entrevistador diu en començar («Soc a Ceret, a casa
-  de…»), escoltat en 36 dels 45 episodis i posat a `lloc/validacions.json`,
-  sense cap nom de persona (S11). Els altres 9, per escoltar.
+  de…»), escoltat als 45 episodis i posat a `lloc/validacions.json`, sense cap
+  nom de persona (S11).
 
 ## 3. Fonts: el que se'n sap
 
