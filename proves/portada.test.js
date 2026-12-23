@@ -63,9 +63,10 @@ test('els prestatges: el més recent primer, cap data futura, i cap fila buida',
   assert.ok(html.includes('prestatge-associacio')); // els articles del blog hi són sempre
 });
 
-test('les fonts del portal diuen què hi aporta cadascuna', () => {
-  const html = web([video('a'), video('b')])('index.html');
+test('les fonts del portal diuen què hi aporta cadascuna; els vídeos llargs també són a «Per mirar»', () => {
+  const html = web([video('a'), video('b'), video('llarg', { capa: 'podcasts' })])('index.html');
+  assert.ok(html.split('prestatge-videos')[1].split('</section>')[0].includes('Vídeo llarg'));
   const fonts = html.split('class="fonts"')[1].split('</ul>')[0];
-  assert.match(fonts, /href="\/tele\/">TVallespir<[\s\S]*href="\/#memoria"><b>2<\/b>/);
+  assert.match(fonts, /href="\/tele\/">TVallespir<[\s\S]*href="\/#memoria"><b>2<\/b>[\s\S]*href="\/#podcasts"><b>1<\/b>/);
   assert.ok(!fonts.includes('Ràdio Arrels') && !fonts.includes('OPLC'));
 });

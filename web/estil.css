@@ -357,21 +357,34 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 #fitxa { scroll-margin-top: 1rem; }
 .accent { color: var(--accent); }
 .fr-petit { display: block; font-family: var(--tipo-fr); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; }
-.capes { display: flex; flex-direction: column; gap: .6rem; padding-top: .6rem; padding-bottom: 1rem; }
-.grup-capes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.grup-nom { font: 600 .7rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suau); min-width: 7rem; }
-.capa { font: 600 .85rem var(--tipo-ui); min-height: 44px; padding: 0 .9rem; border: 1px solid var(--vora); background: var(--fons-targeta); color: var(--tinta-suau); border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; }
-.capa i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tinta-suau); }
+.capes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } /* tres columnes: ahir, avui, demà */
+.grup-capes { display: flex; flex-direction: column; gap: .4rem; }
+.grup-nom { margin: 0; font: 600 .8rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suau); }
+.grup-nom .fr-petit { display: inline; }
+.capa { font: 600 .85rem var(--tipo-ui); min-height: 46px; padding: 0 .8rem; border: 1px solid var(--vora); background: var(--fons-targeta); color: var(--tinta-suau); border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: .45rem; text-align: left; }
+.capa-nom { line-height: 1.15; }
+.capa-nom .fr-petit { font-size: .8rem; }
+.capa i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tinta-suau); }
 .capa[aria-pressed="true"] { color: var(--tinta); border-color: var(--tinta); background: var(--fons); }
 .capa[aria-pressed="true"] i { background: var(--accent); border-color: var(--accent); }
-.capa small { font-weight: 400; color: var(--tinta-suau); }
-@media (max-width: 859px) { /* al telèfon, una sola fila que es fa córrer amb el dit: el mapa puja a la primera pantalla */
-  .capes { flex-direction: row; gap: 1.1rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .8rem; }
-  .grup-capes { flex: none; flex-wrap: nowrap; }
-  .grup-nom { min-width: 0; }
+.capa small { margin-left: auto; font-weight: 400; line-height: 1.25; text-align: right; color: var(--tinta-suau); }
+.capa small span { display: block; }
+@media (min-width: 1200px) { /* hi caben totes en una sola línia */
+  .capes { display: flex; justify-content: space-between; }
+  .grup-capes { display: grid; grid-auto-flow: column; }
+  .grup-nom { grid-area: 1 / 1 / 2 / span 2; }
+  .capa { grid-row: 2; }
 }
-.portal { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 860px) { .portal { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } .mapa-caixa { position: sticky; top: 1rem; } }
+@media (max-width: 859px) { /* al telèfon, sota el mapa: entre els cercles i la llista, que són el que canvien */
+  .capes { order: 1; }
+  #fitxa { order: 2; }
+  .capa { padding: 0 .5rem; gap: .3rem; font-size: .82rem; }
+  .capa i { width: 8px; height: 8px; }
+  .capa small span { display: none; }
+}
+@media (max-width: 359px) { .capa small { display: none; } }
+.portal { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); padding-top: .8rem; }
+@media (min-width: 860px) { .portal { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } .capes { grid-column: 1 / -1; } .mapa-caixa { position: sticky; top: 1rem; } }
 .mapa-caixa { position: relative; align-self: start; border: 1px solid var(--vora); border-radius: 10px; padding: .8rem; background: var(--fons-targeta); }
 #mapa { width: 100%; height: auto; display: block; }
 #mapa path { fill: #e6edf0; stroke: #fff; stroke-width: 1; cursor: pointer; }

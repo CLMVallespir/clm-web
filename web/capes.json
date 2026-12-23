@@ -1,22 +1,30 @@
 {
-  "_nota": "Les capes del portal, en l'ordre en què surten. És l'únic lloc on es defineixen: les llegeixen fonts-dades/comu.js (quines capes i fonts són vàlides), eines/portal.js (què caduca) i web/portal.js (botons i seccions de la fitxa). arxiu: inactiva per defecte (D-05). caduca: un element acabat ja no surt. targeta: cartell, vinyeta o linia. unitat: com es compten a «Les fonts del portal», en català i en francès. Una secció amb «font» només recull els elements d'aquella font.",
+  "_nota": "Les capes del portal, en l'ordre en què surten. És l'únic lloc on es defineixen: les llegeixen fonts-dades/comu.js (quines capes i fonts són vàlides), eines/portal.js (què caduca) i web/portal.js (botons i seccions de la fitxa). grups: les tres columnes de botons, d'ahir a demà (D-37). grup: a quina columna va; les d'«ahir» són inactives per defecte. credit: el text petit del botó, sota el nombre; opcional. caduca: un element acabat ja no surt. targeta: cartell, vinyeta o linia. unitat: com es compten a «Les fonts del portal», en català i en francès. Una secció amb «font» només recull els elements d'aquella font.",
+  "grups": [
+    { "k": "ahir", "ca": "Ahir", "fr": "Hier" },
+    { "k": "avui", "ca": "Avui", "fr": "Aujourd'hui" },
+    { "k": "dema", "ca": "Demà", "fr": "Demain" }
+  ],
   "capes": [
-    { "k": "agenda", "ca": "Agenda", "fr": "Agenda", "credit": "Què fas?", "arxiu": false, "caduca": true, "unitat": ["activitats", "événements"],
+    { "k": "agenda", "grup": "dema", "ca": "Gaudir", "fr": "Profiter", "credit": "Què fas?", "caduca": true, "unitat": ["activitats", "événements"],
       "seccions": [{ "titol": "Què s'hi fa", "subtitol": "Què fas?", "targeta": "cartell", "buit": "Cap activitat anunciada ara per ara." }] },
-    { "k": "memoria", "ca": "Vídeos", "fr": "Vidéos", "credit": "TVallespir", "arxiu": false, "caduca": false, "unitat": ["vídeos", "vidéos"],
+    { "k": "memoria", "grup": "avui", "ca": "Espiar", "fr": "Regarder", "credit": "TVallespir", "caduca": false, "unitat": ["vídeos", "vidéos"],
       "seccions": [{ "titol": "Vídeos", "subtitol": "TVallespir", "targeta": "vinyeta" }] },
-    { "k": "actualitat", "ca": "Actualitat", "fr": "Actualité", "credit": "Ràdio Arrels", "arxiu": false, "caduca": false, "unitat": ["notícies", "actualités"],
+    { "k": "actualitat", "grup": "avui", "ca": "Escoltar", "fr": "Écouter", "credit": "Ràdio Arrels", "caduca": false, "unitat": ["notícies", "actualités"],
       "seccions": [{ "titol": "Actualitat", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }] },
-    { "k": "aprendre", "ca": "Aprendre", "fr": "Apprendre", "credit": "cursos", "arxiu": false, "caduca": true, "unitat": ["cursos de català", "cours de catalan"],
+    { "k": "aprendre", "grup": "avui", "ca": "Aprendre", "fr": "Apprendre", "credit": "cursos", "caduca": true, "unitat": ["cursos de català", "cours de catalan"],
       "seccions": [
         { "font": "Què fas?", "titol": "Aprendre el català", "subtitol": "cursos", "targeta": "cartell" },
         { "font": "OPLC", "titol": "Escoles", "subtitol": "ensenyament en català · OPLC", "targeta": "linia" }
       ] },
-    { "k": "en-catala", "ca": "En català", "fr": "En catalan", "credit": "comerços", "arxiu": false, "caduca": false, "unitat": ["llocs on t'atenen en català", "adresses où l'on parle catalan"],
+    { "k": "en-catala", "grup": "dema", "ca": "Comprar", "fr": "Acheter", "credit": "en català", "caduca": false, "unitat": ["llocs on t'atenen en català", "adresses où l'on parle catalan"],
       "seccions": [{ "titol": "T'atenen en català", "subtitol": "GuiaCatNord", "targeta": "linia" }] },
-    { "k": "podcasts", "ca": "Pòdcasts", "fr": "Podcasts", "credit": "Ràdio Arrels", "arxiu": true, "caduca": false, "unitat": ["pòdcasts", "podcasts"],
-      "seccions": [{ "titol": "Pòdcasts", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }] },
-    { "k": "musica", "ca": "Música", "fr": "Musique", "credit": "Singlantana Sound", "arxiu": true, "caduca": false, "unitat": ["artistes i cobles", "artistes et coblas"],
+    { "k": "podcasts", "grup": "ahir", "ca": "Pòdcasts", "fr": "Podcasts", "caduca": false, "unitat": ["pòdcasts", "podcasts"],
+      "seccions": [
+        { "font": "TVallespir", "titol": "Pòdcasts", "subtitol": "TVallespir", "targeta": "vinyeta" },
+        { "font": "Ràdio Arrels", "titol": "Pòdcasts", "subtitol": "Ràdio Arrels", "targeta": "vinyeta" }
+      ] },
+    { "k": "musica", "grup": "ahir", "ca": "Música", "fr": "Musique", "caduca": false, "unitat": ["artistes i cobles", "artistes et coblas"],
       "seccions": [{ "titol": "Música", "subtitol": "Singlantana Sound", "targeta": "vinyeta" }] }
   ]
 }

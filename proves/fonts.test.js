@@ -95,6 +95,21 @@ test('YouTube: vídeos privats fora, el peu d\'Elna no compta (D-08)', () => {
   assert.strictEqual(ss[1].poble, undefined);
 });
 
+test('D-38: un vídeo de TVallespir de més de 3 minuts és un pòdcast', async () => {
+  const original = global.fetch;
+  const video = (id) => ({ snippet: { title: `Vídeo ${id}`, description: '', publishedAt: '2026-10-01T00:00:00Z', resourceId: { videoId: id } } });
+  const respostes = {
+    channels: { items: [{ contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] },
+    playlistItems: { items: ['curt', 'just', 'llarg', 'hora', 'sense'].map(video) },
+    videos: { items: [['curt', 'PT58S'], ['just', 'PT3M'], ['llarg', 'PT19M1S'], ['hora', 'PT1H']].map(([id, duration]) => ({ id, contentDetails: { duration } })) },
+  };
+  global.fetch = async (url) => new Response(JSON.stringify(respostes[new URL(url).pathname.split('/').pop()]), { status: 200 });
+  try {
+    const r = await youtube.llegeixTVallespir({ clau: 'x' });
+    assert.deepStrictEqual(r.map((e) => e.capa), ['memoria', 'memoria', 'podcasts', 'podcasts', 'memoria']); // sense durada: curt
+  } finally { global.fetch = original; }
+});
+
 test('S1: la clau de YouTube no surt mai a l\'adreça', async () => {
   const original = global.fetch;
   const vistes = [];

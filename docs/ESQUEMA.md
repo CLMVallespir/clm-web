@@ -22,14 +22,15 @@ un error. Res més: un camp que no és aquí no arriba al web.
 | `comarca` | quan no hi ha poble però sí comarca | no | `Conflent` |
 | `poble_estat` | `font` (el dona la font) · `proposat` (deduït, a validar) · `validat` | sí si hi ha `poble` | `proposat` |
 
-Les capes es defineixen en un sol lloc, `web/capes.json`: nom, ordre, arxiu o
-no, si caduca, com es compten (`unitat`, a «Les fonts del portal») i les
+Les capes es defineixen en un sol lloc, `web/capes.json`: nom, ordre,
+grup (ahir, avui o demà), si caduca, com es compten (`unitat`, a «Les fonts del portal») i les
 seccions de la fitxa. Un element d'una font sense secció a
 la seva capa és un error de lectura (S9), no un cercle buit al mapa.
 
-Les capes `agenda`, `memoria` (els vídeos de TVallespir), `actualitat`, `aprendre`
-i `en-catala` són actives per defecte («Avui»); `podcasts` i `musica` són arxius,
-inactives per defecte (D-05, D-35). `/#musica` obre el mapa amb aquella sola
+Al mapa (D-37): Ahir, `podcasts` (els de Ràdio Arrels i els vídeos de TVallespir
+de més de 3 minuts) i `musica`, inactives per defecte; Avui, `memoria` (Espiar,
+els vídeos curts de TVallespir), `actualitat` (Escoltar) i `aprendre`; Demà,
+`agenda` (Gaudir) i `en-catala` (Comprar). `/#musica` obre el mapa amb aquella sola
 capa; `/#66049`, amb la fitxa d'un poble.
 
 ## Camp de la construcció: `pagina`

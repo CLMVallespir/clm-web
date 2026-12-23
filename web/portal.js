@@ -40,15 +40,16 @@
 
   // --- capes ------------------------------------------------------------------
   function compta(k) { return D.elements.filter(function (e) { return e.capa === k; }).length; }
+  function enFrances(text) { var f = el('span', 'fr-petit', text); f.lang = 'fr'; return f; }
   function pintaCapes() { // una sola vegada; després, marcaCapes
-    [['Avui', "Aujourd'hui", false], ['Arxius', 'Archives', true]].forEach(function (g) {
-      var grup = el('div', 'grup-capes');
-      var t = el('span', 'grup-nom', g[0]); t.appendChild(el('span', 'fr-petit', g[1])); grup.appendChild(t);
-      D.capes.filter(function (c) { return c.arxiu === g[2]; }).forEach(function (c) {
+    D.grups.forEach(function (g) {
+      var grup = el('div', 'grup-capes'); grup.setAttribute('role', 'group'); grup.setAttribute('aria-label', g.ca);
+      var t = el('p', 'grup-nom', g.ca + ' '); t.appendChild(enFrances(g.fr)); grup.appendChild(t);
+      D.capes.filter(function (c) { return c.grup === g.k; }).forEach(function (c) {
         var b = el('button', 'capa'); b.type = 'button'; b.dataset.capa = c.k;
         b.appendChild(el('i'));
-        b.appendChild(document.createTextNode(c.ca + ' '));
-        b.appendChild(el('small', '', c.credit + ' · ' + compta(c.k)));
+        var nom = el('span', 'capa-nom', c.ca + ' '); nom.appendChild(enFrances(c.fr)); b.appendChild(nom);
+        var n = el('small', '', compta(c.k) + ' '); if (c.credit) n.appendChild(el('span', '', c.credit)); b.appendChild(n);
         grup.appendChild(b);
       });
       capes.appendChild(grup);
@@ -117,6 +118,7 @@
     }
     return s;
   }
+  function on(x) { return actual ? '' : nomPoble(x.poble); } // a la fitxa d'un poble, ja se sap
   function avalida(x) { return R.aValidar(x) ? el('span', 'a-validar', 'a validar') : null; }
   function cartell(x) { // estil «Què fas?»: cartell inclinat + banderola
     var b = el('button', 'cartell'); b.type = 'button';
@@ -135,6 +137,7 @@
     var b = el('button', 'vinyeta'); b.type = 'button';
     var im = el('span', 'vinyeta-imatge'); im.appendChild(imatge(x)); im.appendChild(el('b', '', x.font)); b.appendChild(im);
     b.appendChild(el('span', 'tt', x.titol));
+    if (on(x)) b.appendChild(el('span', 'pl', on(x)));
     var v = avalida(x); if (v) b.appendChild(v);
     if (x.data_inici) b.appendChild(el('span', 'dt', data(x.data_inici)));
     b.addEventListener('click', function () { mostra(x); });
@@ -143,7 +146,7 @@
   function linia(x) { // llista breu (escoles, comerços)
     var li = el('button', 'linia'); li.type = 'button';
     li.appendChild(el('span', 'tt', x.titol));
-    li.appendChild(el('span', 's', [x.categoria, x.descripcio_ca].filter(Boolean).join(' · ')));
+    li.appendChild(el('span', 's', [on(x), x.categoria, x.descripcio_ca].filter(Boolean).join(' · ')));
     li.addEventListener('click', function () { mostra(x); });
     return li;
   }
@@ -203,10 +206,7 @@
     var h = location.hash.slice(1);
     var capa = D.capes.some(function (c) { return c.k === h; });
     if (!capa && !D.pobles[h]) return false;
-    if (capa) {
-      actives = R.nomesCapa(D.capes, h); marcaCapes();
-      capes.scrollLeft = capes.querySelector('[data-capa="' + h + '"]').offsetLeft - 40; // al telèfon, la fila de capes és més ampla que la pantalla
-    }
+    if (capa) { actives = R.nomesCapa(D.capes, h); marcaCapes(); }
     obre(capa ? '' : h);
     portal.scrollIntoView();
     return true;
