@@ -39,6 +39,14 @@ capa; `/#66049`, amb la fitxa d'un poble.
 `eines/construeix.js` afegeix `pagina` a cada acte i curs (`/acte/…/`) i a cada
 poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27).
 
+## Fitxers de `lloc/` que corregeixen les fonts
+
+- `validacions.json`: `{ "<id>": "<codi INSEE>" }`, el poble confirmat d'un element (S12).
+- `noms.json`: `{ "<codi INSEE>": { "ca": "…", "fr": "…" } }`, només el nom que cal
+  corregir (D-46). Si un nom català canvia, l'adreça vella va a
+  `content/redireccions.json`.
+- `retirats.json`: llista d'`id` que no han de sortir més al web (S11, D-45).
+
 ## L'edició de la setmana: `content/setmana.json`
 
 Un sol fitxer, que se substitueix cada setmana (l'historial guarda les anteriors).
@@ -61,6 +69,7 @@ a `dades/elements.json` ni al web.
 
 `node eines/actualitza.js` escriu `dades/<font>.json` (una per font),
 `dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC; en espera, D-22),
-`dades/elements.json` (la llista única per al portal) i `dades/estat.json`
+`dades/elements.json` (la llista única per al portal), `dades/passats.json` (els
+actes i cursos acabats fa menys d'un any, sense `imatge`, D-45) i `dades/estat.json`
 (última lectura bona i error de cada font, o `en_espera`). `dades/` i `imatges/` no van al
 dipòsit: l'Action les guarda d'una nit a l'altra a la memòria cau de GitHub.

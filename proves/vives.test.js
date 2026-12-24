@@ -18,7 +18,7 @@ const AVUI = '2026-12-21'; // un dilluns
 const POBLES = { 66049: { ca: 'Ceret', co: 'Vallespir' }, 66136: { ca: 'Perpinyà', co: 'Rosselló' } };
 const acte = (id, mes = {}) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'Què fas?', titol: `Acte ${id}`, data_inici: '2026-12-23', poble: '66049', poble_estat: 'font', ...mes });
 
-function web(elements, edicio, cercadors = true) {
+function web(elements, edicio, cercadors = true, mes = () => {}) {
   const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-vives-'));
   for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
   fs.rmSync(path.join(t, 'content', 'setmana.json'), { force: true });
@@ -26,6 +26,7 @@ function web(elements, edicio, cercadors = true) {
   fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
   fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
   fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
+  mes(t);
   construeix({ arrel: t, sortida: path.join(t, '_site'), avui: AVUI, cercadors });
   return (r) => fs.readFileSync(path.join(t, '_site', r), 'utf8');
 }
@@ -53,13 +54,14 @@ test('sense hora, o de diversos dies, el calendari porta dies sencers', () => {
   assert.ok(ics(acte('x', { data_fi: '2026-12-31', hora: '20:30' }), 'Ceret').includes('DTEND;VALUE=DATE:20270101'));
 });
 
-test('cada poble té pàgina, amb actes o sense, i surt al sitemap', () => {
+test('cada poble té pàgina, amb actes o sense; al sitemap només hi van els que tenen contingut (D-45)', () => {
   const llegeix = web([acte('a')]);
   assert.ok(llegeix('poble/ceret/index.html').includes('href="/acte/a/"'));
   const buit = llegeix('poble/mosset/index.html');
   assert.ok(buit.includes('Cap activitat anunciada') && buit.includes('href="/poble/ceret/"')); // el veí amb actes
   const mapa = llegeix('sitemap.xml');
-  assert.strictEqual((mapa.match(/\/poble\//g) || []).length, 226);
+  assert.deepStrictEqual(mapa.match(/\/poble\/[^<]*/g), ['/poble/ceret/']);
+  assert.ok(buit.includes('content="noindex"') && !llegeix('poble/ceret/index.html').includes('noindex'));
   assert.ok(mapa.includes(`${WEB}/acte/a/`));
 });
 
@@ -136,4 +138,39 @@ test('mentre és una mostra, cap pàgina no surt als cercadors i no hi ha sitema
   for (const r of ['index.html', 'setmana/index.html', 'acte/a/index.html', 'poble/ceret/index.html', '404.html']) assert.ok(mostra(r).includes('content="noindex"'), r);
   assert.throws(() => mostra('sitemap.xml'), /ENOENT/);
   assert.ok(!web([acte('a')])('index.html').includes('noindex'));
+});
+
+test('un acte passat conserva la pàgina, ho diu, i no surt ni al sitemap ni al mapa (D-45)', () => {
+  const passats = [
+    acte('vell', { titol: '<b>Rifa</b>', data_inici: '2026-12-01', poble: '66049' }),
+    acte('repetit', { titol: 'El vell', data_inici: '2026-12-01' }),
+    acte('Repetit', { titol: 'Mateixa adreça', data_inici: '2026-12-01' }),
+  ];
+  const desa = (t) => fs.writeFileSync(path.join(t, 'dades', 'passats.json'), JSON.stringify({ elements: passats }));
+  const llegeix = web([acte('repetit', { titol: 'El nou' })], null, true, desa);
+  const vell = llegeix('acte/vell/index.html');
+  assert.ok(vell.includes('Ja ha passat') && vell.includes('href="/poble/ceret/"') && vell.includes('href="/setmana/"'));
+  assert.ok(!vell.includes('acte.ics') && !vell.includes('wa.me') && !vell.includes('<b>Rifa'));
+  assert.throws(() => llegeix('acte/vell/acte.ics'), /ENOENT/);
+  for (const r of ['sitemap.xml', 'portal/dades.json', 'activitats/index.html', 'poble/ceret/index.html']) assert.ok(!llegeix(r).includes('vell/'), r);
+  assert.ok(llegeix('acte/repetit/index.html').includes('El nou'));
+});
+
+test('S11: un contingut de lloc/retirats.json no surt enlloc, ni passat ni vigent', () => {
+  const desa = (retirats) => (t) => {
+    fs.mkdirSync(path.join(t, 'lloc'));
+    fs.writeFileSync(path.join(t, 'lloc', 'retirats.json'), retirats);
+    fs.writeFileSync(path.join(t, 'dades', 'passats.json'), JSON.stringify({ elements: [acte('vell', { data_inici: '2026-12-01' })] }));
+  };
+  const llegeix = web([acte('a'), acte('b')], null, true, desa('{ "retirats": ["quefas:vell", "quefas:b"] }'));
+  llegeix('acte/a/index.html');
+  for (const r of ['vell', 'b']) assert.throws(() => llegeix(`acte/${r}/index.html`), /ENOENT/);
+  assert.ok(!llegeix('portal/dades.json').includes('quefas:b'));
+  assert.throws(() => web([acte('b')], null, true, desa('{ "retirats": ["quefas:b" ')), SyntaxError); // mal escrit: no es publica
+});
+
+test('dos actes amb el mateix nom tenen títols diferents, i la descripció no parteix cap paraula', () => {
+  const llegeix = web([acte('a', { titol: 'Donació de sang' }), acte('b', { titol: 'Donació de sang', data_inici: '2026-12-30', descripcio_ca: 'paraula '.repeat(60) })]);
+  assert.ok(llegeix('acte/a/index.html').includes('<title>Donació de sang · Ceret · 23 de desembre de 2026 · CLM</title>'));
+  assert.match(llegeix('acte/b/index.html'), /<meta name="description" content="[^"]*paraula…">/);
 });

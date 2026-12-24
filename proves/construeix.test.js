@@ -37,7 +37,7 @@ test('S5: cada pàgina duu la política de contingut i no carrega res de fora', 
     const html = fs.readFileSync(f, 'utf8');
     if (html.includes('http-equiv="refresh"')) continue; // redireccions: cap recurs
     assert.ok(html.includes("default-src 'self'"), `${f}: falta la CSP`);
-    const fora = [...html.matchAll(/\s(?:src|srcset)="([^"]*)"|<link(?![^>]*rel="canonical")[^>]+href="(https?:[^"]*)"/g)].map((m) => m[1] || m[2]).filter((u) => /^(https?:)?\/\//.test(u));
+    const fora = [...html.matchAll(/\s(?:src|srcset)="([^"]*)"|<link(?![^>]*rel="(?:canonical|alternate)")[^>]+href="(https?:[^"]*)"/g)].map((m) => m[1] || m[2]).filter((u) => /^(https?:)?\/\//.test(u));
     assert.deepStrictEqual(fora, [], `${f} carrega recursos de fora`);
     assert.ok(!/\sstyle="|<style|<script>(?!<\/script>)/.test(html.replace(/<script src="[^"]+"( defer)?><\/script>/g, '')), `${f}: codi o estil en línia`);
   }

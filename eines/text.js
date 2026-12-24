@@ -41,4 +41,10 @@ function imatgeSegura(adreca) {
   return /^\/img\/[A-Za-z0-9/_.\-]+\.(jpg|jpeg|png|webp|svg)$/i.test(u) && !u.includes('..') ? u : '';
 }
 
-module.exports = { escapa, urlSegura, imatgeSegura };
+/** Escurça un text sense partir cap paraula. */
+function talla(text, llarg) {
+  const t = String(text || '');
+  return t.length <= llarg ? t : `${t.slice(0, llarg).replace(/\s+\S*$/, '').replace(/[\s,;:·.]+$/, '')}…`;
+}
+
+module.exports = { talla, escapa, urlSegura, imatgeSegura };

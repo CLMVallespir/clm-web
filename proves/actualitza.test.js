@@ -131,3 +131,21 @@ test('una font que surt de l\'espera torna a tenir un estat normal', silenci(asy
   assert.strictEqual(despres.estat.f.en_espera, undefined);
   assert.strictEqual(despres.elements, 1);
 }));
+
+test('un acte acabat passa a passats.json un any; un d\'anul·lat, un de retornat i una font en espera, no (D-45)', silenci(async () => {
+  const arrel = projecte();
+  const acte = (id, dia, mes = {}) => el(`quefas:${id}`, { capa: 'agenda', font: 'F', data_inici: dia, ...mes });
+  let avui; let llista;
+  const opcions = { arrel, fonts: [{ nom: 'f', credit: 'F', llegeix: async () => { if (!llista) throw new Error('muda'); return llista; } }], toponimia: async () => ({}), baixaImatge: async () => JPG };
+  const nit = async (dia, elements, mes = {}) => {
+    [avui, llista] = [dia, elements];
+    await actualitza({ ...opcions, avui, ...mes });
+    return llegeix(arrel, 'passats.json').elements;
+  };
+  assert.deepStrictEqual(await nit('2026-12-20', [acte('ahir', '2026-12-20', { imatge_font: 'https://res.cloudinary.com/a.jpg' }), acte('anullat', '2026-12-28'), acte('ajornat', '2026-12-20')]), []);
+  const passats = await nit('2026-12-21', [acte('ajornat', '2026-12-30')]);
+  assert.deepStrictEqual(passats.map((e) => [e.id, 'imatge' in e]), [['quefas:ahir', false]]);
+  assert.deepStrictEqual((await nit('2026-12-31', null)).map((e) => e.id).sort(), ['quefas:ahir', 'quefas:ajornat']); // la font és muda, però el dia ha passat
+  assert.deepStrictEqual((await nit('2027-12-25', [])).map((e) => e.id), ['quefas:ajornat']);
+  assert.deepStrictEqual(await nit('2027-12-26', [], { enEspera: ['f'] }), []);
+}));

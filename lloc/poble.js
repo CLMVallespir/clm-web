@@ -60,8 +60,13 @@ const PER_ETIQUETA = new Map([
 // Persones i grups que porten un nom de lloc: es tapen abans de buscar.
 const NOMS = new RegExp(`(?<= )(?:${noms.map(normalitza).join('|')})(?= )`, 'gi');
 
+// Els noms corregits (D-44) només valen quan la font dona el municipi. Dins un text
+// no es busquen: «l'Albera» hi sol ser la serra, no el poble.
+const CORREGITS = new Map(Object.entries(require('./noms.json').noms)
+  .flatMap(([insee, { ca, fr }]) => [ca, fr].filter(Boolean).map((n) => [normalitza(n), insee])));
+
 function pobleDeNom(nom) {
-  return PER_NOM.get(normalitza(nom)) || '';
+  return PER_NOM.get(normalitza(nom)) || CORREGITS.get(normalitza(nom)) || '';
 }
 
 function dinsPoligon(lon, lat, anell) {

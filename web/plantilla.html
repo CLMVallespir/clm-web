@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ca">
+<html lang="{{llengua}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <title>{{titol}}</title>
   <meta name="description" content="{{descripcio}}">
 {{cercadors}}  <link rel="canonical" href="{{web}}{{ruta}}">
-  <!-- El que ensenyen WhatsApp, Facebook i companyia quan algú envia l'adreça. -->
+{{versions}}  <!-- El que ensenyen WhatsApp, Facebook i companyia quan algú envia l'adreça. -->
   <meta property="og:site_name" content="CLM · Catalunya del Nord viva">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{titol}}">
@@ -25,8 +25,8 @@
   <script src="/menu.js" defer></script>
 </head>
 <body>
-  <a class="salta" href="#principal">Salta al contingut</a>
-  <header class="capcalera">
+  <a class="salta" lang="ca" href="#principal">Salta al contingut</a>
+  <header class="capcalera" lang="ca">
     <div class="capcalera-fila contingut-ample">
       <a class="marca" href="/">
         <span class="marca-sigla">CLM</span>
@@ -48,7 +48,7 @@
 {{cos}}
   </main>
 
-  <footer class="peu">
+  <footer class="peu" lang="ca">
     <nav class="contingut-ample peu-menu" aria-label="Totes les pàgines">
       {{menu-peu}}
     </nav>
