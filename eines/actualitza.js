@@ -8,7 +8,8 @@
 // lectura bona i la publicació continua (S9); l'error queda a dades/estat.json
 // i surt com a avís a GitHub.
 // Al final: miniatures locals (eines/imatges.js) i dades/elements.json, la
-// llista única que farà servir el portal.
+// llista única que farà servir el portal; i dades/passats.json, els actes ja
+// acabats, perquè l'adreça que algú va compartir no digui «no existeix» (D-45).
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -18,6 +19,7 @@ const path = require('path');
 const { FONTS, TOPONIMIA } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
+const { suma } = require('./dates');
 
 const ARREL = path.join(__dirname, '..');
 
@@ -33,6 +35,22 @@ function nouEstat(anterior, canvis) {
   const { en_espera, ...resta } = anterior || {};
   return { ...resta, ...canvis };
 }
+
+const DIES_PASSATS = 365; // un any: després, la pàgina d'un acte s'esborra
+
+/**
+ * Els actes i cursos que ja s'han acabat, dels coneguts fins ara. Un acte que
+ * desapareix de la font abans del seu dia (anul·lat) no hi entra. Sense cartell:
+ * pesaria més que tot el web.
+ */
+function passats(coneguts, avui, fontsEnEspera) {
+  const final = (e) => e.data_fi || e.data_inici;
+  const limit = suma(avui, -DIES_PASSATS);
+  const darrers = new Map(coneguts.filter((e) => ['agenda', 'aprendre'].includes(e.capa) && final(e)).map((e) => [e.id, e]));
+  return [...darrers.values()].filter((e) => final(e) < avui && final(e) >= limit && !fontsEnEspera.includes(e.font))
+    .map(({ imatge, ...e }) => e);
+}
+
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
 async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = TOPONIMIA.llegeix, baixaImatge } = {}) {
@@ -93,6 +111,9 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
     }
   });
   const amb = await posaMiniatures(validats, path.join(arrel, 'imatges'), baixaImatge);
+  const anteriors = ['passats.json', 'elements.json'].flatMap((f) => llegeixJson(path.join(dades, f), { elements: [] }).elements);
+  const callades = fonts.filter((f) => enEspera.includes(f.nom)).map((f) => f.credit);
+  desaJson(path.join(dades, 'passats.json'), { generat: ara, elements: passats([...anteriors, ...amb], avui, callades) });
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
   desaJson(path.join(dades, 'estat.json'), estat);
   return { elements: amb.length, estat };

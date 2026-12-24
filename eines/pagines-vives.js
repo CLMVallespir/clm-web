@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // PÀGINES VIVES — el que es pot enviar a algú (D-27)
 //
-//   /acte/<id>/        una pàgina per acte: cartell, dades, «Hi anem?», calendari
+//   /acte/<id>/        una pàgina per acte: cartell, dades, «Hi anem?», calendari;
+//                      quan ha passat, ho diu i porta al que ve (D-45)
 //   /poble/<nom>/      una pàgina per poble (les 226, adreça estable)
 //   /setmana/          el resum de la setmana
 //
@@ -14,8 +15,8 @@
 
 'use strict';
 
-const { escapa, urlSegura } = require('./text');
-const { diaLlegible, diaIMes, suma } = require('./dates');
+const { escapa, urlSegura, talla } = require('./text');
+const { dataLlegible, diaLlegible, diaIMes, suma } = require('./dates');
 const { WEB } = require('./adreca');
 const regles = require('../web/portal-regles.js');
 
@@ -24,8 +25,13 @@ const MAX_SECCIO = 12;
 
 const aAdreca = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-/** Posa «pagina» a cada acte i curs, i «pagina» a cada poble. Dues adreces iguals: error. */
-function posaAdreces({ elements, pobles }) {
+const adrecaActe = (e) => `/acte/${aAdreca(e.id.replace(/^[^:]*:/, ''))}/`;
+
+/**
+ * Posa «pagina» a cada acte i curs, i «pagina» a cada poble. Dues adreces iguals: error.
+ * Retorna els passats que conserven la seva: si un acte nou la fa servir, mana el nou.
+ */
+function posaAdreces({ elements, pobles }, passats = []) {
   const vistes = new Set();
   const nova = (ruta) => {
     if (vistes.has(ruta)) throw new Error(`Dues pàgines amb la mateixa adreça: ${ruta}`);
@@ -33,7 +39,8 @@ function posaAdreces({ elements, pobles }) {
     return ruta;
   };
   for (const p of Object.values(pobles)) p.pagina = nova(`/poble/${aAdreca(p.ca)}/`);
-  for (const e of elements) if (e.capa === 'agenda' || e.capa === 'aprendre') e.pagina = nova(`/acte/${aAdreca(e.id.replace(/^[^:]*:/, ''))}/`);
+  for (const e of elements) if (e.capa === 'agenda' || e.capa === 'aprendre') e.pagina = nova(adrecaActe(e));
+  return passats.map((e) => ({ ...e, pagina: adrecaActe(e) })).filter((e) => !vistes.has(e.pagina) && vistes.add(e.pagina));
 }
 
 // --- peces ------------------------------------------------------------------
@@ -82,23 +89,28 @@ const targeta = (e, pobles) => (e.pagina ? targetaActe(e, pobles) : targetaFora(
 
 // --- pàgina d'un acte -------------------------------------------------------
 
-function paginaActe(e, pobles) {
+/** La data al títol: «Donació de sang» n'hi ha sis, i cada pàgina ha de tenir el seu. */
+const dataTitol = (e) => (e.periodicitat || !e.data_inici ? ''
+  : e.data_fi && e.data_fi !== e.data_inici ? `${diaIMes(e.data_inici, 'ca')} → ${dataLlegible(e.data_fi, 'ca')}` : dataLlegible(e.data_inici, 'ca'));
+
+function paginaActe(e, pobles, passat = false) {
   const p = pobles[e.poble];
   const nom = p ? p.ca : e.comarca || 'Catalunya del Nord';
   const missatge = `Hi anem? · On y va ?\n${e.titol}\n${[quan(e, 'ca'), nom].filter(Boolean).join(' · ')}`;
-  const calendari = e.data_inici && !e.periodicitat;
+  const calendari = !passat && e.data_inici && !e.periodicitat;
   const cos = `<article class="contingut-ample acte">
-  <div class="acte-cartell">${imatge(e, `Cartell: ${e.titol}`)}</div>
+  ${passat ? '' : `<div class="acte-cartell">${imatge(e, `Cartell: ${e.titol}`)}</div>`}
   <div class="acte-cos">
     ${e.categoria ? `<p class="banderola">${escapa(e.categoria)}</p>` : ''}
     <h1>${escapa(e.titol)}</h1>
+    ${passat ? '<p><strong>Ja ha passat.</strong> <span lang="fr">Cet événement est passé.</span></p>' : ''}
     <p class="acte-quan">${escapa(quan(e, 'ca'))}</p>
     ${e.periodicitat ? '' : fr(quan(e, 'fr'))}
     <p class="acte-lloc">${e.lloc ? escapa(e.lloc) + ' · ' : ''}${p ? `<a href="${escapa(p.pagina)}">${escapa(p.ca)}</a>` : escapa(nom)}</p>
     ${e.organitza ? `<p class="acte-organitza">Organitza <span lang="fr">· Organise</span>: <strong>${escapa(e.organitza)}</strong></p>` : ''}
     ${e.descripcio_ca ? `<p>${escapa(e.descripcio_ca)}</p>` : ''}
     ${fr(e.descripcio_fr)}
-    ${comparteix(e.pagina, missatge)}
+    ${passat ? '' : comparteix(e.pagina, missatge)}
     <p class="acte-accions">${calendari ? `<a href="${escapa(e.pagina)}acte.ics">Afegeix-ho al calendari <span lang="fr">· Ajouter au calendrier</span></a>` : ''}${
   urlSegura(e.url) ? `<a${fora(e.url)}>Veure a la font <span lang="fr">· Voir la source</span> ↗</a>` : ''}</p>
   </div>
@@ -108,8 +120,8 @@ ${dadesEstructurades(e, nom)}
 <script src="/comparteix.js" defer></script>`;
   return {
     ruta: e.pagina, cos,
-    titol: `${e.titol} · ${nom}`,
-    descripcio: [quan(e, 'ca'), nom, e.descripcio_ca || e.descripcio_fr].filter(Boolean).join(' · ').slice(0, 200),
+    titol: [e.titol, nom, dataTitol(e)].filter(Boolean).join(' · '),
+    descripcio: talla([quan(e, 'ca'), nom, e.descripcio_ca || e.descripcio_fr].filter(Boolean).join(' · '), 200),
     imatge: e.imatge ? '/' + e.imatge : '',
     ics: calendari ? ics(e, nom) : '',
   };
@@ -165,7 +177,8 @@ function paginaPoble(insee, dades, avui, ambActes) {
   const p = dades.pobles[insee];
   const totes = Object.fromEntries(dades.capes.map((c) => [c.k, true]));
   const seccions = regles.seccions(dades, totes, insee, avui);
-  const actes = dades.elements.filter((e) => e.capa === 'agenda' && e.poble === insee).length;
+  const seus = dades.elements.filter((e) => e.poble === insee);
+  const actes = seus.filter((e) => e.capa === 'agenda').length;
   const cos = `<section class="contingut-ample portal-cap">
   <p class="comarca">${escapa(p.co)}</p>
   <h1>${escapa(p.ca)}</h1>
@@ -186,6 +199,7 @@ ${seccions.map((s) => `<section class="bloc-fitxa"><h2>${escapa(s.titol)}</h2><p
   const noms = p.fr !== p.ca ? `${p.ca} · ${p.fr}` : p.ca;
   return {
     ruta: p.pagina, cos, titol: `${noms}: què s'hi fa, que faire`, imatge: '',
+    amagada: !seus.length, // sense cap contingut, no val la pena que un cercador hi porti algú
     descripcio: `${noms} (${p.co}): ${actes ? `${actes} ${actes === 1 ? 'activitat' : 'activitats'}, ` : ''}actualitat, cursos de català i memòria. Agenda, actualité, cours de catalan.`,
   };
 }

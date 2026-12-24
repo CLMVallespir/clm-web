@@ -76,3 +76,10 @@ Fes-ho **abans** de canviar el DNS; res d'això afecta `agenda.clm.cat` ni
 Repositori → *Settings* → *Advanced Security* (abans *Code security*):
 activa *Secret Protection* i *Push protection*. Captura de les dues
 caselles actives.
+
+## Cada setembre · Els cursos de català
+
+La llista de pobles i horaris es fa sola amb el que publica «Què fas?». Els preus,
+les dates i les inscripcions són escrits a mà: repassa `web/pagines/cursos.html` i
+`web/pagines/cours.html` (la mateixa pàgina en francès) amb la pàgina de les
+classes d'Òmnium.

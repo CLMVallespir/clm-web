@@ -42,6 +42,12 @@
   propietari hi ha comprovat que els vídeos es reprodueixen.
 - **23/12/2026 · ahir, avui, demà.** Les capes del mapa en tres columnes, amb
   verbs (D-37); els formats llargs de TVallespir, amb els pòdcasts (D-38).
+- **24/12/2026 · abans d'obrir als cercadors.** El propietari tria arreglar primer
+  i obrir una sola vegada, a `clm.cat`. Repàs de `viu.clm.cat` seguint els enllaços
+  des de la portada: s'arribava a 51 pobles de 226, alguns a 8 clics; 24 pàgines
+  tenien el títol repetit; les 6 adreces d'actes passats provades deien «no
+  existeix». Ara, amb les mateixes dades, tot és a 2 clics i cap títol no es
+  repeteix (D-44 a D-46).
 
 ## 2. Decisions en vigor
 
@@ -224,6 +230,29 @@
   talls d'un concert omplien el poble on es va fer. Ara un concert és un sol
   element, el vídeo sencer si hi és, i una cançó també, encara que es repeteixi
   en quatre concerts. «Fulla de tardor» no és Fullà, ni Alà Taurinyà, Taurinyà.
+- **D-44 · 24/12.** El mapa no porta enllaços: quatre pàgines de llista posen tot
+  el portal a l'abast de qui no el veu (`eines/llistes.js`). `/pobles/`,
+  `/activitats/`, `/cursos-de-catala/` i, tota en francès, `/fr/cours-de-catalan/`.
+  Són al peu de cada pàgina; el menú de dalt no canvia (D-34). A `/activitats/`
+  hi ha també els actes periòdics o sense imatge: D-21 val per al mapa i la
+  portada. Els 168 comerços de GuiaCatNord no tenen llista fins que la
+  Plataforma per la Llengua hi estigui d'acord. La portada diu qui som en dades
+  schema.org (`eines/identitat.js`), i `robots.txt` només s'escriu quan
+  `CERCADORS` és `true`.
+- **D-45 · 24/12.** Un acte acabat conserva la pàgina un any, amb «Ja ha passat»,
+  sense cartell, calendari ni botons d'enviar; no surt ni al mapa, ni a les
+  llistes, ni al sitemap. Viu a `dades/passats.json`, a la memòria cau de
+  l'Action: si es perd, es perden aquestes pàgines i prou. Un acte que la font
+  treu abans del seu dia no s'hi guarda. Per esborrar-ne un (S11):
+  `lloc/retirats.json`. Un poble sense cap contingut continua tenint pàgina i
+  enllaç, però demana als cercadors que no la guardin fins que en tingui.
+- **D-46 · 24/12.** Noms de poble: `lloc/noms.json` corregeix els que la taula de
+  «Què fas?» portava només en francès (Villeneuve-la-Rivière, Saleilles…) o només
+  en català (Ceret, sense Céret). Francès: IGN. Català: Institut d'Estudis
+  Catalans (apèndix de municipis, 2019) i UPF. L'adreça vella porta a la nova. On les
+  fonts no van d'acord, tria del propietari (24/12): la Torre d'Elna (IEC: la
+  Torre del Bisbe), Taulís (UPF: Teulís, que a la taula ja és Théza), i es queden
+  com eren Rodès, Real, Sansa i Valmanya.
 
 ## 3. Fonts: el que se'n sap
 
@@ -343,4 +372,5 @@ Descartat: ajuntar `llegeixJson` o `dins`/`dinsDe` (només mou codi), i les icon
 de les xarxes repetides al peu i a TVallespir (dues còpies d'HTML simple).
 
 **Límit conegut.** 76 pobles surten amb el mateix nom en francès que en català
-(«Ceret»): la taula de «Què fas?» només en porta un. S'ha d'arreglar allà.
+(«Ceret»): la taula de «Què fas?» només en porta un. Corregit aquí el 24/12
+(D-46); a «Què fas?» encara s'ha de fer.

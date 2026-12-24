@@ -3,6 +3,7 @@
 //
 //   dataLlegible('2026-12-26', 'ca')   26 de desembre de 2026
 //   diaLlegible('2026-12-26', 'ca')    dissabte 26 de desembre
+//   horariFr('dilluns i dimecres, 18-19.30 h')   lundi et mercredi, 18h-19h30
 //   suma('2026-12-26', 7)              2027-01-02
 //   setmana('2026-12-26')              número que canvia cada dilluns: fa girar
 //                                      les recomanacions sense guardar res
@@ -34,9 +35,22 @@ function diaLlegible(iso, llengua) {
   return `${(llengua === 'fr' ? DIES_FR : DIES_CA)[dia]} ${diaIMes(iso, llengua)}`;
 }
 
+// Els horaris dels cursos només venen en català. Amb un mot que no és aquí, val
+// més l'horari català sencer que un de mig traduït: retorna ''.
+const MOTS_HORARI = { i: 'et', de: 'de', a: 'à', nivell: 'niveau', principiants: 'débutants', 'avançat': 'avancé', 'avançats': 'avancés',
+  ...Object.fromEntries(DIES_CA.map((d, i) => [d, DIES_FR[i]])) };
+
+function horariFr(text) {
+  let sencer = true;
+  const paraules = String(text || '')
+    .replace(/(\d{1,2})(?:\.(\d{2}))?-(\d{1,2})(?:\.(\d{2}))? h\b/g, (_, h1, m1, h2, m2) => `${h1}H${m1 || ''}-${h2}H${m2 || ''}`)
+    .replace(/\p{Ll}+/gu, (mot) => { if (!(mot in MOTS_HORARI)) sencer = false; return MOTS_HORARI[mot]; });
+  return sencer ? paraules.replace(/H/g, 'h') : '';
+}
+
 const suma = (iso, dies) => new Date(Date.parse(iso + 'T00:00:00Z') + dies * DIA).toISOString().slice(0, 10);
 
 // L'1 de gener de 1970 era dijous: amb 3 dies de més, el número canvia en dilluns.
 const setmana = (iso) => Math.floor((Date.parse(iso + 'T00:00:00Z') / DIA + 3) / 7);
 
-module.exports = { dataLlegible, diaLlegible, diaIMes, suma, setmana };
+module.exports = { dataLlegible, diaLlegible, diaIMes, horariFr, suma, setmana };

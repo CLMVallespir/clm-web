@@ -10,6 +10,7 @@
 //   3. pinta el blog (llista + un fitxer per article)
 //   4. escriu les redireccions de les adreces antigues de Framer
 //   5. pinta les pàgines vives: un acte, un poble, la setmana (pagines-vives.js)
+//      i, si el web és obert als cercadors, el sitemap i robots.txt
 //   6. copia estil, scripts, tipus de lletra i imatges
 // Si un article té un error, s'atura i diu quin fitxer i quin camp: no es
 // publica mai un web a mitges.
@@ -28,6 +29,8 @@ const { WEB, CERCADORS } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const vives = require('./pagines-vives');
 const portada = require('./portada');
+const { llistes } = require('./llistes');
+const { identitat } = require('./identitat');
 const { menuDalt, menuSeccio, menuPeu } = require('./menu');
 
 const ARREL = path.join(__dirname, '..');
@@ -128,8 +131,8 @@ function escriu(sortida, ruta, html) {
 function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10), cercadors = CERCADORS } = {}) {
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
-  const { pagines, menu: entrades } = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
-  for (const { pagina } of entrades.flatMap((m) => m.pagines || [m])) {
+  const { pagines, menu: entrades, peu: nomesPeu = [] } = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
+  for (const { pagina } of [...entrades.flatMap((m) => m.pagines || [m]), ...nomesPeu]) {
     if (!pagines.some((p) => p.ruta === pagina)) throw new Error(`web/pagines.json: el menú porta a ${pagina}, que no és cap pàgina`);
   }
   // Es comproven tots; només es pinten els que ja han arribat a la seva data.
@@ -140,14 +143,17 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   fs.rmSync(sortida, { recursive: true, force: true });
   fs.mkdirSync(sortida, { recursive: true });
 
-  const peu = menuPeu(entrades);
+  const peu = menuPeu(entrades, nomesPeu);
   // «imatge» és la que ensenyen WhatsApp i Facebook quan algú envia l'adreça.
-  const pinta = (ruta, titol, descripcio, cos, imatge) => omple(plantilla, {
+  // «amagada» demana als cercadors que no la guardin.
+  const pinta = (ruta, titol, descripcio, cos, { imatge, llengua = 'ca', versions = {}, amagada = false } = {}) => omple(plantilla, {
     titol: escapa(titol),
     imatge: escapa(WEB + (imatge || '/img/portada.jpg')),
     descripcio: escapa(descripcio),
     web: WEB,
-    cercadors: cercadors ? '' : '  <meta name="robots" content="noindex">\n',
+    llengua,
+    versions: Object.entries(versions).map(([l, r]) => `  <link rel="alternate" hreflang="${escapa(l)}" href="${escapa(WEB + r)}">\n`).join(''),
+    cercadors: cercadors && !amagada ? '' : '  <meta name="robots" content="noindex">\n',
     ruta: escapa(ruta),
     menu: menuDalt(entrades, ruta),
     'menu-seccio': menuSeccio(entrades, ruta),
@@ -158,7 +164,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   // 2. Pàgines de l'aparador i del portal
   const portal = dadesPortal(arrel, avui);
   const { pobles, elements } = portal.json;
-  vives.posaAdreces(portal.json);
+  const passats = vives.posaAdreces(portal.json, portal.passats);
   const setmana = fesSetmana({ elements, pobles, edicio: llegeixEdicio(arrel), avui });
   const paginaSetmana = vives.paginaSetmana(setmana, pobles);
   const dades = { elements, pobles, capes: portal.json.capes, articles, avui };
@@ -167,6 +173,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     fonts: portada.fonts(dades),
     'darrers-videos': portada.darrersVideos(dades),
     'properes-activitats': portada.properesActivitats(dades),
+    ...llistes(dades),
   };
   for (const p of pagines) {
     const fragment = fs.readFileSync(path.join(web, 'pagines', p.fitxer), 'utf8');
@@ -177,13 +184,15 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
       setmana: paginaSetmana.cos,
       ...blocs,
     });
-    escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, cos, p.ruta === paginaSetmana.ruta ? paginaSetmana.imatge : ''));
+    escriu(sortida, p.ruta === '/404.html' ? '404.html' : p.ruta, pinta(p.ruta, p.titol, p.descripcio, p.ruta === '/' ? cos + identitat() : cos, {
+      imatge: p.ruta === paginaSetmana.ruta ? paginaSetmana.imatge : '', llengua: p.llengua, versions: p.versions,
+    }));
   }
 
   // 3. Un fitxer per article
   for (const a of articles) {
     const ruta = `/blog/${a.slug}/`;
-    escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a), a.imatge));
+    escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a), { imatge: a.imatge, llengua: a.llengua }));
   }
 
   // 4. Redireccions de les adreces antigues (Framer)
@@ -198,13 +207,15 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   const ambActes = new Set(elements.filter((e) => e.capa === 'agenda' && pobles[e.poble]).map((e) => e.poble));
   const fetes = [
     ...elements.filter((e) => e.pagina).map((e) => vives.paginaActe(e, pobles)),
+    ...passats.map((e) => ({ ...vives.paginaActe(e, pobles, true), passat: true })),
     ...Object.keys(pobles).map((insee) => vives.paginaPoble(insee, portal.json, avui, ambActes)),
   ];
   for (const v of fetes) {
-    escriu(sortida, v.ruta, pinta(v.ruta, `${v.titol} · CLM`, v.descripcio, v.cos, v.imatge));
+    escriu(sortida, v.ruta, pinta(v.ruta, `${v.titol} · CLM`, v.descripcio, v.cos, v));
     if (v.ics) fs.writeFileSync(path.join(sortida, v.ruta, 'acte.ics'), v.ics);
   }
-  const rutes = [...pagines.map((p) => p.ruta).filter((r) => r !== '/404.html'), ...articles.map((a) => `/blog/${a.slug}/`), ...fetes.map((v) => v.ruta)];
+  const rutes = [...pagines.map((p) => p.ruta).filter((r) => r !== '/404.html'), ...articles.map((a) => `/blog/${a.slug}/`), ...fetes.filter((v) => !v.passat && !v.amagada).map((v) => v.ruta)];
+  if (cercadors) fs.writeFileSync(path.join(sortida, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${WEB}/sitemap.xml\n`);
   if (cercadors) fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics

@@ -1,5 +1,5 @@
 {
-  "_nota": "Les pàgines del web i el menú. menu: l'ordre en què surten a dalt i al peu; una adreça sola és un botó, un grup amb «pagines» és un desplegable. curt: el nom que surt al telèfon, on hi ha poc lloc.",
+  "_nota": "Les pàgines del web i el menú. menu: l'ordre en què surten a dalt i al peu; una adreça sola és un botó, un grup amb «pagines» és un desplegable. peu: les pàgines que només surten al peu. A cada pàgina, llengua: la seva, si no és el català; versions: les adreces de la mateixa pàgina en cada llengua. curt: el nom que surt al telèfon, on hi ha poc lloc.",
   "menu": [
     { "pagina": "/", "ca": "Portal", "fr": "Portail" },
     { "pagina": "/setmana/", "ca": "Aquesta setmana", "fr": "Cette semaine", "curt": { "ca": "Setmana", "fr": "Semaine" } },
@@ -20,6 +20,12 @@
       ]
     }
   ],
+  "peu": [
+    { "pagina": "/pobles/", "ca": "Els pobles" },
+    { "pagina": "/activitats/", "ca": "Totes les activitats" },
+    { "pagina": "/cursos-de-catala/", "ca": "Cursos de català" },
+    { "pagina": "/fr/cours-de-catalan/", "fr": "Cours de catalan" }
+  ],
   "pagines": [
     {
       "fitxer": "inici.html",
@@ -32,6 +38,33 @@
       "ruta": "/setmana/",
       "titol": "Aquesta setmana a Catalunya del Nord · CLM",
       "descripcio": "Unes quantes coses per fer, per saber i per escoltar aquesta setmana. Que faire cette semaine en Catalogne Nord."
+    },
+    {
+      "fitxer": "pobles.html",
+      "ruta": "/pobles/",
+      "titol": "Els pobles de Catalunya del Nord, en català i en francès · CLM",
+      "descripcio": "Cada poble de Catalunya del Nord, per comarca, amb el nom català i el francès. Toutes les communes des Pyrénées-Orientales et leur nom catalan."
+    },
+    {
+      "fitxer": "activitats.html",
+      "ruta": "/activitats/",
+      "titol": "Activitats a Catalunya del Nord, dia per dia · CLM",
+      "descripcio": "Totes les activitats anunciades a Catalunya del Nord, dia per dia. Que faire dans les Pyrénées-Orientales, jour par jour."
+    },
+    {
+      "fitxer": "cursos.html",
+      "ruta": "/cursos-de-catala/",
+      "titol": "Cursos de català a Catalunya del Nord: pobles, horaris i preu · CLM",
+      "descripcio": "On es fan classes de català per a adults a Catalunya del Nord: pobles, horaris, preu, nivells i telèfon per informar-se'n.",
+      "versions": { "ca": "/cursos-de-catala/", "fr": "/fr/cours-de-catalan/" }
+    },
+    {
+      "fitxer": "cours.html",
+      "ruta": "/fr/cours-de-catalan/",
+      "llengua": "fr",
+      "titol": "Cours de catalan dans les Pyrénées-Orientales : communes, horaires, prix · CLM",
+      "descripcio": "Où suivre un cours de catalan pour adultes dans les Pyrénées-Orientales : communes, horaires, prix, niveaux et téléphone pour se renseigner.",
+      "versions": { "ca": "/cursos-de-catala/", "fr": "/fr/cours-de-catalan/" }
     },
     {
       "fitxer": "agenda.html",
