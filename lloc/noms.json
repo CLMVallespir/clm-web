@@ -1,5 +1,5 @@
 {
-  "_nota": "Noms corregits d'un poble quan la taula de «Què fas?» (lloc/mapa-dades.js, que no s'edita aquí) en porta un de sol o mal escrit (D-44). Clau: codi INSEE; ca: el nom català que surt al web; fr: el nom francès oficial (IGN, Admin Express). Catalans: Institut d'Estudis Catalans (apèndix de municipis, 2019) i llista de la UPF. Quan s'hagin corregit a «Què fas?», es poden treure d'aquí.",
+  "_nota": "Noms corregits d'un poble quan la taula de «Què fas?» (lloc/mapa-dades.js, que no s'edita aquí) en porta un de sol o mal escrit (D-44). Clau: codi INSEE; ca: el nom català que surt al web; fr: el nom francès oficial (IGN, Admin Express). Catalans: Institut d'Estudis Catalans (apèndix de municipis, 2019) i llista de la UPF; on no van d'acord, la tria del propietari. Quan s'hagin corregit a «Què fas?», es poden treure d'aquí.",
   "noms": {
     "66001": { "ca": "L'Albera" },
     "66002": { "fr": "Alénya" },
@@ -16,6 +16,7 @@
     "66077": { "ca": "Fenollet" },
     "66090": { "ca": "Jújols" },
     "66092": { "ca": "Lançac" },
+    "66094": { "ca": "La Torre d'Elna" },
     "66097": { "ca": "L'Esquerda" },
     "66099": { "fr": "Llauro" },
     "66101": { "fr": "Llupia" },
@@ -39,6 +40,7 @@
     "66189": { "ca": "Salelles" },
     "66192": { "ca": "Sautó" },
     "66193": { "fr": "Serdinya" },
+    "66203": { "ca": "Taulís" },
     "66204": { "fr": "Taurinya" },
     "66211": { "fr": "Tordères" },
     "66219": { "fr": "Urbanya" },

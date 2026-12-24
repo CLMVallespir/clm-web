@@ -249,11 +249,10 @@
 - **D-46 · 24/12.** Noms de poble: `lloc/noms.json` corregeix els que la taula de
   «Què fas?» portava només en francès (Villeneuve-la-Rivière, Saleilles…) o només
   en català (Ceret, sense Céret). Francès: IGN. Català: Institut d'Estudis
-  Catalans (apèndix de municipis, 2019) i UPF. L'adreça vella porta a la nova. No s'han tocat
-  els noms on les fonts no van d'acord: Latour-Bas-Elne (UPF: la Torre d'Elna;
-  IEC: la Torre del Bisbe), Rodès (UPF: Rodés), Real (UPF: Ral), Sansa (IEC i
-  UPF: Censà), Valmanya (UPF: Vallmanya) i Taulis (UPF: Teulís, que a la taula ja
-  és Théza). Els ha de triar el propietari.
+  Catalans (apèndix de municipis, 2019) i UPF. L'adreça vella porta a la nova. On les
+  fonts no van d'acord, tria del propietari (24/12): la Torre d'Elna (IEC: la
+  Torre del Bisbe), Taulís (UPF: Teulís, que a la taula ja és Théza), i es queden
+  com eren Rodès, Real, Sansa i Valmanya.
 
 ## 3. Fonts: el que se'n sap
 

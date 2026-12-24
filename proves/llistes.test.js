@@ -75,6 +75,7 @@ test('els noms corregits: català i francès a cada poble, adreça nova i la vel
   assert.deepStrictEqual([pobles['66228'].ca, pobles['66228'].fr], ['Vilanova de la Ribera', 'Villeneuve-la-Rivière']);
   assert.deepStrictEqual([pobles['66049'].ca, pobles['66049'].fr], ['Ceret', 'Céret']);
   assert.strictEqual(pobleDeNom('Vilanova de la Ribera'), '66228');
+  assert.deepStrictEqual([pobles['66094'].ca, pobles['66203'].ca, pobles['66203'].fr], ["La Torre d'Elna", 'Taulís', 'Taulis']); // tria del propietari
   assert.strictEqual(pobleDeNom('Osséja'), '66130');
   assert.strictEqual(proposaPoble("Una caminada a l'Albera"), ''); // la serra, no el poble
   const llegeix = web([]);
