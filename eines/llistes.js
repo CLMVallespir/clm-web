@@ -14,6 +14,7 @@
 
 const { escapa } = require('./text');
 const { diaLlegible, horariFr } = require('./dates');
+const { duraDies } = require('../web/calendari.js');
 const { quan } = require('./pagines-vives');
 
 const COMARCA_FR = { 'Rosselló': 'Roussillon', Cerdanya: 'Cerdagne' }; // les altres es diuen igual
@@ -45,7 +46,7 @@ function activitats({ pobles: tots, elements, avui }) {
   const on = (e) => [tots[e.poble] ? tots[e.poble].ca : e.comarca, e.lloc].filter(Boolean).join(' · ');
   const ordre = (a, b) => ((a.data_inici || '') + (a.hora || '') < (b.data_inici || '') + (b.hora || '') ? -1 : 1);
   const actes = elements.filter((e) => e.capa === 'agenda').sort(ordre);
-  const dura = (e) => !e.periodicitat && e.data_fi && e.data_fi !== e.data_inici;
+  const dura = (e) => !e.periodicitat && duraDies(e);
   const unDia = actes.filter((e) => !e.periodicitat && !dura(e) && e.data_inici >= avui);
   const seccio = (ca, fr, files) => (files.length ? `<section class="index">
   <h2>${escapa(ca)}</h2><p class="fr" lang="fr">${escapa(fr)}</p>

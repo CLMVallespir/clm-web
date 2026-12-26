@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { suma, setmana } = require('./dates');
+const { acabat, dies } = require('../web/calendari.js');
 const { idsDe } = require('./adreca');
 const { delPais } = require('../web/portal-regles.js'); // la mateixa llista de mots que ordena la portada
 
@@ -24,15 +25,13 @@ const MAX_ACTES = 5;
 const MAX_PER_COMARCA = 2;
 const DIES = 7;
 
-const durada = (e) => (e.data_fi ? (Date.parse(e.data_fi) - Date.parse(e.data_inici)) / 864e5 : 0);
-
 /** 4 punts si és vida del país, 2 si se sap quina entitat l'organitza, 1 si té cartell. */
 function punts(e) {
   return (delPais(e) ? 4 : 0) + (e.organitza ? 2 : 0) + (e.imatge ? 1 : 0);
 }
 
 function esDeLaSetmana(e, avui) {
-  return e.capa === 'agenda' && !e.periodicitat && e.data_inici >= avui && e.data_inici < suma(avui, DIES) && durada(e) <= 5;
+  return e.capa === 'agenda' && !e.periodicitat && e.data_inici >= avui && e.data_inici < suma(avui, DIES) && dies(e) <= 5;
 }
 
 const perData = (a, b) => (`${a.data_inici} ${a.hora || ''}` < `${b.data_inici} ${b.hora || ''}` ? -1 : 1);
@@ -74,7 +73,7 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
   const vigent = edicio && edicio.del <= avui && avui <= edicio.fins ? edicio : null;
   const perque = new Map((vigent ? vigent.actes : []).map((a) => [a.id, a]));
   const triada = (e) => perque.get(idsDe(e).find((id) => perque.has(id)));
-  const triats = elements.filter((e) => triada(e) && e.data_inici && (e.data_fi || e.data_inici) >= avui).slice(0, MAX_ACTES);
+  const triats = elements.filter((e) => triada(e) && e.data_inici && !acabat(e, avui)).slice(0, MAX_ACTES);
   const candidats = elements.filter((e) => esDeLaSetmana(e, avui) && punts(e) >= 2)
     .sort((a, b) => punts(b) - punts(a) || perData(a, b));
 

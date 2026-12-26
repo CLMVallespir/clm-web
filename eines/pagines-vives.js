@@ -18,6 +18,7 @@
 const { escapa, urlSegura, talla } = require('./text');
 const { dataLlegible, diaLlegible, diaIMes, suma } = require('./dates');
 const { WEB, aAdreca, adrecaActe, idsDe } = require('./adreca');
+const { duraDies } = require('../web/calendari.js');
 const regles = require('../web/portal-regles.js');
 
 const SUBSCRIPCIO = 'https://agenda.clm.cat/';
@@ -51,7 +52,7 @@ function posaAdreces({ elements, pobles }, passats = []) {
 function quan(e, llengua) {
   if (e.periodicitat) return e.periodicitat;
   if (!e.data_inici) return '';
-  if (e.data_fi && e.data_fi !== e.data_inici) {
+  if (duraDies(e)) {
     return llengua === 'fr' ? `du ${diaIMes(e.data_inici, 'fr')} au ${diaIMes(e.data_fi, 'fr')}` : `${diaIMes(e.data_inici, 'ca')} → ${diaIMes(e.data_fi, 'ca')}`;
   }
   return diaLlegible(e.data_inici, llengua) + (e.hora ? ` · ${e.hora}` : '');
@@ -94,7 +95,7 @@ const targeta = (e, pobles) => (e.pagina ? targetaActe(e, pobles) : targetaFora(
 
 /** La data al títol: «Donació de sang» n'hi ha sis, i cada pàgina ha de tenir el seu. */
 const dataTitol = (e) => (e.periodicitat || !e.data_inici ? ''
-  : e.data_fi && e.data_fi !== e.data_inici ? `${diaIMes(e.data_inici, 'ca')} → ${dataLlegible(e.data_fi, 'ca')}` : dataLlegible(e.data_inici, 'ca'));
+  : duraDies(e) ? `${diaIMes(e.data_inici, 'ca')} → ${dataLlegible(e.data_fi, 'ca')}` : dataLlegible(e.data_inici, 'ca'));
 
 function paginaActe(e, pobles, passat = false) {
   const p = pobles[e.poble];
@@ -151,7 +152,7 @@ function ics(e, nom) {
   const net = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\r?\n/g, ' ');
   const dia = (d) => d.replace(/-/g, '');
   const h = horaIso(e.hora).replace(':', '');
-  const dates = h && !(e.data_fi && e.data_fi !== e.data_inici)
+  const dates = h && !duraDies(e)
     ? [`DTSTART:${dia(e.data_inici)}T${h}00`, 'DURATION:PT2H']
     : [`DTSTART;VALUE=DATE:${dia(e.data_inici)}`, `DTEND;VALUE=DATE:${dia(suma(e.data_fi || e.data_inici, 1))}`];
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CLM//Catalunya del Nord viva//CA', 'BEGIN:VEVENT', `UID:${net(e.id)}@clm.cat`,
@@ -172,7 +173,7 @@ function veins(insee, pobles, ambActes) {
 /** El que té dia, primer i en ordre; el que es repeteix o dura, després. Les notícies ja venen ordenades. */
 function enOrdre(elements) {
   if (!elements.length || elements[0].capa !== 'agenda') return elements;
-  const clau = (e) => (e.periodicitat || (e.data_fi && e.data_fi !== e.data_inici) ? '9' : '0') + (e.data_inici || '') + (e.hora || '');
+  const clau = (e) => (e.periodicitat || duraDies(e) ? '9' : '0') + (e.data_inici || '') + (e.hora || '');
   return [...elements].sort((a, b) => (clau(a) < clau(b) ? -1 : 1));
 }
 

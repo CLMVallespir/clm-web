@@ -13,7 +13,8 @@
 const crypto = require('crypto');
 const { baixaText } = require('./comu');
 const { aAdreca } = require('../eines/adreca');
-const { esData, dataFinal } = require('../eines/dates');
+const { esData } = require('../eines/dates');
+const { dataFinal, acabat } = require('../web/calendari.js');
 const { pobleDeNom } = require('../lloc/poble');
 
 const URL_FONT = 'https://agenda.clm.cat/events.json';
@@ -79,11 +80,11 @@ function interpreta(text, avui) {
   const dades = JSON.parse(text);
   if (!Array.isArray(dades)) throw new Error('Què fas?: events.json no és una llista');
   // Una data mal escrita no vol dir que hagi passat: segueix, i la porta l'aparta i ho diu.
-  const passat = (dia) => esData(dia) && dia < avui;
+  const passat = (e) => esData(dataFinal(e)) && acabat(e, avui);
   const publicats = dades.filter((e) => e && e.estat === 'publicat');
   const ids = identifica(publicats); // també els passats: que un acabi no ha de canviar l'id d'un altre
   return publicats
-    .filter((e) => !passat(e.data_fi || e.data_inici))
+    .filter((e) => !passat(e))
     .map((e) => {
       const poble = pobleDeNom(e.municipi);
       return {

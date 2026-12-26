@@ -52,12 +52,9 @@ function horariFr(text) {
 /** Un dia que existeix, escrit AAAA-MM-DD: ni «31/12/2026» ni «2027-02-31». */
 const esData = (t) => /^\d{4}-\d{2}-\d{2}$/.test(t) && !isNaN(Date.parse(t + 'T00:00:00Z')) && suma(t, 0) === t;
 
-/** L'últim dia d'un element, o '' si no en té. */
-const dataFinal = (e) => e.data_fi || e.data_inici || '';
-
 const suma = (iso, dies) => new Date(Date.parse(iso + 'T00:00:00Z') + dies * DIA).toISOString().slice(0, 10);
 
 // L'1 de gener de 1970 era dijous: amb 3 dies de més, el número canvia en dilluns.
 const setmana = (iso) => Math.floor((Date.parse(iso + 'T00:00:00Z') / DIA + 3) / 7);
 
-module.exports = { dataLlegible, diaLlegible, diaIMes, horariFr, esData, dataFinal, suma, setmana };
+module.exports = { dataLlegible, diaLlegible, diaIMes, horariFr, esData, suma, setmana };
