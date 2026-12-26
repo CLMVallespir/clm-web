@@ -45,6 +45,7 @@ test('D-41: un nom de lloc porta majúscula, i val on passa la cosa, no el prime
   assert.strictEqual(proposaPoble('Tornem amb en Lluís, de Perpinyà, a Ceret'), '66049');
   assert.strictEqual(proposaPoble('Salvador Illa visita la fira'), '');
   assert.strictEqual(proposaPoble('El mercat d\'Illa'), '66088');
+  assert.strictEqual(proposaPoble('Corbera la Cabana'), '66056'); // no és Corbera (26/12)
 });
 
 test('D-41: un contingut situat fora de Catalunya del Nord no cau en cap poble', () => {
