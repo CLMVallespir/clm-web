@@ -4,23 +4,21 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { actualitza } = require('../eines/actualitza');
 const { construeix } = require('../eines/construeix');
+const { copiaProjecte } = require('./mostra/projecte');
 const { obrePorta } = require('../eines/porta');
 const quefas = require('../fonts-dades/quefas');
 const { amagaNoms } = require('../fonts-dades/radioarrels');
 
-const ARREL = path.join(__dirname, '..');
 const AVUI = '2026-12-26';
 const acte = (id, mes = {}) => ({ id, titol: `Acte ${id}`, estat: 'publicat', data_inici: '2026-12-30', municipi: 'Ceret', ...mes });
 const molts = (n, mes) => Array.from({ length: n }, (_, i) => acte(`acte-${i}`, mes));
 
 /** Un projecte de debò en una carpeta temporal: cada «nit» llegeix, desa i construeix. */
 function projecte({ retirats, font = {} } = {}) {
-  const arrel = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-porta-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(arrel, d), { recursive: true });
+  const arrel = copiaProjecte();
   fs.mkdirSync(path.join(arrel, 'lloc'));
   const retira = (ids) => fs.writeFileSync(path.join(arrel, 'lloc', 'retirats.json'), typeof ids === 'string' ? ids : JSON.stringify({ retirats: ids }));
   if (retirats) retira(retirats);

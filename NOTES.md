@@ -79,7 +79,7 @@
   L'adreça d'un article surt del nom del fitxer, normalitzat.
 - **D-12 · 16/12.** La capçalera d'article només entén «clau: valor» en una
   línia (`eines/frontmatter.js`), sense segona dependència YAML. Un article
-  mal fet atura la construcció amb el nom del fitxer.
+  mal fet aturava la construcció; des de D-50, s'aparta.
 - **D-13 · 16/12.** Nom de l'associació en català a les pàgines catalanes; el
   nom registrat en francès, l'adreça registrada (Prats-de-Mollo-la-Preste),
   RNA i SIREN només al peu.
@@ -274,6 +274,18 @@
 - **D-48 · 26/12.** El control dels workflows (S3, S4) deixa de buscar errors
   coneguts i passa a ser una llista tancada: un comentari, unes cometes o una
   altra manera d'escriure el mateix el deixaven passar.
+- **D-49 · 26/12.** El codi i el contingut es jutgen per separat (propietari). Les
+  proves (`proves/`) fan servir articles de mostra; el web de debò el mira
+  `eines/revisa-web.js`, un cop construït. Abans, un article correcte podia aturar
+  cada publicació: només calia la paraula «continuitat» o un enllaç a un acte
+  nostre. Les proves i la revisió corren també a cada pull request
+  (`.github/workflows/proves.yml`), sense cap secret i sense publicar res.
+- **D-50 · 26/12.** Un article mal fet s'aparta i la resta es publica (propietari;
+  reobre D-12). Quin fitxer i per què: al resum de l'execució, i GitHub n'envia el
+  correu després de publicar. Un article ja publicat que s'espatlla desapareix del
+  web fins que es corregeix: el propietari ho sap. Un enllaç mort o una imatge que
+  falta tampoc no atura la nit, i s'avisa igual; S5 i S7 sí que l'aturen. A la pull
+  request tot això fa fallar la prova (`--estricte`).
 
 ## 3. Fonts: el que se'n sap
 

@@ -3,17 +3,16 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { construeix } = require('../eines/construeix');
+const { copiaProjecte } = require('./mostra/projecte');
 
 const ARREL = path.join(__dirname, '..');
 const CAMPS = new Set(['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc',
   'descripcio_ca', 'descripcio_fr', 'url', 'imatge', 'poble', 'comarca', 'poble_estat', 'organitza', 'pagina']);
 
 function ambDades(elements) {
-  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-portal-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  const t = copiaProjecte();
   fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
   fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
   fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
@@ -43,8 +42,7 @@ test('el portal es fa amb mapa, dades i miniatures', () => {
 });
 
 test('el portal es construeix encara que no hi hagi dades (abans de la primera nit)', () => {
-  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-buit-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  const t = copiaProjecte();
   construeix({ arrel: t, sortida: path.join(t, '_site') });
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(t, '_site', 'portal', 'dades.json'), 'utf8')).elements, []);
 });

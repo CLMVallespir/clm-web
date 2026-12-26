@@ -1,4 +1,4 @@
-# Cada nit: llegeix les fonts, prova, construeix i publica clm.cat.
+# Cada nit: llegeix les fonts, prova, construeix, revisa i publica clm.cat.
 # Criteris: S3 (drets mínims, job per job), S4 (actions fixades per SHA,
 # vegeu eines/verifica-workflows.js), S9 (una font que falla no atura res).
 # Què s'ha apartat cada nit i per què: al resum de l'execució (eines/porta.js).
@@ -25,6 +25,8 @@ jobs:
       contents: read
     outputs:
       retingudes: ${{ steps.fonts.outputs.retingudes }}
+      articles: ${{ steps.web.outputs.articles }}
+      morts: ${{ steps.revisio.outputs.morts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,11 +57,16 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
-      - name: Proves (si no passen, no es publica)
+      - name: Proves del codi (si no passen, no es publica)
         run: node --test
 
       - name: Construeix el web
+        id: web
         run: node eines/construeix.js
+
+      - name: Revisa el web construït (si falla S5 o S7, no es publica)
+        id: revisio
+        run: node eines/revisa-web.js
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -83,16 +90,20 @@ jobs:
 
   avisa:
     # El web ja és publicat. Aquest job només falla perquè GitHub n'enviï el correu:
-    # una font sencera ha quedat retinguda i algú l'ha de mirar (D-47).
-    if: needs.construeix.outputs.retingudes != ''
+    # algú ha de mirar una font retinguda (D-47), un article apartat o un enllaç mort (D-50).
+    if: needs.construeix.outputs.retingudes != '' || needs.construeix.outputs.articles != '' || needs.construeix.outputs.morts != ''
     needs: [construeix, publica]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Una font ha quedat retinguda
+      - name: Hi ha alguna cosa per mirar
         run: |
-          echo "::error title=Font retinguda::$RETINGUDES. El web s'ha publicat amb les dades que ja teníem. El motiu és al resum d'aquesta execució."
+          if [ -n "$RETINGUDES" ]; then echo "::error title=Font retinguda::$RETINGUDES. El web s'ha publicat amb les dades que ja teníem. El motiu és al resum d'aquesta execució."; fi
+          if [ -n "$ARTICLES" ]; then echo "::error title=Articles apartats::$ARTICLES. La resta del web s'ha publicat. Quins són i per què, al resum d'aquesta execució."; fi
+          if [ -n "$MORTS" ]; then echo "::error title=Enllaços morts o imatges que falten::$MORTS. El web s'ha publicat. Quins són, al resum d'aquesta execució."; fi
           exit 1
         env:
           RETINGUDES: ${{ needs.construeix.outputs.retingudes }}
+          ARTICLES: ${{ needs.construeix.outputs.articles }}
+          MORTS: ${{ needs.construeix.outputs.morts }}

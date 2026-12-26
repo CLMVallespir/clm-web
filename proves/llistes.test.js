@@ -3,9 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { construeix } = require('../eines/construeix');
+const { copiaProjecte } = require('./mostra/projecte');
 const { fitxesPobles } = require('../eines/portal');
 const { horariFr } = require('../eines/dates');
 const { talla } = require('../eines/text');
@@ -18,8 +18,7 @@ const acte = (id, mes = {}) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'Qu�
 const curs = (id, mes = {}) => acte(id, { capa: 'aprendre', titol: 'Classes de català a Ceret', data_inici: '2026-09-21', data_fi: '2027-06-15', periodicitat: 'dilluns, 18-19.30 h', ...mes });
 
 function web(elements, cercadors = true) {
-  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-llistes-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  const t = copiaProjecte();
   fs.mkdirSync(path.join(t, 'dades'));
   fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
   construeix({ arrel: t, sortida: path.join(t, '_site'), avui: AVUI, cercadors });
@@ -78,12 +77,6 @@ test('els noms corregits: català i francès a cada poble, adreça nova i la vel
   assert.deepStrictEqual([pobles['66094'].ca, pobles['66203'].ca, pobles['66203'].fr], ["La Torre d'Elna", 'Taulís', 'Taulis']); // tria del propietari
   assert.strictEqual(pobleDeNom('Osséja'), '66130');
   assert.strictEqual(proposaPoble("Una caminada a l'Albera"), ''); // la serra, no el poble
-  const llegeix = web([]);
-  const redireccions = JSON.parse(fs.readFileSync(path.join(ARREL, 'content', 'redireccions.json'), 'utf8'));
-  for (const [vella, nova] of Object.entries(redireccions).filter(([v]) => v.startsWith('/poble/'))) {
-    assert.ok(llegeix(`${vella.slice(1)}/index.html`).includes(`url=${nova}"`), vella);
-    assert.ok(llegeix(`${nova.slice(1)}index.html`).includes('<h1>'), nova);
-  }
 });
 
 test("la portada diu qui som, i robots.txt només hi és quan el web s'obre als cercadors", () => {
