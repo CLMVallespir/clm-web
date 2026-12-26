@@ -332,11 +332,19 @@
   - una adreça podia redirigir a qualsevol lloc, amb la clau de YouTube a la
     capçalera. Ara una redirecció és un error, i la font conserva el que tenia;
   - els cartells es podien baixar de qualsevol compte de Cloudinary: ara només del nostre;
-  - un acte a Llívia es perdia sencer: ara surt sense poble.
+  - un acte a Llívia es perdia sencer: ara surt sense poble;
+  - una pàgina de Ràdio Arrels o de GuiaCatNord feta expressament podia encallar la
+    lectura: les expressions ja no tornen enrere, i una pàgina de Ràdio Arrels de més
+    de 500 kB no es llegeix (la més grossa en fa 50).
   Pòdcasts: es deixa d'acumular (D-16) i de llegir `/podcasts`. Només «Memòria» (les 5
   primeres pàgines) i les tres sèries (D-42): un programa que no és a la llista s'aparta,
   i el que Ràdio Arrels esborra desapareix. Amb les dades del dia no es perd res; més
-  endavant, cada episodi nou de «Memòria» en farà sortir el més antic dels 50.
+  endavant, cada episodi nou de «Memòria» en farà sortir el més antic dels 50. Si la
+  pàgina d'un programa canvia i no se n'entén cap capítol, la font falla i es queda
+  el d'ahir (S9): sense això, «Memòria» desapareixeria sense cap avís.
+  Límit acceptat: es mira que una imatge ho sigui i que no passi de 800 kB, però no
+  quants píxels fa. Una de feta expressament per una font assaltada podria alentir un
+  telèfon; no pot executar res. Llegir-ho demanaria més codi que el risc que treu.
   Un vídeo retirat de Singlantana ja no deixa el títol a la fitxa de l'artista.
 - **D-56 · 26/12.** El codi de l'OPLC es treu (escoles, noms i gentilicis): no s'havia
   publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a

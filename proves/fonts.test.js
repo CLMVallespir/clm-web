@@ -216,13 +216,18 @@ test('D-42: les sèries de pobles es llegeixen senceres, amb l\'àudio', async (
   const original = global.fetch;
   global.fetch = async (url) => { llegides.push(url); return new Response(url.endsWith('/podcast/2/x-y') ? `<iframe src="https://open.spotify.com/embed/episode/${id}?x"></iframe>`
     : url.includes('/programa/vilatges-del-conflent') ? '<img src="img/350/350/4784/force" alt="x">' + fila(2, 'Vilatges del Conflent', 'Escaró amb Nom')
-      : url.includes('/programa/memoria') ? fila(1, 'Memòria', 'Memòria 239: Nom Cognom') : ''); };
+      : url.includes('/programa/memoria') ? memoria
+        : url.includes('/programa/') ? fila(3, 'Rutes amb història', 'Calce') : ''); };
+  let memoria = fila(1, 'Memòria', 'Memòria 239: Nom Cognom');
   try {
     const r = await radioarrels.llegeixPodcasts({ avui: '2026-12-23' });
-    assert.deepStrictEqual(r.map((e) => [e.id, e.poble]), [['radioarrels:podcast-1', undefined], ['radioarrels:podcast-2', '66068']]);
+    assert.deepStrictEqual(r.slice(0, 2).map((e) => [e.id, e.poble]), [['radioarrels:podcast-1', undefined], ['radioarrels:podcast-2', '66068']]);
     assert.strictEqual(r[1].audio, `https://open.spotify.com/embed/episode/${id}`);
     assert.strictEqual(r[1].imatge_font, 'https://www.radioarrels.cat/img/350/350/4784/force');
     assert.ok(!llegides.some((u) => u.includes('/podcast/1/'))); // S11: el reproductor de «Memòria» ensenyaria el nom
+    // S9: si la pàgina d'un programa canvia i no se n'entén res, es queden les dades d'ahir. Sense l'error, «Memòria» desapareixeria sense que ningú ho sabés.
+    memoria = '<html>una pàgina nova</html>';
+    await assert.rejects(radioarrels.llegeixPodcasts({ avui: '2026-12-23' }), /cap capítol a \/programa\/memoria/);
   } finally { global.fetch = original; }
 });
 
@@ -242,6 +247,19 @@ test('D-41: els territoris que marca la redacció de Ràdio Arrels', () => {
   assert.deepStrictEqual(radioarrels.situa(situat, []), situat);
   const alTitol = { ...e, titol: 'Festa a Toluges', poble: '66213', poble_estat: 'proposat' };
   assert.deepStrictEqual(radioarrels.situa(alTitol, ['Perpinyà']), alTitol);
+});
+
+test('S8: una pàgina feta per encallar la lectura es llegeix de seguida', () => {
+  const omple = (tros) => tros.repeat(Math.ceil(4e5 / tros.length));
+  const item = (cos) => `<rss><item><link>https://www.radioarrels.cat/noticia/1/x</link>${cos}</item>`;
+  const inici = Date.now(); // amb les expressions d'abans, trigava més de 30 segons
+  radioarrels.interpretaRss('<rss>' + omple('<item>'));
+  radioarrels.interpretaRss(item(omple('<title>')));
+  radioarrels.interpretaRss(item('<description>' + omple('<a ') + '</description>'));
+  radioarrels.audioDeLaNoticia(omple('<iframe '));
+  radioarrels.territorisDeLaNoticia(omple("<a href='/noticies/territori/"));
+  assert.throws(() => guiacatnord.interpreta(omple('<div ')), /la pàgina ha canviat/);
+  assert.ok(Date.now() - inici < 2000, `ha trigat ${Date.now() - inici} ms`);
 });
 
 test('S8: una pàgina amb milers de notícies o de pòdcasts no dispara milers de lectures', () => {

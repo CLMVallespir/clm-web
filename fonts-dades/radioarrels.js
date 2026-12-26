@@ -32,6 +32,7 @@ const PAGINES_MEMORIA = 5;           // 10 pòdcasts per pàgina
 const SERIES = ['vilatges-del-conflent', 'pobles-abandonats-del-conflent', 'rutes-amb-historia'];
 const MAX_PAGINES_SERIE = 8;
 const MAX_PER_PAGINA = 60;           // en porten 30 com a molt: si en surten més, no ens en fiem (S8)
+const MIDA_PAGINA = 500 * 1024;      // en fan 50 kB: una de molt més grossa trigaria massa a llegir-se (S8)
 const EL_SOLER = '66195';            // 1 carrer Léon Blum (radioarrels.cat/contacte)
 const PRADA = '66149';               // d'on treballa el corresponsal del Conflent
 const MEMORIA_AMB_NOMS = false;      // S11: passa a true només amb l'acord escrit de Ràdio Arrels
@@ -45,8 +46,8 @@ function dataRss(text) {
 }
 
 const dins = (bloc, etiqueta) => {
-  const m = bloc.match(new RegExp(`<${etiqueta}>([\\s\\S]*?)</${etiqueta}>`));
-  return m ? m[1].replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '') : '';
+  const [text] = (bloc.split(`<${etiqueta}>`)[1] || '').split(`</${etiqueta}>`);
+  return text.trim().replace(/^<!\[CDATA\[|\]\]>$/g, '');
 };
 
 const cuaAdreca = (url) => normalitza(String(url).replace(/^.*\/podcast\/\d+/, ''));
@@ -77,7 +78,7 @@ function amagaNoms(e) {
 function interpretaRss(xml) {
   if (!/<rss[\s>]/.test(xml)) throw new Error('Ràdio Arrels: el flux no és RSS');
   const elements = [];
-  for (const [, item] of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+  for (const item of xml.split('<item>').slice(1)) {
     const enllac = dins(item, 'link').trim();
     const num = (enllac.match(/^https:\/\/www\.radioarrels\.cat\/noticia\/(\d+)\//) || [])[1];
     if (!num) continue;
@@ -85,7 +86,7 @@ function interpretaRss(xml) {
     const descripcio = dins(item, 'description');
     const imatge = (descripcio.match(/<img src="(https:\/\/www\.radioarrels\.cat\/imgMini\/\d+\/\d+\/\d+)"/) || [])[1] || '';
     const titol = textPla(dins(item, 'title'), 200);
-    const text = textPla(descripcio.replace(/<a [^>]*>Continua llegint<\/a>/, ''), 600);
+    const text = textPla(descripcio.replace(/<a [^<>]*>Continua llegint<\/a>/, ''), 600);
     const poble = proposaPoble(titol, text);
     elements.push({
       id: 'radioarrels:noticia-' + num,
@@ -128,13 +129,13 @@ function interpretaPodcasts(html, avui) {
 
 /** La pàgina d'una notícia -> l'adreça del primer reportatge de ràdio a Spotify, o ''. */
 function audioDeLaNoticia(html) {
-  const id = (String(html).match(/<iframe[^>]+src="https:\/\/open\.spotify\.com\/embed\/episode\/([A-Za-z0-9]{22})[?"]/) || [])[1];
+  const id = (String(html).match(/<iframe[^<>]+src="https:\/\/open\.spotify\.com\/embed\/episode\/([A-Za-z0-9]{22})[?"]/) || [])[1];
   return id ? `https://open.spotify.com/embed/episode/${id}` : '';
 }
 
 /** Els territoris que la redacció marca a la notícia: ['Conflent', 'Prada']. */
 function territorisDeLaNoticia(html) {
-  return [...String(html).matchAll(/<a href=['"][^'"]*\/noticies\/territori\/[^'"]*['"]>([^<]+)<\/a>/g)].map((m) => textPla(m[1], 60));
+  return [...String(html).matchAll(/<a href=['"]https:\/\/www\.radioarrels\.cat\/noticies\/territori\/[^'"]*['"]>([^<]+)<\/a>/g)].map((m) => textPla(m[1], 60));
 }
 
 const COMARQUES = new Set([...COMARCA.values(), 'Cerdanya-Capcir', 'Fenolleda']);
@@ -159,10 +160,10 @@ function situa(e, territoris) {
 
 /** De cinc en cinc. Una pàgina que falla deixa la notícia sense àudio ni territoris, i prou. */
 async function llegeixNoticies() {
-  const noticies = interpretaRss(await baixaText(`${ARREL}/rss`));
+  const noticies = interpretaRss(await baixaText(`${ARREL}/rss`, { mida: MIDA_PAGINA }));
   for (let i = 0; i < noticies.length; i += 5) {
     await Promise.all(noticies.slice(i, i + 5).map(async (e, j) => {
-      const html = await baixaText(e.url, { temps: 10000 }).catch(() => '');
+      const html = await baixaText(e.url, { mida: MIDA_PAGINA, temps: 10000 }).catch(() => '');
       const audio = audioDeLaNoticia(html);
       noticies[i + j] = { ...situa(e, territorisDeLaNoticia(html)), ...(audio ? { audio } : {}) };
     }));
@@ -188,8 +189,9 @@ async function capitolsDe(slug, pagines, avui) {
   const capitols = new Map();
   let imatge = '';
   for (let p = 1; p <= pagines; p++) {
-    const html = await baixaText(`${ARREL}/programa/${slug}${p > 1 ? `/pagina/${p}` : ''}`);
+    const html = await baixaText(`${ARREL}/programa/${slug}${p > 1 ? `/pagina/${p}` : ''}`, { mida: MIDA_PAGINA });
     const nous = interpretaPodcasts(html, avui).filter((e) => !capitols.has(e.id));
+    if (!nous.length && p === 1) throw new Error(`Ràdio Arrels: cap capítol a /programa/${slug}, la pàgina ha canviat?`);
     if (!nous.length) break;
     imatge = imatge || (html.match(/<img src="(img\/350\/350\/\d+\/force)"/) || [])[1] || '';
     for (const e of nous) capitols.set(e.id, e);
@@ -202,7 +204,7 @@ async function llegeixSerie(slug, avui) {
   const { capitols: tots, imatge } = await capitolsDe(slug, MAX_PAGINES_SERIE, avui);
   for (let i = 0; i < tots.length; i += 5) {
     await Promise.all(tots.slice(i, i + 5).map(async (e, j) => {
-      const html = await baixaText(e.url, { temps: 10000 }).catch(() => '');
+      const html = await baixaText(e.url, { mida: MIDA_PAGINA, temps: 10000 }).catch(() => '');
       const audio = audioDeLaNoticia(html);
       tots[i + j] = { ...situaCapitol(e, html), ...(audio ? { audio } : {}), ...(imatge ? { imatge_font: `${ARREL}/${imatge}` } : {}) };
     }));

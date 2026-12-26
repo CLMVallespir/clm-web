@@ -27,7 +27,7 @@ const classe = (bloc, nom) => {
 function interpreta(html) {
   const elements = [];
   // Cada marcador va fins al marcador següent o fins a la fila de llista següent.
-  for (const m of html.matchAll(/<div[^>]*data-markerlat="[^"]*"[^>]*>/g)) {
+  for (const m of html.matchAll(/<div[^<>]*data-markerlat="[^"]*"[^<>]*>/g)) {
     const etiqueta = m[0];
     const resta = html.slice(m.index + etiqueta.length, m.index + etiqueta.length + 4000);
     const fi = resta.search(/data-markerlat=|class="row elemento/);
