@@ -38,7 +38,7 @@ function urlSegura(adreca) {
 /** Una imatge només pot ser un fitxer del mateix web, dins de /img/. */
 function imatgeSegura(adreca) {
   const u = String(adreca == null ? '' : adreca).trim();
-  return /^\/img\/[A-Za-z0-9/_.\-]+\.(jpg|jpeg|png|webp|svg)$/i.test(u) && !u.includes('..') ? u : '';
+  return /^\/img\/[A-Za-z0-9/_.\-]+\.(jpg|jpeg|png|webp)$/i.test(u) && !u.includes('..') ? u : '';
 }
 
 /** Escurça un text sense partir cap paraula. */

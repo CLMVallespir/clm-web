@@ -33,6 +33,9 @@ const TRAMPES = {
   'credencials guardades': ['persist-credentials: false', 'persist-credentials: true'],
   'un segon checkout sense dir-ho': ['      - name: Construeix el web\n', '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n      - name: Construeix el web\n'],
   'codi de fora amb drets': ['  workflow_dispatch:\n', '  workflow_dispatch:\n  pull_request_target:\n'],
+  'un disparador que obre qualsevol': ['  workflow_dispatch:\n', '  workflow_dispatch:\n  issue_comment:\n'],
+  'un contenidor de fora': ['    runs-on: ubuntu-latest\n', '    runs-on: ubuntu-latest\n    container: dolent/imatge:latest\n'],
+  'els disparadors en una línia': [/\non:\n[^]*?\n\n/, '\non: [push, issue_comment]\n\n'],
   'codi de fora, en dos temps': ['  workflow_dispatch:\n', '  workflow_dispatch:\n  workflow_run:\n'],
 };
 for (const [nom, [de, a]] of Object.entries(TRAMPES)) {

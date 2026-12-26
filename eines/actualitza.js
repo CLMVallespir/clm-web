@@ -19,26 +19,23 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { FONTS, TOPONIMIA } = require('../fonts-dades');
+const { FONTS } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
 const { obrePorta } = require('./porta');
 const { problemes } = require('./salut');
-const { informa } = require('./informa');
+const { informa, perAlRegistre } = require('./informa');
 const { suma } = require('./dates');
 const calendari = require('../web/calendari.js');
 
 const ARREL = path.join(__dirname, '..');
 
-// Les fonts que no es publiquen de moment: «espera: true» a fonts-dades/index.js.
-const EN_ESPERA = [...FONTS, TOPONIMIA].filter((f) => f.espera).map((f) => f.nom);
-
 const llegeixJson = (f, perDefecte) => {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return perDefecte; }
 };
 
-/** Un avís de GitHub: una sola línia, vingui d'on vingui el text. */
-const avisa = (titol, text) => console.log(`::warning title=${titol}::${String(text).replace(/\s+/g, ' ')}`);
+/** Un avís de GitHub. */
+const avisa = (titol, text) => console.log(`::warning title=${titol}::${perAlRegistre(text)}`);
 
 /** L'estat d'una font després d'una lectura; oblida si abans era en espera o retinguda. */
 function nouEstat(anterior, canvis) {
@@ -62,7 +59,7 @@ function passats(coneguts, avui, fontsEnEspera) {
 
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
-async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = calendari.avui(), toponimia = TOPONIMIA.llegeix, baixaImatge, darrerCanvi } = {}) {
+async function actualitza({ arrel = ARREL, fonts = FONTS, avui = calendari.avui(), baixaImatge, darrerCanvi } = {}) {
   const dades = path.join(arrel, 'dades');
   fs.mkdirSync(dades, { recursive: true });
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
@@ -79,7 +76,7 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
 
   for (const font of fonts) {
     const fitxer = path.join(dades, `${font.nom}.json`);
-    if (enEspera.includes(font.nom)) {
+    if (font.espera) {
       fs.rmSync(fitxer, { force: true });
       estat[font.nom] = { en_espera: true };
       continue;
@@ -101,20 +98,6 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
     tots.push(...r.elements);
   }
 
-  // Noms i gentilicis de cada poble (OPLC), amb la mateixa regla S9.
-  if (enEspera.includes('toponimia')) {
-    fs.rmSync(path.join(dades, 'toponimia.json'), { force: true });
-    estat.toponimia = { en_espera: true };
-  } else {
-    try {
-      desaJson(path.join(dades, 'toponimia.json'), await toponimia());
-      estat.toponimia = { darrera_lectura_bona: ara, error: '' };
-    } catch (e) {
-      estat.toponimia = nouEstat(estat.toponimia, { error: String(e.message).slice(0, 300), data_error: ara });
-      avisa('Font toponimia', String(e.message).slice(0, 300));
-    }
-  }
-
   const validats = tots.map((e) => {
     try {
       return aplicaValidacio(e, validacions);
@@ -125,12 +108,12 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
   });
   const amb = await posaMiniatures(validats, path.join(arrel, 'imatges'), baixaImatge);
   const anteriors = ['passats.json', 'elements.json'].flatMap((f) => porta.bons(llegeixJson(path.join(dades, f), { elements: [] }).elements));
-  const callades = fonts.filter((f) => enEspera.includes(f.nom)).map((f) => f.credit);
+  const callades = fonts.filter((f) => f.espera).map((f) => f.credit);
   desaJson(path.join(dades, 'passats.json'), { generat: ara, elements: passats([...anteriors, ...amb], avui, callades) });
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
   estat.retirats = { trobats: porta.retiratsTrobats() };
   desaJson(path.join(dades, 'estat.json'), estat);
-  const noms = [...fonts.map((f) => f.nom), 'toponimia'];
+  const noms = fonts.map((f) => f.nom);
   return { elements: amb.length, estat, retingudes, informe: porta.informe(), salut: problemes({ avui, estat, noms, retingudes, oblit, darrerCanvi }) };
 }
 

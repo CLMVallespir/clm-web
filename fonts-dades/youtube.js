@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { baixaText, textPla } = require('./comu');
+const { baixaText, deJson, textPla } = require('./comu');
 const { normalitza, mencions, pobleDeNom, proposaPoble, pobleDEtiquetes } = require('../lloc/poble');
 const { estudis } = require('../lloc/estudis.json');
 
@@ -33,7 +33,7 @@ async function crida(cami, parametres, clau) {
   if (!clau) throw new Error('YouTube: falta la clau YOUTUBE_API_KEY');
   const qs = new URLSearchParams(parametres).toString();
   const text = await baixaText(`${API}/${cami}?${qs}`, { capcaleres: { 'X-Goog-Api-Key': clau } });
-  const dades = JSON.parse(text);
+  const dades = deJson(text, 'YouTube');
   if (dades.error) throw new Error(`YouTube: ${textPla(dades.error.message, 200)}`);
   return dades;
 }
@@ -181,7 +181,7 @@ function interpretaSinglantana(llistes) {
       capa: 'musica',
       font: 'Singlantana Sound',
       titol: llista.snippet.title,
-      descripcio_ca: `${visibles.length} ${visibles.length === 1 ? 'vídeo' : 'vídeos'} · ${visibles[0].title}`,
+      descripcio_ca: `${visibles.length} ${visibles.length === 1 ? 'vídeo' : 'vídeos'}`,
       url: `https://www.youtube.com/playlist?list=${llista.id}`,
       imatge_font: miniatura(visibles[0]),
       poble,
@@ -232,4 +232,4 @@ async function llegeixSinglantana({ clau = process.env.YOUTUBE_API_KEY } = {}) {
   return interpretaSinglantana(resultat);
 }
 
-module.exports = { llegeixTVallespir, llegeixSinglantana, interpretaTVallespir, interpretaSinglantana, llocTVallespir, llocSinglantana, llocCanco, llocEstudi };
+module.exports = { llegeixTVallespir, llegeixSinglantana, interpretaTVallespir, interpretaSinglantana, llocTVallespir, llocCanco };

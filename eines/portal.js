@@ -3,8 +3,7 @@
 //
 //   mapaSvg()            els 226 pobles com a camins SVG, dibuixats aquí una
 //                        sola vegada (cap tesela, cap biblioteca de mapes)
-//   dadesPortal(arrel)   pobles (nom català, francès, comarca, gentilicis) i
-//                        elements de dades/elements.json, sense els actes passats,
+//   dadesPortal(arrel)   pobles (nom català, francès, comarca) i elements de dades/elements.json, sense els actes passats,
 //                        i les capes i els grups de web/capes.json. A part,
 //                        «passats»: els actes que conserven la seva pàgina i prou
 //                        (D-45). Tot ha passat per eines/porta.js
@@ -42,17 +41,15 @@ function projeccio() {
 }
 
 /** Nom català, nom francès i comarca de cada poble. */
-function fitxesPobles(toponimia = {}) {
+function fitxesPobles() {
   const pobles = {};
   for (const [insee, comarca, , , noms] of MAPA_POBLES) {
     if (!CONTORNS[insee]) continue;
-    const t = toponimia[insee] || {};
     const c = CORREGITS[insee] || {};
     pobles[insee] = {
-      ca: c.ca || t.nom || noms[0],
+      ca: c.ca || noms[0],
       fr: c.fr || noms[1] || noms[0], // a la taula de «Què fas?», el segon nom és el francès
       co: comarca,
-      gent: t.gentilicis || '',
     };
   }
   return pobles;
@@ -92,8 +89,7 @@ const llegeixJson = (f, perDefecte) => {
 
 /** Tot el que la pàgina carrega: pobles amb el seu centre, i elements vigents. */
 function dadesPortal(arrel, avui = calendari.avui()) {
-  const toponimia = llegeixJson(path.join(arrel, 'dades', 'toponimia.json'), {});
-  const pobles = fitxesPobles(toponimia);
+  const pobles = fitxesPobles();
   const { svg, centres } = mapaSvg(pobles);
   for (const [insee, c] of Object.entries(centres)) if (pobles[insee]) pobles[insee].c = c;
   const desats = (fitxer) => llegeixJson(path.join(arrel, 'dades', fitxer), {}).elements || [];
@@ -111,4 +107,4 @@ function dadesPortal(arrel, avui = calendari.avui()) {
   return { svg, passats, json: { generat: avui, grups: GRUPS, capes: CAPES, pobles, elements } };
 }
 
-module.exports = { dadesPortal, mapaSvg, fitxesPobles };
+module.exports = { dadesPortal, fitxesPobles };

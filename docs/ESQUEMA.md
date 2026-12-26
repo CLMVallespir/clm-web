@@ -16,7 +16,7 @@ la porta (més avall).
 | `periodicitat` | text pla | no | `dimarts, 18.30-20 h` |
 | `categoria` | text pla | no | `Taller` |
 | `lloc` | text pla (sala, adreça) | no | `Halle polyvalente` |
-| `organitza` | text pla: l'entitat que ho organitza, mai una persona (S11) | no | `Aire Nou de Bao` |
+| `organitza` | text pla: l'entitat que ho organitza. Un tractament (Monsieur, Senyora…), un correu o un telèfon el buiden (S11); un nom i cognom sols no es poden distingir d'una entitat | no | `Aire Nou de Bao` |
 | `descripcio_ca`, `descripcio_fr` | text pla, màx. 600 caràcters | no | |
 | `url` | adreça `https:` (S7) | no | |
 | `audio` | reproductor de Spotify, `https://open.spotify.com/embed/episode/<id>`; cap altra adreça no passa (D-40) | no | |
@@ -48,7 +48,7 @@ el que era desat d'altres nits (D-47).
   fiem: n'arriba menys de la meitat del que teníem i encara no s'ha acabat (a
   partir de 10 elements), o no n'hi ha cap de bo. Es publica el que ja teníem. En
   el primer cas, tres nits com a màxim; després val la llista nova.
-- **Fallada**: una font que no contesta o que torna buida. Es publica el que ja
+- **Fallada**: una font que no contesta, que torna buida o que porta més de 1.500 elements (D-55). Es publica el que ja
   teníem, els dies que calgui, amb un avís (S9).
 - **Retirat**: un id de `lloc/retirats.json`, el d'ara o un d'`abans`. No surt mai, ni
   es diu (S11).
@@ -95,7 +95,6 @@ a `dades/elements.json` ni al web.
 ## On queden les dades
 
 `node eines/actualitza.js` escriu `dades/<font>.json` (una per font),
-`dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC; en espera, D-22),
 `dades/elements.json` (la llista única per al portal), `dades/passats.json` (els
 actes i cursos acabats fa menys d'un any, sense `imatge`, D-45) i `dades/estat.json`
 (última lectura bona, error i nombre d'apartats de cada font, des de quin dia és

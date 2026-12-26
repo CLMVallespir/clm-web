@@ -187,7 +187,6 @@ function paginaPoble(insee, dades, avui, ambActes) {
   <p class="comarca">${escapa(p.co)}</p>
   <h1>${escapa(p.ca)}</h1>
   ${p.fr !== p.ca ? fr(p.fr) : ''}
-  ${p.gent ? `<p class="gentilici"><b>Gentilici · </b>${escapa(p.gent)}</p>` : ''}
 </section>
 <div class="contingut-ample poble-seccions">
 ${seccions.map((s) => `<section class="bloc-fitxa"><h2>${escapa(s.titol)}</h2><p class="s">${escapa(s.subtitol)}</p>

@@ -21,7 +21,7 @@ que «Què fas?» (`CLMVallespir/agenda-catalogne-nord`).
 ```
 fonts (lectura sola)                       UNA SOLA ACTION, cada nit            GitHub Pages
   Què fas? events.json ─┐                  .github/workflows/actualitza.yml
-  OPLC (en espera)      ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
+                        ├──► fonts-dades/ ──► lloc/ ──► imatges/ ──► eines/construeix.js ──► web estàtic (clm.cat)
   GuiaCatNord           │    un mòdul        poble      miniatures    proves verdes                 │
   Ràdio Arrels          │    per font        validat    locals        o no es publica               ▼
   API YouTube ──────────┘    (clau = secret GitHub)                                          visitants, sense
@@ -59,7 +59,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
   error. Tot el que entra al web, llegit avui o desat, passa per **la porta**
   (`eines/porta.js`, D-47): un element que no compleix `docs/ESQUEMA.md`
   s'aparta i la resta es publica. Una font que falla, o que es queda sense mig
-  contingut, conserva les últimes dades bones (S9).
+  contingut, conserva les últimes dades bones (S9). Una que s'infla de cop, també (D-55).
 - Un article del blog mal fet també s'aparta, i la resta es publica (D-50).
 - Què s'aparta i per què surt al resum de cada execució, que és públic: només
   l'id i el motiu, mai un text de la font (S11).
@@ -77,7 +77,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 
 | Carpeta | Paper |
 | --- | --- |
-| `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `oplc.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
+| `fonts-dades/` | `index.js`, la fitxa de cada font (espera, crèdit, imatges); un mòdul per font: `quefas.js`, `guiacatnord.js`, `radioarrels.js`, `youtube.js` |
 | `lloc/` | taula de pobles, mots exclosos, llocs de fora (`fora.json`), estudis (`estudis.json`), `validacions.json`, noms corregits (`noms.json`, D-46), continguts retirats per sempre (`retirats.json`, S11), assignació de poble (D-41, D-42) |
 | `imatges/` | miniatures generades a la construcció |
 | `web/` | la portada és el portal (`pagines/inici.html`, `portal-regles.js`: què es mostra, `calendari.js`: quan s'acaba un acte (D-53), `portal.js`: com es dibuixa, `previa.js`: la finestra d'un contingut, `capes.json`: les capes); els projectes i l'associació, a `pagines/`; `pagines.json`: pàgines i menú |
