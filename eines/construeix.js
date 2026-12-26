@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // CONSTRUEIX — fa el web estàtic a partir de web/ i content/
 //
-//   node eines/construeix.js            -> escriu el web a _site/
+//   node eines/construeix.js              -> escriu el web a _site/
+//   node eines/construeix.js --estricte   -> i falla si ha apartat cap article
 //
 // Què fa, per ordre:
 //   1. llegeix els articles de content/blog/*.md i en comprova els camps;
@@ -12,8 +13,8 @@
 //   5. pinta les pàgines vives: un acte, un poble, la setmana (pagines-vives.js)
 //      i, si el web és obert als cercadors, el sitemap i robots.txt
 //   6. copia estil, scripts, tipus de lletra i imatges
-// Si un article té un error, s'atura i diu quin fitxer i quin camp: no es
-// publica mai un web a mitges.
+// Un article amb un error s'aparta, es diu quin fitxer i quin camp, i la resta es
+// publica (D-50). Un error a web/ o a content/*.json sí que atura la construcció.
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -31,6 +32,7 @@ const vives = require('./pagines-vives');
 const portada = require('./portada');
 const { llistes } = require('./llistes');
 const { identitat } = require('./identitat');
+const { informa } = require('./informa');
 const { menuDalt, menuSeccio, menuPeu } = require('./menu');
 
 const ARREL = path.join(__dirname, '..');
@@ -38,7 +40,7 @@ const ARREL = path.join(__dirname, '..');
 // --- 1. Articles ------------------------------------------------------------
 
 function llegeixArticles(carpeta) {
-  const errors = [];
+  const apartats = [];
   const articles = [];
   for (const nom of fs.readdirSync(carpeta).filter((f) => f.endsWith('.md')).sort()) {
     // L'adreça de l'article surt del nom del fitxer, sense accents ni espais.
@@ -65,12 +67,12 @@ function llegeixArticles(carpeta) {
         html: markdownAHtml(cos),
       });
     } catch (e) {
-      errors.push(e.message);
+      apartats.push(e.message);
     }
   }
-  if (errors.length) throw new Error('Articles amb errors:\n  - ' + errors.join('\n  - '));
   // Més recent primer; el mateix dia, el català abans que el francès.
-  return articles.sort((a, b) => (a.data !== b.data ? (a.data < b.data ? 1 : -1) : (a.llengua === 'ca' ? -1 : 0) - (b.llengua === 'ca' ? -1 : 0)));
+  articles.sort((a, b) => (a.data !== b.data ? (a.data < b.data ? 1 : -1) : (a.llengua === 'ca' ? -1 : 0) - (b.llengua === 'ca' ? -1 : 0)));
+  return { articles, apartats };
 }
 
 // --- Peces de pàgina ----------------------------------------------------------
@@ -135,7 +137,8 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     if (!pagines.some((p) => p.ruta === pagina)) throw new Error(`web/pagines.json: el menú porta a ${pagina}, que no és cap pàgina`);
   }
   // Es comproven tots; només es pinten els que ja han arribat a la seva data.
-  const articles = llegeixArticles(path.join(arrel, 'content', 'blog')).filter((a) => a.data <= avui);
+  const { articles: tots, apartats } = llegeixArticles(path.join(arrel, 'content', 'blog'));
+  const articles = tots.filter((a) => a.data <= avui);
   const redireccions = JSON.parse(fs.readFileSync(path.join(arrel, 'content', 'redireccions.json'), 'utf8'));
 
   if (path.basename(sortida) !== '_site') throw new Error('La carpeta de sortida ha de dir-se _site');
@@ -228,13 +231,15 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   if (usades.size) fs.mkdirSync(path.join(sortida, 'imatges'), { recursive: true });
   for (const im of usades) fs.copyFileSync(path.join(arrel, im), path.join(sortida, im));
 
-  return { vives: fetes.length, pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length, elements: portal.json.elements.length };
+  return { vives: fetes.length, pagines: pagines.length, articles: articles.length, redireccions: Object.keys(redireccions).length, elements: portal.json.elements.length, apartats };
 }
 
 if (require.main === module) {
   try {
     const r = construeix();
     console.log(`Fet: ${r.pagines} pàgines, ${r.vives} pàgines vives, ${r.articles} articles, ${r.redireccions} redireccions, ${r.elements} elements al portal -> _site/`);
+    informa('articles', 'Articles apartats: no surten al web fins que es corregeixin', r.apartats);
+    if (r.apartats.length && process.argv.includes('--estricte')) process.exit(1);
   } catch (e) {
     console.error(e.message);
     process.exit(1);

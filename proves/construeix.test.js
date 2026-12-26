@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { construeix, dataLlegible } = require('../eines/construeix');
 const { revisa } = require('../eines/revisa-web');
+const { informa } = require('../eines/informa');
 const { copiaProjecte } = require('./mostra/projecte');
 
 const tmp = copiaProjecte();
@@ -21,9 +22,9 @@ test('es fan totes les pàgines', () => {
 });
 
 test('S5, S7: el web construït passa la revisió, i cada enllaç i cada imatge existeixen', () => {
-  const { pagines, errors, avisos } = revisa(sortida);
+  const { pagines, errors, morts, avisos } = revisa(sortida);
   assert.ok(pagines > 230); // una per poble, i les altres
-  assert.deepStrictEqual([errors, avisos], [[], []]);
+  assert.deepStrictEqual([errors, morts, avisos], [[], [], []]);
 });
 
 const TRAMPES = {
@@ -45,15 +46,17 @@ function revisaAmb(canvia) {
 }
 for (const [motiu, canvia] of Object.entries(TRAMPES)) {
   test(`la revisió del web ho veu: ${motiu}`, () => {
-    const { errors } = revisaAmb(canvia);
-    assert.strictEqual(errors.length, 1, errors.join('\n'));
-    assert.ok(errors[0].startsWith('qui-sem/index.html') && errors[0].includes(motiu), errors[0]);
+    const { errors, morts } = revisaAmb(canvia);
+    const vistos = [...errors, ...morts];
+    assert.strictEqual(vistos.length, 1, vistos.join('\n'));
+    assert.strictEqual(morts.length, /mort|imatge/.test(motiu) ? 1 : 0); // només S5 i S7 aturen la nit
+    assert.ok(vistos[0].startsWith('qui-sem/index.html') && vistos[0].includes(motiu), vistos[0]);
   });
 }
 
 test('un enllaç cap a un acte que ja no hi és s\'avisa i no atura res', () => {
-  const { errors, avisos } = revisaAmb((h) => h.replace('</main>', '<a href="/acte/ja-no-hi-es/">x</a></main>'));
-  assert.deepStrictEqual([errors, avisos], [[], ['qui-sem/index.html: enllaç mort, /acte/ja-no-hi-es/']]);
+  const { errors, morts, avisos } = revisaAmb((h) => h.replace('</main>', '<a href="/acte/ja-no-hi-es/">x</a></main>'));
+  assert.deepStrictEqual([errors, morts, avisos], [[], [], ['qui-sem/index.html: enllaç mort, /acte/ja-no-hi-es/']]);
 });
 
 test('els errors coneguts del web Framer no tornen a les pàgines nostres', () => {
@@ -79,12 +82,35 @@ test('dates en català i en francès', () => {
   assert.strictEqual(dataLlegible('2026-03-17', 'fr'), '17 mars 2026');
 });
 
-test('un article mal fet atura la construcció i diu quin és', () => {
+test('un article mal fet s\'aparta, es diu quin és i la resta es publica (D-50)', () => {
   const t = copiaProjecte();
-  fs.writeFileSync(path.join(t, 'content', 'blog', 'trampa.md'), '---\ntitol: "<script>x</script>"\nautor: "X"\ndata: 12/06/2026\n---\nText');
-  assert.throws(() => construeix({ arrel: t, sortida: path.join(t, '_site') }), /trampa\.md: la data/);
-  fs.writeFileSync(path.join(t, 'content', 'blog', 'trampa.md'), '---\ntitol: "T"\nautor: "X"\ndata: 2026-06-12\noriginal: "javascript:alert(1)"\n---\nText');
-  assert.throws(() => construeix({ arrel: t, sortida: path.join(t, '_site') }), /trampa\.md: l'enllaç original/);
+  const s = path.join(t, '_site');
+  const dolents = {
+    'a-data.md': ['---\ntitol: "T"\nautor: "X"\ndata: 12/06/2026\n---\nText', /^a-data\.md: la data/],
+    'b-enllac.md': ['---\ntitol: "T"\nautor: "X"\ndata: 2026-06-12\noriginal: "javascript:alert(1)"\n---\nText', /^b-enllac\.md: l'enllaç original/],
+    'c-ratlles.md': ['---\ntitol: "T"\nresum: Un resum\n  en dues ratlles\nautor: "X"\ndata: 2026-06-12\n---\nText', /^c-ratlles\.md: línia 4/],
+    'd-buit.md': ['', /^d-buit\.md: falta el bloc/],
+  };
+  for (const [nom, [text]] of Object.entries(dolents)) fs.writeFileSync(path.join(t, 'content', 'blog', nom), text);
+  const r = construeix({ arrel: t, sortida: s });
+  assert.strictEqual(r.articles, 3);
+  assert.strictEqual(r.apartats.length, 4);
+  Object.values(dolents).forEach(([, motiu], i) => assert.match(r.apartats[i], motiu));
+  assert.ok(fs.existsSync(path.join(s, 'blog', 'article-de-mostra', 'index.html')));
+  assert.ok(!fs.existsSync(path.join(s, 'blog', 'a-data')));
+  assert.deepStrictEqual(revisa(s).errors.concat(revisa(s).morts), []);
+});
+
+test('l\'avís surt al resum en una sola línia, sense res que GitHub pugui executar', () => {
+  const t = copiaProjecte();
+  const env = { GITHUB_STEP_SUMMARY: path.join(t, 'resum'), GITHUB_OUTPUT: path.join(t, 'sortida') };
+  const { log } = console;
+  console.log = () => {};
+  try { informa('articles', 'Apartats', ['x.md: <img src=x>\n::error::[a](b)'], env); informa('morts', 'Morts', [], env); } finally { console.log = log; }
+  assert.strictEqual(fs.readFileSync(env.GITHUB_OUTPUT, 'utf8'), 'articles=1\n');
+  const linies = fs.readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8').trim().split('\n');
+  assert.strictEqual(linies.length, 3);
+  assert.ok(linies[2].startsWith('- x.md') && !/[<>[\]]/.test(linies[2]), linies[2]);
 });
 
 test('S6: un títol amb HTML surt com a text', () => {

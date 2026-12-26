@@ -1,7 +1,8 @@
 # A cada pull request: les mateixes proves que cada nit, abans de fusionar.
 # No llegeix cap font, no fa servir cap secret i no publica res (S1, S3).
 # Els articles i les pàgines es revisen sense les dades del dia: un enllaç cap a
-# un acte hi surt com a avís, no com a error.
+# un acte hi surt com a avís, no com a error. Amb --estricte, un article apartat o
+# un enllaç mort fan fallar la prova: aquí encara no hi ha res publicat (D-50).
 name: Proves
 
 on:
@@ -34,7 +35,7 @@ jobs:
         run: node --test
 
       - name: Construeix el web, amb els articles de debò
-        run: node eines/construeix.js
+        run: node eines/construeix.js --estricte
 
       - name: Revisa el web construït
-        run: node eines/revisa-web.js
+        run: node eines/revisa-web.js --estricte

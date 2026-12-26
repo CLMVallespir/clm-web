@@ -1,13 +1,17 @@
 // ---------------------------------------------------------------------------
 // REVISA-WEB — mira el web ja construït com ho faria un visitant
 //
-//   node eines/revisa-web.js            -> revisa _site/, després de construeix.js
+//   node eines/revisa-web.js              -> revisa _site/, després de construeix.js
+//   node eines/revisa-web.js --estricte   -> i falla també per un enllaç mort
 //
 // Les proves (proves/) jutgen el codi amb articles de mostra; això jutja el web
 // de debò, amb els articles i les dades del dia (D-49):
 //   S5  cada pàgina porta la política de contingut i no carrega res de fora
 //   S7  cada enllaç és https:, del web o el correu de contacte
 //       cada imatge i cada pàgina citades existeixen
+// Els dos criteris de seguretat (S5, S7) aturen sempre la publicació. Un enllaç o
+// una imatge que no hi són, només a la pull request; a la nit es publica i s'avisa
+// (D-50).
 // Un enllaç mort cap a un acte només s'avisa: les pàgines dels actes venen de
 // les fonts i un dia desapareixen, i això no ha d'aturar cap publicació.
 // ---------------------------------------------------------------------------
@@ -16,9 +20,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { informa } = require('./informa');
 
 function revisa(sortida) {
   const errors = [];
+  const morts = [];
   const avisos = [];
   const pagines = fs.readdirSync(sortida, { recursive: true }).filter((f) => f.endsWith('.html'));
   for (const f of pagines) {
@@ -36,14 +42,14 @@ function revisa(sortida) {
       if (!/^(https:\/\/|\/(?!\/)|#|mailto:contacte@clm\.cat$)/.test(href)) errors.push(`${f}: enllaç no permès, ${href} (S7)`);
     }
     for (const src of troba(/src="(\/img\/[^"]+)"/g)) {
-      if (!fs.existsSync(path.join(sortida, src))) errors.push(`${f}: falta la imatge ${src}`);
+      if (!fs.existsSync(path.join(sortida, src))) morts.push(`${f}: falta la imatge ${src}`);
     }
     for (const href of troba(/<a [^>]*href="(\/(?!\/)[^"#]*)/g)) {
       if (existeix(sortida, href)) continue;
-      (href.startsWith('/acte/') ? avisos : errors).push(`${f}: enllaç mort, ${href}`);
+      (href.startsWith('/acte/') ? avisos : morts).push(`${f}: enllaç mort, ${href}`);
     }
   }
-  return { pagines: pagines.length, errors, avisos };
+  return { pagines: pagines.length, errors, morts, avisos };
 }
 
 function existeix(sortida, href) {
@@ -53,10 +59,12 @@ function existeix(sortida, href) {
 }
 
 if (require.main === module) {
-  const { pagines, errors, avisos } = revisa(path.join(__dirname, '..', '_site'));
+  const { pagines, errors, morts, avisos } = revisa(path.join(__dirname, '..', '_site'));
   for (const a of avisos) console.log(`Avís: ${a}`);
+  informa('morts', 'Enllaços morts i imatges que falten', morts);
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-  console.log(`Web revisat: ${pagines} pàgines, cap error.`);
+  if (morts.length && process.argv.includes('--estricte')) process.exit(1);
+  console.log(`Web revisat: ${pagines} pàgines, ${morts.length} enllaços morts o imatges que falten.`);
 }
 
 module.exports = { revisa };

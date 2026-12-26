@@ -60,6 +60,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
   (`eines/porta.js`, D-47): un element que no compleix `docs/ESQUEMA.md`
   s'aparta i la resta es publica. Una font que falla, o que es queda sense mig
   contingut, conserva les últimes dades bones (S9).
+- Un article del blog mal fet també s'aparta, i la resta es publica (D-50).
 - Què s'aparta i per què surt al resum de cada execució, que és públic: només
   l'id i el motiu, mai un text de la font (S11).
 - Tot text que ve d'una font es pinta com a text (S6). Un enllaç només si és
@@ -81,7 +82,7 @@ Pages CMS ──► content/blog/*.md ──► mateixa construcció
 | `imatges/` | miniatures generades a la construcció |
 | `web/` | la portada és el portal (`pagines/inici.html`, `portal-regles.js`: què es mostra, `portal.js`: com es dibuixa, `previa.js`: la finestra d'un contingut, `capes.json`: les capes); els projectes i l'associació, a `pagines/`; `pagines.json`: pàgines i menú |
 | `content/` | `blog/`: articles en Markdown (els escriu Pages CMS); `setmana.json`: l'edició de la setmana (`docs/ESQUEMA.md`) |
-| `eines/` | `adreca.js` (on es publica: `viu.clm.cat`, D-28), `porta.js` (què entra al web: D-47), `construeix.js`, `portada.js` (el que hi ha sota el mapa), `menu.js`, `llistes.js` (pobles, activitats i cursos: D-44), `identitat.js` (qui som, per als cercadors), `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `revisa-web.js` (mira el web ja construït: D-49), `verifica-*.js` |
+| `eines/` | `adreca.js` (on es publica: `viu.clm.cat`, D-28), `porta.js` (què entra al web: D-47), `construeix.js`, `portada.js` (el que hi ha sota el mapa), `menu.js`, `llistes.js` (pobles, activitats i cursos: D-44), `identitat.js` (qui som, per als cercadors), `pagines-vives.js` (acte, poble, setmana: D-27), `setmana.js` (què hi surt), `kit-setmana.js` (textos i cartells per difondre-la; no publica res), `revisa-web.js` (mira el web ja construït: D-49), `informa.js` (els avisos que no aturen res: D-50), `verifica-*.js` |
 | `proves/` | un fitxer per mòdul, amb dades trampa; `mostra/`: els articles que fan servir, mai els de debò (D-49) |
 | `docs/` | `SEGURETAT.md`, `ESQUEMA.md`, `PASSOS-PROPIETARI.md`, `CAPTURES.md` |
 
