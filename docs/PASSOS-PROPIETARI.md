@@ -77,6 +77,16 @@ Repositori → *Settings* → *Advanced Security* (abans *Code security*):
 activa *Secret Protection* i *Push protection*. Captura de les dues
 caselles actives.
 
+## L'alarma de les nits (D-52)
+
+**Prova-la una vegada.** Repositori → *Actions* → *Actualitza i publica* → *Run
+workflow* → marca «Prova l'alarma» → *Run workflow*. En uns dos minuts el web es
+publica com sempre, l'execució surt en vermell i t'ha d'arribar un correu de GitHub.
+Si no arriba: foto → *Settings* → *Notifications* → *Actions*, i activa *Email*.
+
+**Si un dia arriba de debò**, el web continua publicat. Obre l'enllaç del correu i,
+al resum de l'execució, llegeix «Cal que algú ho miri».
+
 ## Cada setembre · Els cursos de català
 
 La llista de pobles i horaris es fa sola amb el que publica «Què fas?». Els preus,
