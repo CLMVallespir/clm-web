@@ -7,8 +7,8 @@
 // -> aplica lloc/validacions.json. La porta aparta els elements dolents i, si la
 // font falla o es queda sense mig contingut, retorna els de l'última lectura bona:
 // la publicació continua (S9). Què ha passat queda a dades/estat.json i a la
-// pàgina de la nit a GitHub; si s'ha retingut una font, la nit surt en vermell
-// després de publicar (job «avisa»), i GitHub ho diu per correu.
+// pàgina de la nit a GitHub; si algú ho ha de mirar (eines/salut.js), la nit surt
+// en vermell després de publicar (job «avisa»), i GitHub ho diu per correu.
 // Al final: miniatures locals (eines/imatges.js) i dades/elements.json, la
 // llista única que farà servir el portal; i dades/passats.json, els actes ja
 // acabats, perquè l'adreça que algú va compartir no digui «no existeix» (D-45).
@@ -18,10 +18,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { FONTS, TOPONIMIA } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
 const { obrePorta } = require('./porta');
+const { problemes } = require('./salut');
+const { informa } = require('./informa');
 const { suma, dataFinal } = require('./dates');
 
 const ARREL = path.join(__dirname, '..');
@@ -58,11 +61,12 @@ function passats(coneguts, avui, fontsEnEspera) {
 
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');
 
-async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = TOPONIMIA.llegeix, baixaImatge } = {}) {
+async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, avui = new Date().toISOString().slice(0, 10), toponimia = TOPONIMIA.llegeix, baixaImatge, darrerCanvi } = {}) {
   const dades = path.join(arrel, 'dades');
   fs.mkdirSync(dades, { recursive: true });
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
   const estat = llegeixJson(path.join(dades, 'estat.json'), {});
+  const oblit = !Object.keys(estat).length; // la memòria cau de GitHub no ha tornat res
   const ara = new Date().toISOString();
   // Un error d'escriptura aquí atura la nit: el que s'ha retirat no pot tornar a sortir sense avís (S11).
   const llista = path.join(arrel, 'lloc', 'retirats.json');
@@ -125,15 +129,21 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
   estat.retirats = { trobats: porta.retiratsTrobats() };
   desaJson(path.join(dades, 'estat.json'), estat);
-  return { elements: amb.length, estat, retingudes, informe: porta.informe() };
+  const noms = [...fonts.map((f) => f.nom), 'toponimia'];
+  return { elements: amb.length, estat, retingudes, informe: porta.informe(), salut: problemes({ avui, estat, noms, retingudes, oblit, darrerCanvi }) };
+}
+
+/** El dia de l'últim canvi al repositori, o '' si git no ho sap dir. */
+function diaDelDarrerCanvi() {
+  try { return execFileSync('git', ['log', '-1', '--format=%cs'], { cwd: ARREL, encoding: 'utf8' }).trim(); } catch (e) { return ''; }
 }
 
 if (require.main === module) {
-  actualitza().then(({ elements, informe, retingudes }) => {
+  actualitza({ darrerCanvi: diaDelDarrerCanvi() }).then(({ elements, informe, salut }) => {
     console.log(`Fet: ${elements} elements.\n\n${informe}`);
-    const { GITHUB_STEP_SUMMARY: resum, GITHUB_OUTPUT: sortida } = process.env; // només a GitHub
+    informa('salut', 'Cal que algú ho miri', salut); // per al job «avisa»
+    const { GITHUB_STEP_SUMMARY: resum } = process.env; // només a GitHub
     if (resum) fs.appendFileSync(resum, informe);
-    if (sortida) fs.appendFileSync(sortida, `retingudes=${retingudes.join(' ')}\n`); // per al job «avisa»
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 

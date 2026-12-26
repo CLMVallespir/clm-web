@@ -54,8 +54,9 @@ el que era desat d'altres nits (D-47).
   es diu (S11).
 
 On es veu: pestanya *Actions* del repositori, l'execució de la nit, *Summary*. Si
-hi ha una font retinguda, el job «avisa» surt en vermell quan el web ja és
-publicat, i GitHub n'envia un correu. Si la font ha perdut contingut de debò, no
+hi ha una font retinguda, o una que fa tres dies que falla (`eines/salut.js`, D-52),
+el job «avisa» surt en vermell quan el web ja és publicat, i GitHub n'envia un
+correu. Si una font retinguda ha perdut contingut de debò, no
 cal fer res: passades tres nits s'accepta sola.
 
 ## Camp de la construcció: `pagina`

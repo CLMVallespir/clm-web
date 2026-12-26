@@ -296,6 +296,16 @@
   adreces velles porten a la nova. Límit: si a «Què fas?» es canvia el poble d'un
   acte, o el títol o el dia en refan l'id, és un acte nou per al web. La cura de
   debò és un id únic i fix a «Què fas?».
+- **D-52 · 26/12.** Una nit diu ella mateixa si està bé (`eines/salut.js`). Abans,
+  una font podia callar tres setmanes amb totes les nits en verd. Ara GitHub
+  n'envia un correu, sempre després de publicar, si: una font fa tres dies que no
+  s'ha pogut llegir, o no s'ha llegit mai; una font és retinguda (D-47); s'ha
+  perdut la memòria d'altres nits; o fa 45 dies que el repositori no canvia (als
+  60, GitHub atura les nits d'un repositori públic). El correu arriba cada nit
+  fins que es resol. Els elements apartats, només al resum, com va triar el
+  propietari. Descartat: un «senyal de vida» automàtic cada mes, que demanaria
+  donar a l'Action dret d'escriptura (S3). Límit: si les nits s'aturen del tot, no
+  hi ha res que ho digui; ni si «Què fas?» contesta però ja no hi entra cap acte.
 
 ## 3. Fonts: el que se'n sap
 
