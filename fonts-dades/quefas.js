@@ -34,33 +34,60 @@ function organitzador(nom) {
   return /^contact|\b(monsieur|madame|mme|mr?)\b/i.test(String(nom || '').trim()) ? '' : nom;
 }
 
+/**
+ * L'id de cada acte, tret només de l'acte mateix: el de «Què fas?» i el codi del
+ * poble («2026-12-30-rifa-66049»). «Què fas?» repeteix ids (cinc revetlles, 33
+ * classes d'Òmnium): si l'id depengués dels altres actes, canviaria quan n'arriba
+ * o se'n va un, i amb ell l'adreça enviada, la retirada i la tria de la setmana (D-51).
+ *
+ * Dos actes amb el mateix id i el mateix poble: el que va entrar primer a «Què
+ * fas?» el conserva, i els altres hi afegeixen una empremta. Es compta amb
+ * l'adreça, que és el que no es pot repetir: «Rifla.1» i «rifla-1» fan la mateixa.
+ *
+ * «abans»: els ids que l'acte havia tingut fins al 26/12/2026, perquè es continuï
+ * reconeixent. Cada un és d'un sol acte, el que va entrar primer.
+ */
+function identifica(actes) {
+  const empremta = (...camps) => crypto.createHash('sha1').update(camps.join('|')).digest('hex').slice(0, 8);
+  const ids = new Map();
+  const donats = new Map(); // adreça -> la sessió que la té
+  const reconeguts = new Set();
+  const quants = new Map(); // només els que repetien l'id portaven empremta
+  for (const e of actes) quants.set(aAdreca(e.id), (quants.get(aAdreca(e.id)) || 0) + 1);
+  const perEntrada = [...actes].sort((a, b) => { // sense data_entrada, al final
+    const [x, y] = [a, b].map((e) => String(e.data_entrada || '9'));
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+  for (const e of perEntrada) {
+    const seu = String(e.id || '').replace(/[^A-Za-z0-9_.\-]/g, '-');
+    const amb = (cua) => [seu, cua].filter(Boolean).join('-');
+    const acte = empremta(e.titol, e.municipi, e.data_inici);
+    const sessio = empremta(`${e.titol}|${e.municipi}|${e.data_inici}`, e.hora, e.lloc, e.periodicitat, e.data_fi);
+    let id = seu ? amb(pobleDeNom(e.municipi)) : acte;
+    const primera = donats.get(aAdreca(id));
+    if (primera === undefined) donats.set(aAdreca(id), sessio);
+    else if (primera !== sessio) id = `${id}-${sessio}`; // si és la mateixa, és un duplicat: la porta l'aparta
+    const vells = quants.get(aAdreca(e.id)) > 1 ? [seu, amb(acte), amb(sessio)] : [seu];
+    const abans = vells.filter((v) => v && v !== id && !reconeguts.has(aAdreca(v)));
+    abans.forEach((v) => reconeguts.add(aAdreca(v)));
+    ids.set(e, { id: `quefas:${id}`, abans: abans.map((v) => `quefas:${v}`) });
+  }
+  return ids;
+}
+
 function interpreta(text, avui) {
   const dades = JSON.parse(text);
   if (!Array.isArray(dades)) throw new Error('Què fas?: events.json no és una llista');
   // Una data mal escrita no vol dir que hagi passat: segueix, i la porta l'aparta i ho diu.
   const passat = (dia) => esData(dia) && dia < avui;
-  const vigents = dades.filter((e) => e && e.estat === 'publicat' && !passat(e.data_fi || e.data_inici));
-  // «Què fas?» repeteix de vegades un id (les 33 classes d'Òmnium del 21/09/2026
-  // en comparteixen un) o el deixa buit: llavors s'hi afegeix una empremta del
-  // títol i el municipi, que no canvia d'una nit a l'altra. Es compta amb l'adreça,
-  // que és el que no es pot repetir: «Rifla.1» i «rifla-1» fan la mateixa.
-  const quants = new Map();
-  for (const e of vigents) quants.set(aAdreca(e.id), (quants.get(aAdreca(e.id)) || 0) + 1);
-  const sessions = new Map(); // el mateix acte, el mateix dia, a una altra hora: l'empremta hi afegeix la resta
-  return vigents
+  const publicats = dades.filter((e) => e && e.estat === 'publicat');
+  const ids = identifica(publicats); // també els passats: que un acabi no ha de canviar l'id d'un altre
+  return publicats
+    .filter((e) => !passat(e.data_fi || e.data_inici))
     .map((e) => {
       const poble = pobleDeNom(e.municipi);
-      let id = String(e.id || '').replace(/[^A-Za-z0-9_.\-]/g, '-');
-      if (!id || quants.get(aAdreca(e.id)) > 1) {
-        const amb = (text) => (id ? id + '-' : '') + crypto.createHash('sha1').update(text).digest('hex').slice(0, 8);
-        const acte = `${e.titol}|${e.municipi}|${e.data_inici}`;
-        const sessio = `${acte}|${e.hora}|${e.lloc}|${e.periodicitat}|${e.data_fi}`;
-        const primera = sessions.get(amb(acte)) || sessio;
-        sessions.set(amb(acte), primera);
-        id = amb(sessio === primera ? acte : sessio);
-      }
       return {
-        id: 'quefas:' + id,
+        ...ids.get(e),
         capa: esClasseDeCatala(e) ? 'aprendre' : 'agenda',
         font: 'Què fas?',
         titol: e.titol,

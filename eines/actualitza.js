@@ -68,7 +68,7 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
   const llista = path.join(arrel, 'lloc', 'retirats.json');
   const { retirats } = fs.existsSync(llista) ? JSON.parse(fs.readFileSync(llista, 'utf8')) : { retirats: [] };
   if (!Array.isArray(retirats)) throw new Error('lloc/retirats.json: falta la llista «retirats»');
-  const porta = obrePorta({ avui, retirats });
+  const porta = obrePorta({ avui, retirats, trobats: (estat.retirats || {}).trobats });
   const tots = [];
   const retingudes = [];
 
@@ -123,6 +123,7 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
   const callades = fonts.filter((f) => enEspera.includes(f.nom)).map((f) => f.credit);
   desaJson(path.join(dades, 'passats.json'), { generat: ara, elements: passats([...anteriors, ...amb], avui, callades) });
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
+  estat.retirats = { trobats: porta.retiratsTrobats() };
   desaJson(path.join(dades, 'estat.json'), estat);
   return { elements: amb.length, estat, retingudes, informe: porta.informe() };
 }

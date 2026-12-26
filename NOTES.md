@@ -92,8 +92,8 @@
 - **D-17 · 17/12.** S11: «Memòria» es publica com a «Memòria N», amb l'enllaç
   curt `/podcast/<núm>`, fins a l'acord escrit de Ràdio Arrels
   (`MEMORIA_AMB_NOMS` a `fonts-dades/radioarrels.js`).
-- **D-18 · 17/12.** «Què fas?» repeteix ids (33 classes d'Òmnium) o en deixa de
-  buits: el mòdul hi afegeix una empremta estable del títol i el municipi.
+- **D-18 · 17/12.** ~~«Què fas?» repeteix ids (33 classes d'Òmnium) o en deixa de
+  buits: el mòdul hi afegeix una empremta estable del títol i el municipi~~ (D-51).
   Formes catalanes que falten a la taula de pobles: `lloc/alies.json`.
 
 - **D-19 · 17/12.** ~~El portal és a `/catalunya-nord-viva/`, entrada pròpia al
@@ -269,8 +269,7 @@
   després s'accepta; els apartats, al resum de cada execució, i correu només quan
   es reté una font; un pòdcast que sembla de «Memòria» es publica sense el nom, i
   un sense nom de programa s'aparta. Dues sessions del mateix espectacle el mateix
-  dia surten totes dues: la primera conserva l'id de sempre. Queda obert que l'id
-  d'un acte canviï quan n'arriba un altre d'igual (§6, D-18).
+  dia surten totes dues: la primera conserva l'id de sempre.
 - **D-48 · 26/12.** El control dels workflows (S3, S4) deixa de buscar errors
   coneguts i passa a ser una llista tancada: un comentari, unes cometes o una
   altra manera d'escriure el mateix el deixaven passar.
@@ -286,6 +285,17 @@
   web fins que es corregeix: el propietari ho sap. Un enllaç mort o una imatge que
   falta tampoc no atura la nit, i s'avisa igual; S5 i S7 sí que l'aturen. A la pull
   request tot això fa fallar la prova (`--estricte`).
+- **D-51 · 26/12.** L'id d'un acte surt de l'acte mateix: el de «Què fas?» i el
+  codi del poble (`2026-12-30-rifa-66049`). Substitueix D-18, que hi afegia una
+  empremta només mentre dos actes compartien l'id: quan n'arribava un d'igual,
+  l'id canviava, i amb ell l'adreça enviada, la retirada (S11) i la tria de la
+  setmana. Va passar el 21/12 amb dos actes de Cap d'Any. No s'hi posa el títol,
+  perquè corregir-ne una falta mouria l'adreça. Mateix id i mateix poble: el
+  primer que va entrar a «Què fas?» (`data_entrada`) conserva el seu, i els altres
+  porten una empremta. Els ids d'abans es continuen reconeixent (`abans`), i les
+  adreces velles porten a la nova. Límit: si a «Què fas?» es canvia el poble d'un
+  acte, o el títol o el dia en refan l'id, és un acte nou per al web. La cura de
+  debò és un id únic i fix a «Què fas?».
 
 ## 3. Fonts: el que se'n sap
 
@@ -361,9 +371,8 @@ fixada. Corregit en aquesta revisió:
 comptar). Queda el títol del vídeo com a segon recurs. Obert:
 - ~~Un acte de «Què fas?» sense poble, sense imatge o periòdic no surt enlloc
   del portal~~: el propietari ho vol així (D-21).
-- D-18: el sufix d'empremta només s'afegeix mentre l'id és repetit; quan els
-  repetits caduquen, l'id del que queda canvia. Sense efecte avui
-  (`validacions.json` és buit). La correcció és a «Què fas?»: ids únics.
+- ~~D-18: el sufix d'empremta només s'afegeix mentre l'id és repetit; quan els
+  repetits caduquen, l'id del que queda canvia.~~ Corregit el 26/12 (D-51).
 - D-20: amb 4 baixades alhora, un origen mort pot rebre fins a ~6 intents, no 3.
 - Imatges: una redirecció pot portar a un altre host https (els bytes es
   comproven igualment).

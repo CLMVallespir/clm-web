@@ -7,6 +7,7 @@ la porta (més avall).
 | Camp | Tipus | Obligatori | Exemple |
 | --- | --- | --- | --- |
 | `id` | text estable, `<font>:<id de la font>`, màx. 200 caràcters | sí | `radioarrels:noticia-5916` |
+| `abans` | llista d'`id` que l'element havia tingut (D-51). Tot el que cita un id a mà (`retirats.json`, `validacions.json`, `setmana.json`) val també amb aquests; no va al navegador | no | `["quefas:2026-12-30-rifa"]` |
 | `capa` | `agenda` · `actualitat` · `aprendre` · `en-catala` · `memoria` · `podcasts` · `musica` | sí | `actualitat` |
 | `font` | nom públic de la font | sí | `Ràdio Arrels` |
 | `titol` | text pla, màx. 200 caràcters | sí | `Inèdit: visita de les muralles…` |
@@ -49,7 +50,8 @@ el que era desat d'altres nits (D-47).
   el primer cas, tres nits com a màxim; després val la llista nova.
 - **Fallada**: una font que no contesta o que torna buida. Es publica el que ja
   teníem, els dies que calgui, amb un avís (S9).
-- **Retirat**: un id de `lloc/retirats.json`. No surt mai, ni es diu (S11).
+- **Retirat**: un id de `lloc/retirats.json`, el d'ara o un d'`abans`. No surt mai, ni
+  es diu (S11).
 
 On es veu: pestanya *Actions* del repositori, l'execució de la nit, *Summary*. Si
 hi ha una font retinguda, el job «avisa» surt en vermell quan el web ja és
@@ -59,7 +61,8 @@ cal fer res: passades tres nits s'accepta sola.
 ## Camp de la construcció: `pagina`
 
 `eines/construeix.js` afegeix `pagina` a cada acte i curs (`/acte/…/`) i a cada
-poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27).
+poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27). Les adreces dels ids
+`abans` hi porten.
 
 ## Fitxers de `lloc/` que corregeixen les fonts
 
@@ -67,7 +70,8 @@ poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27).
 - `noms.json`: `{ "<codi INSEE>": { "ca": "…", "fr": "…" } }`, només el nom que cal
   corregir (D-46). Si un nom català canvia, l'adreça vella va a
   `content/redireccions.json`.
-- `retirats.json`: llista d'`id` que no han de sortir més al web (S11, D-45).
+- `retirats.json`: llista d'`id` que no han de sortir més al web (S11, D-45). Un id que
+  no s'ha trobat mai surt al resum de la nit: segurament és mal escrit.
 
 ## L'edició de la setmana: `content/setmana.json`
 
