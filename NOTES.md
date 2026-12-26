@@ -226,6 +226,11 @@
   «Memòria»: el poble que l'entrevistador diu en començar («Soc a Ceret, a casa
   de…»), escoltat als 45 episodis i posat a `lloc/validacions.json`, sense cap
   nom de persona (S11).
+- **26/12/2026 · la porta.** Revisió de l'arquitectura després de les PR 9 a 14. El
+  primer punt, aplicat: un sol element dolent podia aturar tota la publicació o
+  callar tota una font (D-47). Provat amb les dades del dia: les 530 pàgines
+  surten idèntiques. I amb 200 nits simulades on 4 elements de cada 10 porten
+  camps trencats: totes es publiquen.
 - **D-43 · 23/12.** Vist al web amb tots els vídeos (de 65 cançons a 230): els
   talls d'un concert omplien el poble on es va fer. Ara un concert és un sol
   element, el vídeo sencer si hi és, i una cançó també, encara que es repeteixi
@@ -253,6 +258,22 @@
   fonts no van d'acord, tria del propietari (24/12): la Torre d'Elna (IEC: la
   Torre del Bisbe), Taulís (UPF: Teulís, que a la taula ja és Théza), i es queden
   com eren Rodès, Real, Sansa i Valmanya.
+- **D-47 · 26/12.** «Mai una lectura a mitges» es reobre (propietari): un element
+  dolent s'aparta i la resta es publica. Comprovat abans: un acte del
+  «2026-12-32», mig emoji en un títol, un id massa llarg o dos ids amb la mateixa
+  adreça aturaven la construcció, també la nit següent; un títol buit, una hora
+  escrita com a número o dues sessions el mateix dia deixaven «Què fas?» sencera
+  sense actualitzar; i una lectura d'1 acte en lloc de 250 s'acceptava. Ara tot
+  passa per la porta (`eines/porta.js`; les regles, a `docs/ESQUEMA.md`).
+  Decidit pel propietari: una font que perd més de la meitat es reté tres nits i
+  després s'accepta; els apartats, al resum de cada execució, i correu només quan
+  es reté una font; un pòdcast que sembla de «Memòria» es publica sense el nom, i
+  un sense nom de programa s'aparta. Dues sessions del mateix espectacle el mateix
+  dia surten totes dues: la primera conserva l'id de sempre. Queda obert que l'id
+  d'un acte canviï quan n'arriba un altre d'igual (§6, D-18).
+- **D-48 · 26/12.** El control dels workflows (S3, S4) deixa de buscar errors
+  coneguts i passa a ser una llista tancada: un comentari, unes cometes o una
+  altra manera d'escriure el mateix el deixaven passar.
 
 ## 3. Fonts: el que se'n sap
 

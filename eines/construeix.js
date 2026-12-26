@@ -25,7 +25,7 @@ const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
 const { dataLlegible } = require('./dates');
 const { dadesPortal } = require('./portal');
-const { WEB, CERCADORS } = require('./adreca');
+const { WEB, CERCADORS, aAdreca } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
 const vives = require('./pagines-vives');
 const portada = require('./portada');
@@ -42,8 +42,7 @@ function llegeixArticles(carpeta) {
   const articles = [];
   for (const nom of fs.readdirSync(carpeta).filter((f) => f.endsWith('.md')).sort()) {
     // L'adreça de l'article surt del nom del fitxer, sense accents ni espais.
-    const slug = nom.slice(0, -3).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const slug = aAdreca(nom.slice(0, -3));
     try {
       if (!slug) throw new Error(`${nom}: el nom del fitxer no fa una adreça vàlida`);
       if (articles.some((a) => a.slug === slug)) throw new Error(`${nom}: ja hi ha un article amb l'adreça /blog/${slug}/`);

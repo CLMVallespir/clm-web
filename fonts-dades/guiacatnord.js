@@ -10,7 +10,7 @@
 
 'use strict';
 
-const { baixaText, validaLlista, textPla } = require('./comu');
+const { baixaText, textPla } = require('./comu');
 const { pobleDePunt } = require('../lloc/poble');
 
 const URL_FONT = 'https://guiacatnord.cat/';
@@ -57,7 +57,7 @@ function interpreta(html) {
   // La portada repeteix alguns establiments: es queda el primer.
   const unics = [...new Map(elements.map((e) => [e.id, e])).values()];
   if (unics.length < 50) throw new Error(`GuiaCatNord: només ${unics.length} establiments, la pàgina ha canviat?`);
-  return validaLlista(unics, 'GuiaCatNord');
+  return unics;
 }
 
 const llegeix = async () => interpreta(await baixaText(URL_FONT));

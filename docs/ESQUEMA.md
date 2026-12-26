@@ -1,15 +1,16 @@
 # Esquema comú d'un element
 
 Cada mòdul de `fonts-dades/` retorna una llista d'elements amb aquests camps, o
-un error. Res més: un camp que no és aquí no arriba al web.
+un error. Res més: un camp que no és aquí no arriba al web. Qui ho comprova és
+la porta (més avall).
 
 | Camp | Tipus | Obligatori | Exemple |
 | --- | --- | --- | --- |
-| `id` | text estable, `<font>:<id de la font>` | sí | `radioarrels:noticia-5916` |
+| `id` | text estable, `<font>:<id de la font>`, màx. 200 caràcters | sí | `radioarrels:noticia-5916` |
 | `capa` | `agenda` · `actualitat` · `aprendre` · `en-catala` · `memoria` · `podcasts` · `musica` | sí | `actualitat` |
 | `font` | nom públic de la font | sí | `Ràdio Arrels` |
 | `titol` | text pla, màx. 200 caràcters | sí | `Inèdit: visita de les muralles…` |
-| `data_inici`, `data_fi` | `AAAA-MM-DD` | no | `2026-12-16` |
+| `data_inici`, `data_fi` | `AAAA-MM-DD`, un dia que existeixi | als de «Què fas?», una de les dues | `2026-12-16` |
 | `hora` | text pla | no | `20:30` |
 | `periodicitat` | text pla | no | `dimarts, 18.30-20 h` |
 | `categoria` | text pla | no | `Taller` |
@@ -26,13 +27,34 @@ un error. Res més: un camp que no és aquí no arriba al web.
 Les capes es defineixen en un sol lloc, `web/capes.json`: nom, ordre,
 grup (ahir, avui o demà), si caduca, com es compten (`unitat`, a «Les fonts del portal») i les
 seccions de la fitxa. Un element d'una font sense secció a
-la seva capa és un error de lectura (S9), no un cercle buit al mapa.
+la seva capa s'aparta: no és un cercle buit al mapa.
 
 Al mapa (D-37): Ahir, `podcasts` (els de Ràdio Arrels i els vídeos de TVallespir
 de més de 3 minuts) i `musica`, inactives per defecte; Avui, `memoria` (Espiar,
 els vídeos curts de TVallespir), `actualitat` (Escoltar) i `aprendre`; Demà,
 `agenda` (Gaudir) i `en-catala` (Comprar). `/#musica` obre el mapa amb aquella sola
 capa; `/#66049`, amb la fitxa d'un poble.
+
+## La porta: `eines/porta.js`
+
+Tot el que entra al web hi passa, element per element: el que s'ha llegit avui i
+el que era desat d'altres nits (D-47).
+
+- **Apartat**: un element que no compleix aquest esquema, que repeteix un id o
+  una adreça, o que la regla pròpia de la seva font refusa (`neteja`). No surt;
+  la resta, sí.
+- **Retinguda**: una font sencera que ha contestat, però de la qual no ens en
+  fiem: n'arriba menys de la meitat del que teníem i encara no s'ha acabat (a
+  partir de 10 elements), o no n'hi ha cap de bo. Es publica el que ja teníem. En
+  el primer cas, tres nits com a màxim; després val la llista nova.
+- **Fallada**: una font que no contesta o que torna buida. Es publica el que ja
+  teníem, els dies que calgui, amb un avís (S9).
+- **Retirat**: un id de `lloc/retirats.json`. No surt mai, ni es diu (S11).
+
+On es veu: pestanya *Actions* del repositori, l'execució de la nit, *Summary*. Si
+hi ha una font retinguda, el job «avisa» surt en vermell quan el web ja és
+publicat, i GitHub n'envia un correu. Si la font ha perdut contingut de debò, no
+cal fer res: passades tres nits s'accepta sola.
 
 ## Camp de la construcció: `pagina`
 
@@ -71,5 +93,6 @@ a `dades/elements.json` ni al web.
 `dades/toponimia.json` (nom català i gentilicis de cada poble, OPLC; en espera, D-22),
 `dades/elements.json` (la llista única per al portal), `dades/passats.json` (els
 actes i cursos acabats fa menys d'un any, sense `imatge`, D-45) i `dades/estat.json`
-(última lectura bona i error de cada font, o `en_espera`). `dades/` i `imatges/` no van al
+(última lectura bona, error i nombre d'apartats de cada font, des de quin dia és
+retinguda, o `en_espera`). `dades/` i `imatges/` no van al
 dipòsit: l'Action les guarda d'una nit a l'altra a la memòria cau de GitHub.

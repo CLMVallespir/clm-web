@@ -7,12 +7,14 @@
 //   nom      fitxer dades/<nom>.json
 //   credit   nom públic, el mateix que porten els seus elements (camp «font»)
 //   web      on viu: la porta de «Les fonts del portal» (una pàgina nostra o https:; opcional)
-//   llegeix  funció de lectura: retorna elements vàlids o llança un error
+//   llegeix  funció de lectura: retorna els elements tal com els ha entès, o
+//            llança un error; els mira la porta (eines/porta.js)
 //   imatges  servidors d'on es poden baixar les seves imatges (S5)
 //   espera   true: no es llegeix, no es publica, no se cita, i el que hi havia
 //            desat s'esborra
 //   acumula  els elements se sumen d'una nit a l'altra
-//   neteja   es torna a aplicar als elements desats altres nits (S11)
+//   neteja   la regla pròpia de la font, element per element: el retorna net o
+//            llança un error, i llavors s'aparta (S11)
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -28,7 +30,7 @@ const youtube = require('./youtube');
 const OPLC_EN_ESPERA = true;
 
 const FONTS = [
-  { nom: 'quefas', credit: 'Què fas?', web: '/agenda/', llegeix: quefas.llegeix, imatges: ['res.cloudinary.com'] },
+  { nom: 'quefas', credit: 'Què fas?', web: '/agenda/', llegeix: quefas.llegeix, imatges: ['res.cloudinary.com'], neteja: quefas.exigeixDia },
   { nom: 'oplc-ensenyament', credit: 'OPLC', llegeix: oplc.llegeix, espera: OPLC_EN_ESPERA },
   { nom: 'guiacatnord', credit: 'GuiaCatNord', web: 'https://guiacatnord.cat/', llegeix: guiacatnord.llegeix, imatges: ['guiacatnord.cat'] },
   { nom: 'radioarrels-noticies', credit: 'Ràdio Arrels', web: 'https://www.radioarrels.cat/', llegeix: radioarrels.llegeixNoticies, imatges: ['www.radioarrels.cat'] },

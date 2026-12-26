@@ -3,17 +3,14 @@
 //
 //   baixa(url)        llegeix una adreça amb mida i temps màxims (S8)
 //   textPla(html)     treu etiquetes i entitats: queda text i prou (S6)
-//   validaElement(e)  comprova l'esquema de docs/ESQUEMA.md; si no, error
 //
-// Un mòdul de font fa: baixa -> interpreta -> validaElement per a cada
-// element. Si res d'això falla, el mòdul llança un error i no retorna res:
-// eines/actualitza.js conserva aleshores les últimes dades bones (S9).
+// Un mòdul de font fa: baixa -> interpreta, i retorna els elements tal com els
+// ha entès. Si la pàgina no és la que esperava, llança un error i no retorna res:
+// es conserven les últimes dades bones (S9). Que cada element sigui bo ho mira
+// la porta (eines/porta.js), no el mòdul.
 // ---------------------------------------------------------------------------
 
 'use strict';
-
-const { urlSegura } = require('../eines/text');
-const { capes } = require('../web/capes.json');
 
 const MIDA_MAXIMA = 8 * 1024 * 1024; // 8 MB per resposta
 const TEMPS_MAXIM = 20000;           // 20 s per resposta
@@ -63,65 +60,10 @@ function textPla(brut, max = 600) {
     .replace(/\s+/g, ' ')
     .trim();
   if (t.length > max) t = t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
-  return t;
+  return t.replace(/\p{Cs}/gu, '').trim(); // mig emoji, tallat aquí o a la font: atura encodeURIComponent
 }
 function safeChar(n) {
   return n > 0 && n < 0x110000 && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : ' ';
 }
 
-const CAPES = new Map(capes.map((c) => [c.k, c]));
-const ESTATS = new Set(['font', 'proposat', 'validat']);
-const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const AUDIO = /^https:\/\/open\.spotify\.com\/embed\/episode\/[A-Za-z0-9]{22}$/; // l'únic reproductor permès (S5)
-const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc', 'organitza',
-  'descripcio_ca', 'descripcio_fr', 'url', 'audio', 'imatge_font', 'poble', 'comarca', 'poble_estat'];
-
-/**
- * Retorna un element net amb només els camps de l'esquema, o llança un error.
- * `imatge_font` és l'adreça https de la imatge original: eines/imatges.js la
- * converteix en una miniatura local (`imatge`) i l'esborra.
- */
-function validaElement(e) {
-  const nom = e && e.id ? e.id : '(sense id)';
-  const falla = (motiu) => { throw new Error(`Element ${nom}: ${motiu}`); };
-  if (!e || typeof e !== 'object') falla('no és un objecte');
-  if (!/^[a-z]+:[A-Za-z0-9_.\-]+$/.test(e.id || '')) falla('id invàlid');
-  if (!CAPES.has(e.capa)) falla(`capa desconeguda «${e.capa}»`);
-  if (!e.font) falla('falta la font');
-  // Sense secció, l'element comptaria al mapa però no sortiria a cap fitxa.
-  if (!CAPES.get(e.capa).seccions.some((s) => !s.font || s.font === e.font)) falla(`la capa «${e.capa}» no té cap secció per a la font «${e.font}» (web/capes.json)`);
-  const net = {};
-  for (const camp of CAMPS) {
-    const v = e[camp];
-    if (v === undefined || v === null || v === '') continue;
-    if (typeof v !== 'string') falla(`${camp} no és text`);
-    net[camp] = v;
-  }
-  net.titol = textPla(net.titol, 200);
-  if (!net.titol) falla('falta el títol');
-  for (const camp of ['hora', 'periodicitat', 'categoria', 'lloc', 'organitza', 'comarca']) if (net[camp]) net[camp] = textPla(net[camp], 120);
-  for (const camp of ['descripcio_ca', 'descripcio_fr']) if (net[camp]) net[camp] = textPla(net[camp], 600);
-  for (const camp of ['data_inici', 'data_fi']) if (net[camp] && !DATA.test(net[camp])) falla(`${camp} no és AAAA-MM-DD`);
-  for (const camp of ['url', 'imatge_font']) {
-    if (net[camp] && !urlSegura(net[camp]).startsWith('https://')) delete net[camp]; // S7: fora, sense aturar res
-  }
-  if (net.audio && !AUDIO.test(net.audio)) delete net.audio;
-  if (net.poble && !/^66\d{3}$/.test(net.poble)) falla('poble ha de ser un codi INSEE dels Pirineus Orientals');
-  if (net.poble && !ESTATS.has(net.poble_estat)) falla('falta poble_estat');
-  if (!net.poble) delete net.poble_estat;
-  return net;
-}
-
-/** Valida tota la llista; si hi ha ids repetits o cap element, error. */
-function validaLlista(elements, font) {
-  if (!Array.isArray(elements) || elements.length === 0) throw new Error(`${font}: cap element (lectura buida, es conserven les dades anteriors)`);
-  const vistos = new Set();
-  return elements.map((e) => {
-    const net = validaElement(e);
-    if (vistos.has(net.id)) throw new Error(`${font}: id repetit ${net.id}`);
-    vistos.add(net.id);
-    return net;
-  });
-}
-
-module.exports = { baixa, baixaText, textPla, validaElement, validaLlista };
+module.exports = { baixa, baixaText, textPla };

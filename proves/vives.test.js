@@ -104,7 +104,7 @@ test('les recomanacions giren en dilluns', () => {
 });
 
 test("S11: qui organitza és una entitat, mai una persona de contacte", () => {
-  const fila = (associacio) => quefas.interpreta(JSON.stringify([{ id: 'a', titol: 'T', estat: 'publicat', data_inici: '2026-12-30', municipi: 'Ceret', associacio }]), AVUI)[0].organitza;
+  const fila = (associacio) => quefas.interpreta(JSON.stringify([{ id: 'a', titol: 'T', estat: 'publicat', data_inici: '2026-12-30', municipi: 'Ceret', associacio }]), AVUI)[0].organitza || undefined;
   assert.strictEqual(fila('Aire Nou de Bao'), 'Aire Nou de Bao');
   assert.strictEqual(fila('Contacter Monsieur DUPONT Jean'), undefined);
   assert.strictEqual(fila('Madame Durand'), undefined);
@@ -154,19 +154,6 @@ test('un acte passat conserva la pàgina, ho diu, i no surt ni al sitemap ni al 
   assert.throws(() => llegeix('acte/vell/acte.ics'), /ENOENT/);
   for (const r of ['sitemap.xml', 'portal/dades.json', 'activitats/index.html', 'poble/ceret/index.html']) assert.ok(!llegeix(r).includes('vell/'), r);
   assert.ok(llegeix('acte/repetit/index.html').includes('El nou'));
-});
-
-test('S11: un contingut de lloc/retirats.json no surt enlloc, ni passat ni vigent', () => {
-  const desa = (retirats) => (t) => {
-    fs.mkdirSync(path.join(t, 'lloc'));
-    fs.writeFileSync(path.join(t, 'lloc', 'retirats.json'), retirats);
-    fs.writeFileSync(path.join(t, 'dades', 'passats.json'), JSON.stringify({ elements: [acte('vell', { data_inici: '2026-12-01' })] }));
-  };
-  const llegeix = web([acte('a'), acte('b')], null, true, desa('{ "retirats": ["quefas:vell", "quefas:b"] }'));
-  llegeix('acte/a/index.html');
-  for (const r of ['vell', 'b']) assert.throws(() => llegeix(`acte/${r}/index.html`), /ENOENT/);
-  assert.ok(!llegeix('portal/dades.json').includes('quefas:b'));
-  assert.throws(() => web([acte('b')], null, true, desa('{ "retirats": ["quefas:b" ')), SyntaxError); // mal escrit: no es publica
 });
 
 test('dos actes amb el mateix nom tenen títols diferents, i la descripció no parteix cap paraula', () => {

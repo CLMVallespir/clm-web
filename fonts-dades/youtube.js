@@ -20,7 +20,7 @@
 
 'use strict';
 
-const { baixaText, validaLlista, textPla } = require('./comu');
+const { baixaText, textPla } = require('./comu');
 const { normalitza, mencions, pobleDeNom, proposaPoble, pobleDEtiquetes } = require('../lloc/poble');
 const { estudis } = require('../lloc/estudis.json');
 
@@ -73,7 +73,7 @@ function llocTVallespir(s) {
 
 /** TVallespir: items de playlistItems, i les durades { id de vídeo: «PT…» } -> elements. */
 function interpretaTVallespir(items, durades = {}) {
-  const elements = items.map((it) => it.snippet).filter(esVisible).map((s) => {
+  return items.map((it) => it.snippet).filter(esVisible).map((s) => {
     const v = idVideo(s);
     const poble = llocTVallespir(s);
     return {
@@ -89,7 +89,6 @@ function interpretaTVallespir(items, durades = {}) {
       poble_estat: poble ? 'proposat' : undefined,
     };
   });
-  return validaLlista(elements, 'TVallespir');
 }
 
 /**
@@ -207,7 +206,7 @@ function interpretaSinglantana(llistes) {
       });
     }
   }
-  return validaLlista([...artistes, ...cancons.values()], 'Singlantana Sound');
+  return [...artistes, ...cancons.values()];
 }
 
 async function llegeixTVallespir({ clau = process.env.YOUTUBE_API_KEY } = {}) {
