@@ -31,7 +31,8 @@ function projecte({ retirats, font = {} } = {}) {
       const r = await actualitza({ arrel, fonts, avui, toponimia: async () => ({}) });
       construeix({ arrel, sortida: path.join(arrel, '_site'), avui });
       const { elements } = JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'elements.json'), 'utf8'));
-      return { ...r, ids: elements.map((e) => e.id.replace('quefas:', '')) };
+      // L'id de cada acte acaba amb el codi del poble, aquí sempre Ceret (D-51).
+      return { ...r, ids: elements.map((e) => e.id.replace(/^quefas:|-66049$/g, '')) };
     } finally { console.log = log; }
   };
   return { arrel, nit, hiEs, retira };
@@ -95,7 +96,9 @@ test('dues sessions del mateix espectacle el mateix dia surten totes dues; una f
 test('dos ids que farien la mateixa adreça tenen dues pàgines', async () => {
   const { nit, arrel } = projecte();
   assert.strictEqual((await nit([acte('Rifla.1'), acte('rifla-1')])).ids.length, 2);
-  assert.strictEqual(fs.readdirSync(path.join(arrel, '_site', 'acte')).length, 2);
+  const carpeta = path.join(arrel, '_site', 'acte');
+  const pagines = fs.readdirSync(carpeta).filter((d) => !fs.readFileSync(path.join(carpeta, d, 'index.html'), 'utf8').includes('http-equiv="refresh"'));
+  assert.strictEqual(pagines.length, 2); // a més de les adreces velles, que hi porten
 });
 
 test('una font que perd més de la meitat es reté tres nits, i després val la llista nova', async () => {

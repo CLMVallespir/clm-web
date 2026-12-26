@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { suma, setmana } = require('./dates');
+const { idsDe } = require('./adreca');
 const { delPais } = require('../web/portal-regles.js'); // la mateixa llista de mots que ordena la portada
 
 const MAX_ACTES = 5;
@@ -72,7 +73,8 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
   const comarcaDe = (e) => (pobles[e.poble] ? pobles[e.poble].co : e.comarca || '');
   const vigent = edicio && edicio.del <= avui && avui <= edicio.fins ? edicio : null;
   const perque = new Map((vigent ? vigent.actes : []).map((a) => [a.id, a]));
-  const triats = elements.filter((e) => perque.has(e.id) && e.data_inici && (e.data_fi || e.data_inici) >= avui).slice(0, MAX_ACTES);
+  const triada = (e) => perque.get(idsDe(e).find((id) => perque.has(id)));
+  const triats = elements.filter((e) => triada(e) && e.data_inici && (e.data_fi || e.data_inici) >= avui).slice(0, MAX_ACTES);
   const candidats = elements.filter((e) => esDeLaSetmana(e, avui) && punts(e) >= 2)
     .sort((a, b) => punts(b) - punts(a) || perData(a, b));
 
@@ -80,7 +82,7 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
   const recents = (capa) => de(capa).filter((e) => e.data_inici).sort((a, b) => (a.data_inici < b.data_inici ? 1 : -1));
   return {
     actes: omple(triats, candidats, comarcaDe).sort(perData)
-      .map((e) => ({ e, ca: (perque.get(e.id) || {}).ca || '', fr: (perque.get(e.id) || {}).fr || '' })),
+      .map((e) => ({ e, ca: (triada(e) || {}).ca || '', fr: (triada(e) || {}).fr || '' })),
     noticies: recents('actualitat').filter((e) => e.data_inici >= suma(avui, -DIES)).slice(0, 3),
     video: recents('memoria')[0] || null,
     musica: gira(de('musica'), avui),

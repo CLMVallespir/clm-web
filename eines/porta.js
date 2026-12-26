@@ -5,6 +5,7 @@
 //   porta.passa({ font, nous, desats, … })        els elements bons d'una font
 //   porta.bons(llista)                            els bons d'una llista ja publicada
 //   porta.informe()                               què s'ha apartat i per què
+//   porta.retiratsTrobats()                       per recordar-ho la nit següent
 //
 // Tot hi passa: el que s'ha llegit avui i el que era desat d'altres nits. Un
 // element dolent s'aparta i la resta es publica: 250 actes no callen per un
@@ -22,10 +23,11 @@
 const { textPla } = require('../fonts-dades/comu');
 const { urlSegura } = require('./text');
 const { esData, dataFinal, suma } = require('./dates');
-const { adrecaActe } = require('./adreca');
+const { adrecaActe, idsDe } = require('./adreca');
 const { capes } = require('../web/capes.json');
 
 const NITS = 3;
+const ID = /^[a-z]+:[A-Za-z0-9_.\-]{1,200}$/;
 const MINIM = 10; // amb menys elements, perdre'n la meitat no vol dir res
 
 const CAPES = new Map(capes.map((c) => [c.k, c]));
@@ -43,7 +45,7 @@ const LLARGS = { titol: 200, hora: 120, periodicitat: 120, categoria: 120, lloc:
 function valida(e) {
   const falla = (motiu) => { throw new Error(motiu); };
   if (!e || typeof e !== 'object') falla('no és un objecte');
-  if (!/^[a-z]+:[A-Za-z0-9_.\-]{1,200}$/.test(e.id || '')) falla('id invàlid o massa llarg');
+  if (!ID.test(e.id || '')) falla('id invàlid o massa llarg');
   if (!CAPES.has(e.capa)) falla('capa desconeguda');
   if (!e.font) falla('falta la font');
   // Sense secció, l'element comptaria al mapa però no sortiria a cap fitxa.
@@ -65,21 +67,35 @@ function valida(e) {
   if (net.poble && !/^66\d{3}$/.test(net.poble)) falla('poble ha de ser un codi INSEE dels Pirineus Orientals');
   if (net.poble && !ESTATS.has(net.poble_estat)) falla('falta poble_estat');
   if (!net.poble) delete net.poble_estat;
+  const abans = Array.isArray(e.abans) ? e.abans.filter((id) => typeof id === 'string' && ID.test(id)) : [];
+  if (abans.length) net.abans = abans; // els ids que havia tingut (D-51)
   return net;
 }
 
-function obrePorta({ avui, retirats = [] }) {
+/**
+ * @param retirats   els ids de lloc/retirats.json (S11)
+ * @param trobats    els que ja s'havien trobat altres nits: un id que no s'ha trobat mai és mal escrit
+ */
+function obrePorta({ avui, retirats = [], trobats = [] }) {
+  const vistos = new Set(trobats);
   const adreces = new Set(); // de tota la nit: dues fonts no poden fer la mateixa pàgina
   const files = [];          // una per font, per a l'informe
   const viu = (e) => !CAPES.get(e.capa).caduca || !dataFinal(e) || dataFinal(e) >= avui;
+
+  /** Retirat per una persona, amb l'id d'ara o amb un que havia tingut. */
+  const retirat = (e) => {
+    const seus = idsDe(e).filter((id) => retirats.includes(id));
+    seus.forEach((id) => vistos.add(id));
+    return seus.length > 0;
+  };
 
   /** Els bons d'una llista; els altres, a «apartats» amb el motiu. */
   function tria(llista, regla, apartats) {
     const bons = new Map();
     const seves = new Set();
     for (const cru of llista) {
-      if (cru && retirats.includes(cru.id)) continue; // S11: retirat per una persona, no cal dir-ho cada nit
       try {
+        if (cru && retirat(cru)) continue; // S11: no cal dir-ho cada nit
         const e = regla ? regla(valida(cru)) : valida(cru);
         const adreca = adrecaActe(e);
         if (adreca === '/acte//') throw new Error('l\'id no fa cap adreça');
@@ -129,18 +145,23 @@ function obrePorta({ avui, retirats = [] }) {
   }
 
   /** El que ja era publicat i es torna a fer servir (els actes passats). No reserva cap adreça. */
-  const bons = (llista) => llista.filter((e) => { try { valida(e); return !retirats.includes(e.id); } catch (_) { return false; } });
+  const bons = (llista) => llista.filter((e) => { try { return !retirat(e) && Boolean(valida(e)); } catch (_) { return false; } });
 
   /** En Markdown, per a la pàgina de la nit a GitHub. Els ids i els errors vénen de fora: sense format ni salts. */
   function informe() {
     const pla = (t, max = 300) => textPla(t, max).replace(/[^\p{L}\p{N} .,:;/?=&'’«»()_-]/gu, '·');
     const apartats = files.flatMap((f) => f.apartats);
+    const perduts = retirats.filter((id) => !vistos.has(id));
     return [`## La porta · ${avui}`, '', '| Font | Publicats | Apartats | |', '| --- | ---: | ---: | --- |',
       ...files.map((f) => `| ${f.nom} | ${f.publicats} | ${f.apartats.length} | ${f.nota ? `⚠ ${pla(f.nota)}` : ''} |`), '',
-      ...(apartats.length ? ['Apartats: no surten al web fins que es corregeixin a la font.', '', ...apartats.map((a) => `- \`${pla(a.id, 220)}\`: ${pla(a.motiu)}`)] : ['Cap element apartat.']), ''].join('\n');
+      ...(apartats.length ? ['Apartats: no surten al web fins que es corregeixin a la font.', '', ...apartats.map((a) => `- \`${pla(a.id, 220)}\`: ${pla(a.motiu)}`)] : ['Cap element apartat.']), '',
+      ...(perduts.length ? ['⚠ Ids de `lloc/retirats.json` que no s\'han trobat mai: són mal escrits, o el contingut ja no hi era.', '', ...perduts.map((id) => `- \`${pla(id, 220)}\``), ''] : [])].join('\n');
   }
 
-  return { passa, bons, informe };
+  /** Els ids retirats que s'han trobat, avui o una altra nit. */
+  const retiratsTrobats = () => retirats.filter((id) => vistos.has(id));
+
+  return { passa, bons, informe, retiratsTrobats };
 }
 
 module.exports = { obrePorta };

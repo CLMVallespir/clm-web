@@ -17,7 +17,7 @@
 
 const { escapa, urlSegura, talla } = require('./text');
 const { dataLlegible, diaLlegible, diaIMes, suma } = require('./dates');
-const { WEB, aAdreca, adrecaActe } = require('./adreca');
+const { WEB, aAdreca, adrecaActe, idsDe } = require('./adreca');
 const regles = require('../web/portal-regles.js');
 
 const SUBSCRIPCIO = 'https://agenda.clm.cat/';
@@ -26,7 +26,9 @@ const MAX_SECCIO = 12;
 /**
  * Posa «pagina» a cada acte i curs, i «pagina» a cada poble. Dues adreces iguals: error
  * (d'actes, no n'hi pot arribar cap: eines/porta.js).
- * Retorna els passats que conserven la seva: si un acte nou la fa servir, mana el nou.
+ * Retorna:
+ *   passats   els que conserven la seva: si un acte nou la fa servir, mana el nou
+ *   mogudes   [adreça vella, adreça d'ara] dels actes que havien tingut un altre id (D-51)
  */
 function posaAdreces({ elements, pobles }, passats = []) {
   const vistes = new Set();
@@ -37,7 +39,11 @@ function posaAdreces({ elements, pobles }, passats = []) {
   };
   for (const p of Object.values(pobles)) p.pagina = nova(`/poble/${aAdreca(p.ca)}/`);
   for (const e of elements) if (adrecaActe(e)) e.pagina = nova(adrecaActe(e));
-  return passats.map((e) => ({ ...e, pagina: adrecaActe(e) })).filter((e) => !vistes.has(e.pagina) && vistes.add(e.pagina));
+  const lliure = (ruta) => !vistes.has(ruta) && vistes.add(ruta);
+  const velles = (llista) => llista.flatMap((e) => idsDe(e).slice(1).map((id) => [adrecaActe({ ...e, id }), e.pagina])).filter(([vella]) => vella && lliure(vella));
+  const mogudes = velles(elements); // abans que els passats: un acte ajornat és viu, i mana
+  const conservats = passats.map((e) => ({ ...e, pagina: adrecaActe(e) })).filter((e) => lliure(e.pagina));
+  return { passats: conservats, mogudes: [...mogudes, ...velles(conservats)] };
 }
 
 // --- peces ------------------------------------------------------------------

@@ -166,7 +166,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   // 2. Pàgines de l'aparador i del portal
   const portal = dadesPortal(arrel, avui);
   const { pobles, elements } = portal.json;
-  const passats = vives.posaAdreces(portal.json, portal.passats);
+  const { passats, mogudes } = vives.posaAdreces(portal.json, portal.passats);
   const setmana = fesSetmana({ elements, pobles, edicio: llegeixEdicio(arrel), avui });
   const paginaSetmana = vives.paginaSetmana(setmana, pobles);
   const dades = { elements, pobles, capes: portal.json.capes, articles, avui };
@@ -197,8 +197,8 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
     escriu(sortida, ruta, pinta(ruta, `${a.titol} · CLM`, a.resum || a.titol, paginaArticle(a), { imatge: a.imatge, llengua: a.llengua }));
   }
 
-  // 4. Redireccions de les adreces antigues (Framer)
-  for (const [vella, nova] of Object.entries(redireccions)) {
+  // 4. Redireccions de les adreces antigues: Framer, pobles i actes que han canviat d'id (D-51)
+  for (const [vella, nova] of [...Object.entries(redireccions), ...mogudes]) {
     if (!urlSegura(nova).startsWith('/')) throw new Error(`Redirecció cap a fora refusada: ${nova}`);
     if (decodeURIComponent(vella).replace(/\/?$/, '/') === nova) throw new Error(`Redirecció cap a ella mateixa: ${vella}`);
     const desti = escapa(nova);
@@ -226,7 +226,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
 
   // 7. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)
   fs.mkdirSync(path.join(sortida, 'portal'), { recursive: true });
-  fs.writeFileSync(path.join(sortida, 'portal', 'dades.json'), JSON.stringify(portal.json));
+  fs.writeFileSync(path.join(sortida, 'portal', 'dades.json'), JSON.stringify(portal.json, (camp, v) => (camp === 'abans' ? undefined : v))); // el navegador no en fa res
   const usades = new Set(portal.json.elements.map((e) => e.imatge).filter(Boolean));
   if (usades.size) fs.mkdirSync(path.join(sortida, 'imatges'), { recursive: true });
   for (const im of usades) fs.copyFileSync(path.join(arrel, im), path.join(sortida, im));

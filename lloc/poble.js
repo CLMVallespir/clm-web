@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { idsDe } = require('../eines/adreca');
 const { MAPA_POBLES, ALIES_MANUALS } = require('./mapa-dades');
 const CONTORNS = require('./contorns.json');
 const { mots, noms } = require('./mots-exclosos.json');
@@ -139,9 +140,10 @@ function pobleDEtiquetes(text) {
 
 /** Aplica lloc/validacions.json a un element (es crida al final de cada font). */
 function aplicaValidacio(element, validacions) {
-  if (Object.prototype.hasOwnProperty.call(validacions, element.id)) {
-    const insee = validacions[element.id];
-    if (insee && !NOM_CATALA.has(insee)) throw new Error(`validacions.json: «${insee}» no és un codi INSEE de Catalunya del Nord (${element.id})`);
+  const id = idsDe(element).find((i) => Object.prototype.hasOwnProperty.call(validacions, i));
+  if (id) {
+    const insee = validacions[id];
+    if (insee && !NOM_CATALA.has(insee)) throw new Error(`validacions.json: «${insee}» no és un codi INSEE de Catalunya del Nord (${id})`);
     if (insee) return { ...element, poble: insee, poble_estat: 'validat' };
     const { poble, poble_estat, ...sense } = element;
     return sense;

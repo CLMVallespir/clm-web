@@ -22,7 +22,7 @@ const { fesSetmana, llegeixEdicio } = require('./setmana');
 const { baixa } = require('../fonts-dades/comu');
 const { dadesPortal } = require('./portal');
 const { posaAdreces, quan } = require('./pagines-vives');
-const { WEB, CERCADORS } = require('./adreca');
+const { WEB, CERCADORS, idsDe } = require('./adreca');
 
 const AGENDA = 'https://agenda.clm.cat/';
 
@@ -60,7 +60,7 @@ async function principal(args) {
   if (!edicio) throw new Error('No hi ha content/setmana.json');
   const { elements, pobles } = dadesPortal(arrel, edicio.del).json;
   const setmana = fesSetmana({ elements, pobles, edicio, avui: edicio.del });
-  const falten = edicio.actes.filter((a) => !setmana.actes.some((x) => x.e.id === a.id)).map((a) => a.id);
+  const falten = edicio.actes.filter((a) => !setmana.actes.some((x) => idsDe(x.e).includes(a.id))).map((a) => a.id);
   if (falten.length) throw new Error(`Actes triats que no són a l'agenda: ${falten.join(', ')}`);
   posaAdreces({ elements, pobles });
   const kit = fesKit({ setmana, pobles, senseWeb: args.includes('--sense-web') || !CERCADORS });
