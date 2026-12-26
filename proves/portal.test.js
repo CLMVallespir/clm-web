@@ -48,7 +48,7 @@ test('el portal es construeix encara que no hi hagi dades (abans de la primera n
 });
 
 test('S6/S10: el portal i la prèvia no fan servir HTML i només carrega YouTube sense galetes i Spotify, després d\'un clic', () => {
-  const codi = ['portal.js', 'previa.js', 'portal-regles.js', 'menu.js'].map((f) => fs.readFileSync(path.join(ARREL, 'web', f), 'utf8')).join('\n').replace(/(^|\s)\/\/\s.*$/gm, '');
+  const codi = ['portal.js', 'previa.js', 'portal-regles.js', 'calendari.js', 'menu.js'].map((f) => fs.readFileSync(path.join(ARREL, 'web', f), 'utf8')).join('\n').replace(/(^|\s)\/\/\s.*$/gm, '');
   for (const perill of ['.innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function', 'setAttribute(\'style']) {
     assert.ok(!codi.includes(perill), `un script del portal conté ${perill}`);
   }

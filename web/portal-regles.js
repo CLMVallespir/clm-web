@@ -3,7 +3,7 @@
 //
 // Només rep dades i retorna dades, sense tocar la pàgina: per això es prova
 // amb node (proves/portal-regles.test.js). El navegador el carrega abans de
-// portal.js i el troba a window.ReglesPortal.
+// portal.js, i després de calendari.js, i el troba a window.ReglesPortal.
 //   dades    /portal/dades.json (capes, pobles, elements)
 //   actives  { capa: true o false }
 //   poble    codi INSEE, o '' per a tot el país
@@ -11,6 +11,8 @@
 
 (function (arrel) {
   'use strict';
+
+  var calendari = typeof module !== 'undefined' && module.exports ? require('./calendari.js') : arrel.Calendari;
 
   /** D-37: les capes d'avui i de demà, actives; les d'ahir, no. */
   function activesPerDefecte(capes) {
@@ -67,8 +69,6 @@
     return n;
   }
 
-  function dies(e) { return e.data_fi ? (new Date(e.data_fi) - new Date(e.data_inici)) / 864e5 : 0; }
-
   // La vida del país: el que distingeix el portal d'una agenda turística.
   var DEL_PAIS = /catal[aà]|sardan|\brif(l|fl)|gegant|castell(s|ers)\b|\bti[oó]\b|pessebre|goigs|cobla|havaner|correfoc|gralla|aplec|cantada|caramelles|\breis\b|bressola/i;
   function delPais(e) { return DEL_PAIS.test([e.titol, e.organitza, e.descripcio_ca].filter(Boolean).join(' ')); }
@@ -81,7 +81,7 @@
     var limit = new Date(Date.parse(avui + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
     function clau(e) { return (e.data_inici < limit && delPais(e) ? '0' : '1') + e.data_inici; }
     return dades.elements.filter(function (e) {
-      return e.capa === 'agenda' && !e.periodicitat && e.imatge && e.data_inici >= avui && dies(e) <= 5;
+      return e.capa === 'agenda' && !e.periodicitat && e.imatge && e.data_inici >= avui && calendari.dies(e) <= 5;
     }).sort(function (a, b) { return clau(a) < clau(b) ? -1 : clau(a) > clau(b) ? 1 : 0; });
   }
 

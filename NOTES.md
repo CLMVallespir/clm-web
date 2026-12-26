@@ -306,6 +306,13 @@
   propietari. Descartat: un «senyal de vida» automàtic cada mes, que demanaria
   donar a l'Action dret d'escriptura (S3). Límit: si les nits s'aturen del tot, no
   hi ha res que ho digui; ni si «Què fas?» contesta però ja no hi entra cap acte.
+- **D-53 · 26/12.** Quan s'acaba un acte ho decideix un sol fitxer,
+  `web/calendari.js`, a la construcció i al navegador. Abans ho deien vuit, i el mapa
+  no ho mirava: com que la nit arriba cap a les deu del matí, fins llavors comptava
+  els actes d'ahir. Ara el mapa els treu en el moment de la visita. «Avui» és el dia
+  de Perpinyà, no el del servidor ni el del visitant. Límit: les pàgines fetes a la
+  nit (`/activitats/`, `/setmana/`, les de cada poble i cada acte) encara esperen la
+  publicació del matí.
 
 ## 3. Fonts: el que se'n sap
 

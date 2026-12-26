@@ -22,7 +22,8 @@
 
 const { textPla } = require('../fonts-dades/comu');
 const { urlSegura } = require('./text');
-const { esData, dataFinal, suma } = require('./dates');
+const { esData, suma } = require('./dates');
+const { vigents } = require('../web/calendari.js');
 const { adrecaActe, idsDe } = require('./adreca');
 const { capes } = require('../web/capes.json');
 
@@ -80,7 +81,6 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
   const vistos = new Set(trobats);
   const adreces = new Set(); // de tota la nit: dues fonts no poden fer la mateixa pàgina
   const files = [];          // una per font, per a l'informe
-  const viu = (e) => !CAPES.get(e.capa).caduca || !dataFinal(e) || dataFinal(e) >= avui;
 
   /** Retirat per una persona, amb l'id d'ara o amb un que havia tingut. */
   const retirat = (e) => {
@@ -124,7 +124,7 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
     const [dAvui, dAbans] = [[], []]; // apartats
     const bons = tria(nous, font.neteja, dAvui);
     const vells = tria(desats, font.neteja, dAbans);
-    const coneguts = vells.filter(viu).length;
+    const coneguts = vigents(vells, capes, avui).length;
     const recompte = `n'han arribat ${bons.length} de bons, i en teníem ${coneguts} de vigents`;
     let nota = error || (nous.length ? '' : 'cap element: la lectura és buida');
     let retinguda = !nota && (!bons.length || (!font.acumula && coneguts >= MINIM && bons.length < coneguts / 2));

@@ -21,9 +21,8 @@ const { escapa } = require('./text');
 const { MAPA_POBLES } = require('../lloc/mapa-dades');
 const CONTORNS = require('../lloc/contorns.json');
 const { noms: CORREGITS } = require('../lloc/noms.json'); // D-44
+const calendari = require('../web/calendari.js');
 const { grups: GRUPS, capes: CAPES } = require('../web/capes.json');
-
-const CADUQUEN = new Set(CAPES.filter((c) => c.caduca).map((c) => c.k));
 
 const AMPLADA = 1000;
 const COS = Math.cos((42.6 * Math.PI) / 180);
@@ -92,15 +91,13 @@ const llegeixJson = (f, perDefecte) => {
 };
 
 /** Tot el que la pàgina carrega: pobles amb el seu centre, i elements vigents. */
-function dadesPortal(arrel, avui = new Date().toISOString().slice(0, 10)) {
+function dadesPortal(arrel, avui = calendari.avui()) {
   const toponimia = llegeixJson(path.join(arrel, 'dades', 'toponimia.json'), {});
   const pobles = fitxesPobles(toponimia);
   const { svg, centres } = mapaSvg(pobles);
   for (const [insee, c] of Object.entries(centres)) if (pobles[insee]) pobles[insee].c = c;
   const desats = (fitxer) => llegeixJson(path.join(arrel, 'dades', fitxer), {}).elements || [];
-  const elements = desats('elements.json')
-    // els actes i cursos ja acabats no surten
-    .filter((e) => !CADUQUEN.has(e.capa) || !e.data_inici || (e.data_fi || e.data_inici) >= avui)
+  const elements = calendari.vigents(desats('elements.json'), CAPES, avui)
     .map((e) => {
       // una miniatura que no és on ha de ser, o amb un nom estrany, no es publica
       if (e.imatge && !(/^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(e.imatge) && fs.existsSync(path.join(arrel, e.imatge)))) {

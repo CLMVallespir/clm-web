@@ -25,6 +25,7 @@ const { escapa, urlSegura, imatgeSegura } = require('./text');
 const { llegeixCapcalera } = require('./frontmatter');
 const { markdownAHtml } = require('./markdown');
 const { dataLlegible } = require('./dates');
+const calendari = require('../web/calendari.js');
 const { dadesPortal } = require('./portal');
 const { WEB, CERCADORS, aAdreca } = require('./adreca');
 const { fesSetmana, llegeixEdicio } = require('./setmana');
@@ -129,7 +130,7 @@ function escriu(sortida, ruta, html) {
   fs.writeFileSync(fitxer, html);
 }
 
-function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = new Date().toISOString().slice(0, 10), cercadors = CERCADORS } = {}) {
+function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui = calendari.avui(), cercadors = CERCADORS } = {}) {
   const web = path.join(arrel, 'web');
   const plantilla = fs.readFileSync(path.join(web, 'plantilla.html'), 'utf8');
   const { pagines, menu: entrades, peu: nomesPeu = [] } = JSON.parse(fs.readFileSync(path.join(web, 'pagines.json'), 'utf8'));
@@ -221,7 +222,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   if (cercadors) fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'menu.js', 'portal-regles.js', 'previa.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'menu.js', 'calendari.js', 'portal-regles.js', 'previa.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
   // 7. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)

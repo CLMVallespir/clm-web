@@ -20,6 +20,7 @@
   var el = P.el; var data = P.data; var quan = P.quan; var imatge = P.imatge;
   var MAX = 6; // elements per secció abans de «Veure'n més»
 
+  var avui = window.Calendari.avui(); // el dia de la visita, no el de la construcció
   var actives = {};
 
   var D = null;           // dades.json
@@ -34,7 +35,6 @@
   var etiqueta = document.getElementById('etiqueta');
   var SVG = 'http://www.w3.org/2000/svg';
 
-  function avui() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function nomPoble(insee) { return D.pobles[insee] ? D.pobles[insee].ca : ''; }
   function mostra(x) { P.mostra(x, nomPoble(x.poble)); }
 
@@ -165,7 +165,7 @@
     fitxa.appendChild(el('h2', '', p.ca));
     var fr = el('p', 'fr', p.fr); fr.lang = 'fr'; fitxa.appendChild(fr);
     if (p.gent) { var g = el('p', 'gentilici'); g.appendChild(el('b', '', 'Gentilici · ')); g.appendChild(document.createTextNode(p.gent)); fitxa.appendChild(g); }
-    var s = R.seccions(D, actives, actual, avui());
+    var s = R.seccions(D, actives, actual, avui);
     if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble.'));
     s.forEach(function (x) { fitxa.appendChild(seccio(x)); });
   }
@@ -173,7 +173,7 @@
     fitxa.appendChild(el('h2', 'fitxa-pais', 'Tota Catalunya del Nord'));
     var ajuda = el('p', 'buit', 'Tria un poble al mapa. '); var fr = el('span', '', 'Choisissez un village sur la carte.'); fr.lang = 'fr';
     ajuda.appendChild(fr); fitxa.appendChild(ajuda);
-    R.seccions(D, actives, '', avui()).forEach(function (x, i) { fitxa.appendChild(seccio(x, i > 0)); });
+    R.seccions(D, actives, '', avui).forEach(function (x, i) { fitxa.appendChild(seccio(x, i > 0)); });
   }
 
   // --- cerca ------------------------------------------------------------------
@@ -216,6 +216,7 @@
   // --- inici ------------------------------------------------------------------
   fetch('/portal/dades.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (dades) {
     D = dades;
+    D.elements = window.Calendari.vigents(D.elements, D.capes, avui); // els cercles, els nombres i les fitxes surten d'aquí
     actives = R.activesPerDefecte(D.capes);
     var noms = document.getElementById('noms-pobles');
     Object.keys(D.pobles).map(function (k) { return D.pobles[k].ca; }).sort(function (a, b) { return a.localeCompare(b, 'ca'); })
