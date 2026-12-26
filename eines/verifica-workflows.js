@@ -3,11 +3,17 @@
 //
 //   node eines/verifica-workflows.js
 //
+// És una llista tancada: el que no s'escriu exactament d'una de les maneres
+// previstes és un error, comentaris inclosos. Així no cal endevinar totes les
+// maneres que té YAML de dir el mateix. Si un dia cal una línia nova, s'afegeix
+// aquí, i aquell canvi es veu.
+//
 // S4: cada «uses:» porta l'empremta SHA de 40 caràcters (una etiqueta com @v4
 //     es pot moure; una empremta no).
 // S3: «permissions: {}» a dalt de tot, i cada job demana els seus drets.
-// I a més: cap disparador pull_request_target, cap secret que no sigui
-// YOUTUBE_API_KEY, checkout sense guardar credencials.
+// S1: cap secret que no sigui YOUTUBE_API_KEY.
+// I a més: cap disparador que doni drets a codi de fora, i checkout sense
+// guardar credencials.
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -15,24 +21,29 @@
 const fs = require('fs');
 const path = require('path');
 
-const SECRETS_PERMESOS = new Set(['YOUTUBE_API_KEY']);
-const DRETS_PERMESOS = new Set(['contents: read', 'pages: write', 'id-token: write']);
+const DRETS = ['permissions: {}', '    permissions: {}', '    permissions:\n      contents: read', '    permissions:\n      pages: write\n      id-token: write'];
+const SECRET = '${{ secrets.YOUTUBE_API_KEY }}';
+const USES = /^\s*(- )?uses: [\w.-]+(\/[\w.-]+)+@[0-9a-f]{40}( # v[\d.]+)?$/;
 
 function verifica(text, nom) {
   const errors = [];
   const linies = text.split('\n');
-  if (!/^permissions:\s*\{\}\s*$/m.test(text)) errors.push(`${nom}: falta «permissions: {}» a dalt de tot (S3)`);
-  if (/pull_request_target/.test(text)) errors.push(`${nom}: pull_request_target no està permès`);
+  const quants = (peca) => text.split(peca).length - 1;
+  if (!linies.includes('permissions: {}')) errors.push(`${nom}: falta «permissions: {}» a dalt de tot (S3)`);
+  if (/pull_request_target|workflow_run/.test(text)) errors.push(`${nom}: pull_request_target i workflow_run no estan permesos`);
   linies.forEach((l, i) => {
-    const uses = l.match(/^\s*-?\s*uses:\s*([^\s#]+)/);
-    if (uses && !/^[\w.\-]+\/[\w.\-]+(\/[\w.\-\/]+)?@[0-9a-f]{40}$/.test(uses[1])) errors.push(`${nom}:${i + 1}: «${uses[1]}» no està fixat per SHA (S4)`);
-    for (const [, s] of l.matchAll(/secrets\.([A-Za-z0-9_]+)/g)) if (!SECRETS_PERMESOS.has(s)) errors.push(`${nom}:${i + 1}: secret no previst ${s} (S1)`);
-    const dret = l.match(/^\s{6}([a-z\-]+:\s*(?:read|write))\s*$/);
-    if (dret && !DRETS_PERMESOS.has(dret[1].replace(/\s+/g, ' '))) errors.push(`${nom}:${i + 1}: dret no previst «${dret[1]}» (S3)`);
-    const global = l.match(/^\s*permissions:\s*(write-all|read-all)/);
-    if (global) errors.push(`${nom}:${i + 1}: drets globals «${global[1]}» no permesos (S3)`);
+    const falla = (que) => errors.push(`${nom}:${i + 1}: ${que}: «${l.trim()}»`);
+    // El bloc sencer de drets: la línia i les que hi pengen, fins a la primera que ja no;
+    // una línia buida o un comentari no l'acaben.
+    const despres = linies.slice(i + 1).filter((m) => !/^\s*(#.*)?$/.test(m));
+    const fi = despres.findIndex((m) => !/^ {5}/.test(m));
+    const bloc = [l, ...(fi < 0 ? despres : despres.slice(0, fi))].join('\n');
+    if (/permissions/i.test(l) && !DRETS.includes(bloc)) falla('drets no previstos (S3)');
+    if (/secrets/i.test(l.replace(SECRET, ''))) falla('secret no previst (S1)');
+    if (/uses/i.test(l) && !USES.test(l)) falla('no està fixat per SHA (S4)');
   });
-  if (/actions\/checkout@/.test(text) && !/persist-credentials:\s*false/.test(text)) errors.push(`${nom}: checkout sense «persist-credentials: false»`);
+  if (quants('actions/checkout@') !== quants('\n          persist-credentials: false\n')) errors.push(`${nom}: checkout sense «persist-credentials: false»`);
+  if (/\\[ux]/i.test(text)) errors.push(`${nom}: una lletra escrita amb codi (\\u, \\x) pot amagar una d'aquestes paraules`);
   return errors;
 }
 

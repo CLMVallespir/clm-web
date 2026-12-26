@@ -17,18 +17,15 @@
 
 const { escapa, urlSegura, talla } = require('./text');
 const { dataLlegible, diaLlegible, diaIMes, suma } = require('./dates');
-const { WEB } = require('./adreca');
+const { WEB, aAdreca, adrecaActe } = require('./adreca');
 const regles = require('../web/portal-regles.js');
 
 const SUBSCRIPCIO = 'https://agenda.clm.cat/';
 const MAX_SECCIO = 12;
 
-const aAdreca = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-const adrecaActe = (e) => `/acte/${aAdreca(e.id.replace(/^[^:]*:/, ''))}/`;
-
 /**
- * Posa «pagina» a cada acte i curs, i «pagina» a cada poble. Dues adreces iguals: error.
+ * Posa «pagina» a cada acte i curs, i «pagina» a cada poble. Dues adreces iguals: error
+ * (d'actes, no n'hi pot arribar cap: eines/porta.js).
  * Retorna els passats que conserven la seva: si un acte nou la fa servir, mana el nou.
  */
 function posaAdreces({ elements, pobles }, passats = []) {
@@ -39,7 +36,7 @@ function posaAdreces({ elements, pobles }, passats = []) {
     return ruta;
   };
   for (const p of Object.values(pobles)) p.pagina = nova(`/poble/${aAdreca(p.ca)}/`);
-  for (const e of elements) if (e.capa === 'agenda' || e.capa === 'aprendre') e.pagina = nova(adrecaActe(e));
+  for (const e of elements) if (adrecaActe(e)) e.pagina = nova(adrecaActe(e));
   return passats.map((e) => ({ ...e, pagina: adrecaActe(e) })).filter((e) => !vistes.has(e.pagina) && vistes.add(e.pagina));
 }
 
@@ -235,4 +232,4 @@ ${mes.length ? `<section class="contingut-ample bloc mes-setmana">${mes.map(([ca
   };
 }
 
-module.exports = { posaAdreces, aAdreca, paginaActe, paginaPoble, paginaSetmana, targetaActe, ics, quan };
+module.exports = { posaAdreces, paginaActe, paginaPoble, paginaSetmana, targetaActe, ics, quan };

@@ -11,7 +11,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { baixaText, validaLlista, textPla } = require('./comu');
+const { baixaText, textPla } = require('./comu');
 const { punts } = require('./kml');
 const { pobleDePunt } = require('../lloc/poble');
 
@@ -28,7 +28,7 @@ const parteix = (linia) => {
 };
 
 function interpretaEnsenyament(kml) {
-  const elements = punts(kml).map((p) => {
+  return punts(kml).map((p) => {
     const poble = pobleDePunt(p.lon, p.lat);
     const parts = p.linies.map(parteix);
     return {
@@ -43,7 +43,6 @@ function interpretaEnsenyament(kml) {
       poble_estat: poble ? 'font' : undefined,
     };
   });
-  return validaLlista(elements, 'OPLC ensenyament');
 }
 
 /** Retorna { INSEE: { nom, gentilicis } } amb el nom català del municipi. */

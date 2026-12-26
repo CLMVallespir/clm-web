@@ -3,10 +3,12 @@
 //
 //   node eines/actualitza.js     (cada nit, des de .github/workflows/actualitza.yml)
 //
-// Per a cada font: llegeix -> valida -> aplica lloc/validacions.json -> desa
-// dades/<font>.json. Si una font falla, es conserven les dades de l'última
-// lectura bona i la publicació continua (S9); l'error queda a dades/estat.json
-// i surt com a avís a GitHub.
+// Per a cada font: llegeix -> la porta (eines/porta.js) -> desa dades/<font>.json
+// -> aplica lloc/validacions.json. La porta aparta els elements dolents i, si la
+// font falla o es queda sense mig contingut, retorna els de l'última lectura bona:
+// la publicació continua (S9). Què ha passat queda a dades/estat.json i a la
+// pàgina de la nit a GitHub; si s'ha retingut una font, la nit surt en vermell
+// després de publicar (job «avisa»), i GitHub ho diu per correu.
 // Al final: miniatures locals (eines/imatges.js) i dades/elements.json, la
 // llista única que farà servir el portal; i dades/passats.json, els actes ja
 // acabats, perquè l'adreça que algú va compartir no digui «no existeix» (D-45).
@@ -19,7 +21,8 @@ const path = require('path');
 const { FONTS, TOPONIMIA } = require('../fonts-dades');
 const { aplicaValidacio } = require('../lloc/poble');
 const { posaMiniatures } = require('./imatges');
-const { suma } = require('./dates');
+const { obrePorta } = require('./porta');
+const { suma, dataFinal } = require('./dates');
 
 const ARREL = path.join(__dirname, '..');
 
@@ -30,9 +33,12 @@ const llegeixJson = (f, perDefecte) => {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return perDefecte; }
 };
 
-/** L'estat d'una font després d'una lectura; oblida si abans era en espera. */
+/** Un avís de GitHub: una sola línia, vingui d'on vingui el text. */
+const avisa = (titol, text) => console.log(`::warning title=${titol}::${String(text).replace(/\s+/g, ' ')}`);
+
+/** L'estat d'una font després d'una lectura; oblida si abans era en espera o retinguda. */
 function nouEstat(anterior, canvis) {
-  const { en_espera, ...resta } = anterior || {};
+  const { en_espera, retinguda_des_de, ...resta } = anterior || {};
   return { ...resta, ...canvis };
 }
 
@@ -44,10 +50,9 @@ const DIES_PASSATS = 365; // un any: després, la pàgina d'un acte s'esborra
  * pesaria més que tot el web.
  */
 function passats(coneguts, avui, fontsEnEspera) {
-  const final = (e) => e.data_fi || e.data_inici;
   const limit = suma(avui, -DIES_PASSATS);
-  const darrers = new Map(coneguts.filter((e) => ['agenda', 'aprendre'].includes(e.capa) && final(e)).map((e) => [e.id, e]));
-  return [...darrers.values()].filter((e) => final(e) < avui && final(e) >= limit && !fontsEnEspera.includes(e.font))
+  const darrers = new Map(coneguts.filter((e) => ['agenda', 'aprendre'].includes(e.capa) && dataFinal(e)).map((e) => [e.id, e]));
+  return [...darrers.values()].filter((e) => dataFinal(e) < avui && dataFinal(e) >= limit && !fontsEnEspera.includes(e.font))
     .map(({ imatge, ...e }) => e);
 }
 
@@ -59,7 +64,13 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
   const validacions = llegeixJson(path.join(arrel, 'lloc', 'validacions.json'), { validacions: {} }).validacions;
   const estat = llegeixJson(path.join(dades, 'estat.json'), {});
   const ara = new Date().toISOString();
+  // Un error d'escriptura aquí atura la nit: el que s'ha retirat no pot tornar a sortir sense avís (S11).
+  const llista = path.join(arrel, 'lloc', 'retirats.json');
+  const { retirats } = fs.existsSync(llista) ? JSON.parse(fs.readFileSync(llista, 'utf8')) : { retirats: [] };
+  if (!Array.isArray(retirats)) throw new Error('lloc/retirats.json: falta la llista «retirats»');
+  const porta = obrePorta({ avui, retirats });
   const tots = [];
+  const retingudes = [];
 
   for (const font of fonts) {
     const fitxer = path.join(dades, `${font.nom}.json`);
@@ -68,24 +79,21 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
       estat[font.nom] = { en_espera: true };
       continue;
     }
-    const anterior = llegeixJson(fitxer, null);
-    try {
-      let elements = await font.llegeix({ avui });
-      if (font.acumula && anterior) {
-        const junts = new Map(anterior.elements.map((e) => [e.id, e]));
-        for (const e of elements) junts.set(e.id, e);
-        elements = [...junts.values()];
-      }
-      if (font.neteja) elements = elements.map(font.neteja);
-      desaJson(fitxer, { font: font.nom, llegit: ara, elements });
-      estat[font.nom] = nouEstat(estat[font.nom], { darrera_lectura_bona: ara, elements: elements.length, error: '' });
-    } catch (e) {
-      estat[font.nom] = nouEstat(estat[font.nom], { error: String(e.message).slice(0, 300), data_error: ara });
-      console.log(`::warning title=Font ${font.nom}::${String(e.message).slice(0, 300)} (es conserven les dades del ${anterior ? anterior.llegit.slice(0, 10) : 'cap dia: no n\'hi ha'})`);
-    }
-    const actual = llegeixJson(fitxer, null);
-    // també si avui la lectura ha fallat i es fan servir les dades desades
-    if (actual) tots.push(...(font.neteja ? actual.elements.map(font.neteja) : actual.elements));
+    const desats = llegeixJson(fitxer, { elements: [] }).elements;
+    let nous = [];
+    let error = '';
+    try { nous = [...await font.llegeix({ avui })]; } catch (e) { error = String(e.message || e).slice(0, 300); }
+    const { retinguda_des_de } = estat[font.nom] || {};
+    const r = porta.passa({ font, nous, error, desats, retinguda_des_de });
+    if (r.nova) desaJson(fitxer, { font: font.nom, llegit: ara, elements: r.elements });
+    if (r.retinguda) retingudes.push(font.nom);
+    if (r.nota) avisa(`Font ${font.nom}`, r.nota);
+    estat[font.nom] = nouEstat(estat[font.nom], {
+      ...(r.nova ? { darrera_lectura_bona: ara, elements: r.elements.length, error: '' } : { error: r.nota, data_error: ara }),
+      apartats: r.apartats,
+      ...(r.retinguda_des_de ? { retinguda_des_de: r.retinguda_des_de } : {}),
+    });
+    tots.push(...r.elements);
   }
 
   // Noms i gentilicis de cada poble (OPLC), amb la mateixa regla S9.
@@ -98,7 +106,7 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
       estat.toponimia = { darrera_lectura_bona: ara, error: '' };
     } catch (e) {
       estat.toponimia = nouEstat(estat.toponimia, { error: String(e.message).slice(0, 300), data_error: ara });
-      console.log(`::warning title=Font toponimia::${String(e.message).slice(0, 300)}`);
+      avisa('Font toponimia', String(e.message).slice(0, 300));
     }
   }
 
@@ -106,23 +114,25 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, enEspera = EN_ESPERA, 
     try {
       return aplicaValidacio(e, validacions);
     } catch (error) { // un codi mal escrit no atura la nit: l'element es queda «a validar»
-      console.log(`::warning title=Validacions::${error.message}`);
+      avisa('Validacions', error.message);
       return e;
     }
   });
   const amb = await posaMiniatures(validats, path.join(arrel, 'imatges'), baixaImatge);
-  const anteriors = ['passats.json', 'elements.json'].flatMap((f) => llegeixJson(path.join(dades, f), { elements: [] }).elements);
+  const anteriors = ['passats.json', 'elements.json'].flatMap((f) => porta.bons(llegeixJson(path.join(dades, f), { elements: [] }).elements));
   const callades = fonts.filter((f) => enEspera.includes(f.nom)).map((f) => f.credit);
   desaJson(path.join(dades, 'passats.json'), { generat: ara, elements: passats([...anteriors, ...amb], avui, callades) });
   desaJson(path.join(dades, 'elements.json'), { generat: ara, elements: amb });
   desaJson(path.join(dades, 'estat.json'), estat);
-  return { elements: amb.length, estat };
+  return { elements: amb.length, estat, retingudes, informe: porta.informe() };
 }
 
 if (require.main === module) {
-  actualitza().then(({ elements, estat }) => {
-    console.log(`Fet: ${elements} elements.`);
-    for (const [nom, e] of Object.entries(estat)) console.log(e.en_espera ? `  ⏸ ${nom}: en espera, no es publica` : `  ${e.error ? "✗" : "✓"} ${nom}${e.error ? ": " + e.error : ` (${e.elements ?? ""})`}`);
+  actualitza().then(({ elements, informe, retingudes }) => {
+    console.log(`Fet: ${elements} elements.\n\n${informe}`);
+    const { GITHUB_STEP_SUMMARY: resum, GITHUB_OUTPUT: sortida } = process.env; // només a GitHub
+    if (resum) fs.appendFileSync(resum, informe);
+    if (sortida) fs.appendFileSync(sortida, `retingudes=${retingudes.join(' ')}\n`); // per al job «avisa»
   }).catch((e) => { console.error(e); process.exit(1); });
 }
 

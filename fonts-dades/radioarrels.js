@@ -21,11 +21,13 @@
 
 'use strict';
 
-const { baixaText, validaLlista, textPla } = require('./comu');
-const { mencions, pobleDeNom, proposaPoble, COMARCA } = require('../lloc/poble');
+const { baixaText, textPla } = require('./comu');
+const { normalitza, mencions, pobleDeNom, proposaPoble, COMARCA } = require('../lloc/poble');
 
 const ARREL = 'https://www.radioarrels.cat';
-const IMATGE_MEMORIA = `${ARREL}/img/700/700/4091/force`; // imatge de /programa/memoria
+// La imatge de /programa/memoria, amb Berenguer Ballester (propietari, 20/12).
+// Si l'adreça canvia, la baixada falla i el portal hi posa un micròfon.
+const IMATGE_MEMORIA = `${ARREL}/img/700/700/4091/force`;
 const PAGINES_PODCASTS = 3;          // 15 pòdcasts per pàgina
 const SERIES = ['vilatges-del-conflent', 'pobles-abandonats-del-conflent', 'rutes-amb-historia'];
 const MAX_PAGINES_SERIE = 8;
@@ -46,16 +48,25 @@ const dins = (bloc, etiqueta) => {
   return m ? m[1].replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, '') : '';
 };
 
+const cuaAdreca = (url) => normalitza(String(url).replace(/^.*\/podcast\/\d+/, ''));
+
+/** «Memòria», encara que un dia canviï l'etiqueta del programa: també pel títol i per l'adreça. */
+const esMemoria = (e) => /memori/.test(normalitza(e.categoria)) || [normalitza(e.titol), cuaAdreca(e.url)].some((t) => /^memori(a|es)\b/.test(t));
+
 /**
  * S11: el nom de la persona entrevistada és al títol i a l'adreça llarga.
- * Del títol només en queda «Memòria 239», i de l'adreça el número. S'aplica
- * als pòdcasts llegits avui i també als desats altres nits (eines/actualitza.js).
+ * Del títol només en queda «Memòria 239», i de l'adreça el número. Un pòdcast
+ * sense nom de programa podria ser-ne un: no surt. La porta (eines/porta.js) ho
+ * aplica als pòdcasts llegits avui i als desats altres nits.
  */
 function amagaNoms(e) {
-  if (e.categoria !== 'Memòria' || MEMORIA_AMB_NOMS) return e;
-  const num = (String(e.titol).match(/^Memòria\s+(\d+)/) || [])[1];
+  if (MEMORIA_AMB_NOMS) return e;
+  if (!e.categoria) throw new Error('sense nom de programa: podria dur el nom d\'una persona (S11)');
+  if (!esMemoria(e)) return e;
+  const [, num] = [normalitza(e.titol), cuaAdreca(e.url)].map((t) => t.match(/^memoria (\d+)/)).find(Boolean) || [];
   return {
     ...e,
+    categoria: 'Memòria',
     titol: num ? `Memòria ${num}` : 'Memòria',
     url: `${ARREL}/podcast/${e.id.replace('radioarrels:podcast-', '')}`,
     imatge_font: IMATGE_MEMORIA,
@@ -87,7 +98,7 @@ function interpretaRss(xml) {
       poble_estat: poble ? 'proposat' : undefined,
     });
   }
-  return validaLlista(elements, 'Ràdio Arrels notícies');
+  return elements;
 }
 
 /** Una pàgina de /podcasts -> elements. «avui» serveix per descartar dates impossibles. */
@@ -100,8 +111,8 @@ function interpretaPodcasts(html, avui) {
     const d = (cos.match(/(\d{2})\/(\d{2})\/(\d{4})/) || []);
     let data = d[3] ? `${d[3]}-${d[2]}-${d[1]}` : '';
     if (data > avui) data = ''; // el seu web en mostra del 2027 i del 2028: millor cap data que una de falsa
-    const poble = programa === 'Memòria' ? '' : proposaPoble(titol) || (/Conflent/.test(programa) ? PRADA : EL_SOLER);
-    elements.push(amagaNoms({
+    const poble = esMemoria({ categoria: programa, titol, url }) ? '' : proposaPoble(titol) || (/Conflent/.test(programa) ? PRADA : EL_SOLER);
+    elements.push({ // «Memòria» encara hi porta el nom: el treu amagaNoms, a la porta
       id: 'radioarrels:podcast-' + num,
       capa: 'podcasts',
       font: 'Ràdio Arrels',
@@ -109,12 +120,9 @@ function interpretaPodcasts(html, avui) {
       categoria: programa,
       data_inici: data,
       url,
-      // «Memòria»: la imatge del programa, amb Berenguer Ballester (propietari, 20/12).
-      // Si l'adreça canvia, la baixada falla i el portal hi posa un micròfon.
-      imatge_font: programa === 'Memòria' ? IMATGE_MEMORIA : undefined,
       poble,
       poble_estat: poble ? 'proposat' : undefined,
-    }));
+    });
   }
   return elements;
 }
@@ -160,7 +168,7 @@ async function llegeixNoticies() {
       noticies[i + j] = { ...situa(e, territorisDeLaNoticia(html)), ...(audio ? { audio } : {}) };
     }));
   }
-  return validaLlista(noticies, 'Ràdio Arrels notícies');
+  return noticies;
 }
 
 /**
@@ -206,7 +214,7 @@ async function llegeixPodcasts({ avui, pagines = PAGINES_PODCASTS } = {}) {
     tots.push(...interpretaPodcasts(html, avui));
   }
   for (const slug of SERIES) tots.push(...await llegeixSerie(slug, avui)); // al final: del mateix capítol, val la lectura més completa
-  return validaLlista([...new Map(tots.map((e) => [e.id, e])).values()], 'Ràdio Arrels pòdcasts');
+  return [...new Map(tots.map((e) => [e.id, e])).values()];
 }
 
 module.exports = { llegeixNoticies, llegeixPodcasts, interpretaRss, interpretaPodcasts, audioDeLaNoticia, territorisDeLaNoticia, situa, situaCapitol, dataRss, amagaNoms, MEMORIA_AMB_NOMS };
