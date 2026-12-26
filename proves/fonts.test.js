@@ -4,7 +4,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const quefas = require('../fonts-dades/quefas');
-const oplc = require('../fonts-dades/oplc');
 const guiacatnord = require('../fonts-dades/guiacatnord');
 const radioarrels = require('../fonts-dades/radioarrels');
 const youtube = require('../fonts-dades/youtube');
@@ -38,18 +37,21 @@ test('Què fas?: agenda, classes d\'Òmnium a «aprendre», trampes netejades', 
   assert.throws(() => quefas.interpreta('{"no":"llista"}', '2026-12-17'), /no és una llista/);
 });
 
-const KML = (punts) => `<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder><name>Liceus / Lycées</name>${punts}</Folder></Document></kml>`;
-const PUNT = (nom, desc, lon, lat, dades = '') => `<Placemark><name>${nom}</name><description><![CDATA[${desc}]]></description>${dades}<Point><coordinates>${lon},${lat},0</coordinates></Point></Placemark>`;
+test('Què fas?: un acte amb un camp impossible no calla els altres; cap cartell que no sigui nostre; cap persona a «organitza»', () => {
+  const acte = (id, mes) => ({ id, titol: id, estat: 'publicat', data_inici: '2026-12-20', municipi: 'Ceret', ...mes });
+  const estrany = { toString: 'x' };
+  const r = passa('quefas', quefas.interpreta(JSON.stringify([acte('bo'), acte('imatge', { imatge_url: ['https://res.cloudinary.com/clm-agenda/image/upload/x'] }),
+    acte('titol', { titol: estrany }), acte('poble', { municipi: estrany }), acte('hora', { hora: estrany })]), '2026-12-17'));
+  assert.deepStrictEqual(r.map((e) => e.id.replace(/^quefas:|-66049$/g, '')), ['bo', 'imatge', 'poble', 'hora']);
+  const [cartell, qui] = ['imatge_font', 'organitza'].map((camp) => (mes) => passa('quefas', quefas.interpreta(JSON.stringify([acte('a', mes)]), '2026-12-17'))[0][camp]);
+  for (const u of ['https://res.cloudinary.com/altri/image/upload/x.png', 'https://res.cloudinary.com/clm-agenda/image/upload/../../../altri/x.png', 'https://res.cloudinary.com/clm-agenda/raw/upload/x']) assert.strictEqual(cartell({ imatge_url: u }), undefined, u);
+  for (const a of ['Jean Dupont 06 12 34 56 78', 'Nom +33 6 12 34 56 78', 'nom.cognom@exemple.cat', 'Senyora Puig', 'Contacter M. Puig']) assert.strictEqual(qui({ associacio: a }), undefined, a);
+  for (const a of ['Aire Nou de Bao', 'Memorial 1939-1945', 'Association Mosaïque 66']) assert.strictEqual(qui({ associacio: a }), a);
+});
 
-test('OPLC: punts d\'ensenyament amb poble per coordenades', () => {
-  const r = passa('oplc-ensenyament', oplc.interpretaEnsenyament(KML(PUNT('Liceu &lt;script&gt;x&lt;/script&gt;Aragó', 'Liceu / lycée<br>Opció / option<img src=x onerror=a()>', 2.8948, 42.6986))));
-  senseScripts(r);
-  assert.strictEqual(r[0].poble, '66136');
-  assert.strictEqual(r[0].categoria, 'Liceus');
-  assert.strictEqual(r[0].descripcio_ca, 'Liceu · Opció');
-  assert.strictEqual(r[0].descripcio_fr, 'lycée · option');
-  assert.throws(() => oplc.interpretaEnsenyament('<html>no</html>'), /KML/);
-  assert.throws(() => oplc.interpretaToponimia(KML(PUNT('Perpinyà', '', 2.8948, 42.6986))), /massa pocs/);
+test('Llívia no és al mapa: l\'acte surt igualment, sense poble', () => {
+  const [e] = passa('quefas', quefas.interpreta(JSON.stringify([{ id: 'a', titol: 'Fira', estat: 'publicat', data_inici: '2026-12-20', municipi: 'Llívia', comarca: 'Cerdanya' }]), '2026-12-17'));
+  assert.deepStrictEqual([e.poble, e.comarca], [undefined, 'Cerdanya']);
 });
 
 test('GuiaCatNord: establiments, només imatges del seu web', () => {
@@ -92,13 +94,12 @@ test('D-40: el reportatge de cada notícia, només si és un episodi de Spotify;
 
 test('S11: els pòdcasts de «Memòria» no publiquen el nom de la persona', () => {
   const fila = (num, prog, titol, data) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1"><span>Dv</span> ${data} 12:00</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
-  const r = passa('radioarrels-podcasts', radioarrels.interpretaPodcasts(fila(1, 'Memòria', 'Memòria 239: Nom Cognom', '26/05/2028') + fila(2, 'Ressona', 'Concert a Ceret', '10/12/2026'), '2026-12-17'));
+  const r = passa('radioarrels-podcasts', radioarrels.interpretaPodcasts(fila(1, 'Memòria', 'Memòria 239: Nom Cognom', '26/05/2028') + fila(2, 'Rutes amb història', 'RUTES AMB HISTÒRIA 23 - Calce', '10/12/2026'), '2026-12-17'));
   assert.strictEqual(r[0].titol, 'Memòria 239');
   assert.strictEqual(r[0].url, 'https://www.radioarrels.cat/podcast/1');
   assert.ok(!JSON.stringify(r[0]).includes('Cognom'));
   assert.strictEqual(r[0].data_inici, undefined); // 2028: un pòdcast publicat no pot tenir data futura
   assert.strictEqual(r[1].data_inici, '2026-12-10');
-  assert.strictEqual(r[1].poble, '66049');
 });
 
 test('YouTube: vídeos privats fora, el peu d\'Elna no compta (D-08)', () => {
@@ -200,7 +201,7 @@ test('D-43: un concert o una cançó, un sol element al poble', () => {
 });
 
 test('D-42: un capítol d\'una sèrie és al poble que descriu', () => {
-  const c = (titol, html) => { const { poble, poble_estat } = radioarrels.situaCapitol({ titol, poble: '66195', poble_estat: 'proposat' }, html); return [poble, poble_estat]; };
+  const c = (titol, html) => { const { poble, poble_estat } = radioarrels.situaCapitol({ titol }, html); return [poble, poble_estat]; };
   assert.deepStrictEqual(c('Tarerac amb Jean-Louis Salies'), ['66201', 'font']);
   assert.deepStrictEqual(c('RUTES AMB HISTÒRIA 23 - Calce'), ['66030', 'font']);
   assert.deepStrictEqual(c('Pobles abandonats del Conflent - Coma', "<p>Coma és un poble abandonat del municipi d’Eus, al Conflent</p>"), ['66074', 'font']);
@@ -210,16 +211,18 @@ test('D-42: un capítol d\'una sèrie és al poble que descriu', () => {
 
 test('D-42: les sèries de pobles es llegeixen senceres, amb l\'àudio', async () => {
   const id = '5uSIA3VImh9PdzEvfSqOtR';
+  const llegides = [];
   const fila = (num, prog, titol) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${num}/x-y"><div><time class="col cell cell-1">10/12/2025</time><div class="col cell cell-2">${prog}</div><div class="col cell cell-3">${titol}</div></div></a>`;
   const original = global.fetch;
-  global.fetch = async (url) => new Response(/\/podcast\/2$/.test(url) || url.endsWith('/podcast/2/x-y') ? `<iframe src="https://open.spotify.com/embed/episode/${id}?x"></iframe>`
+  global.fetch = async (url) => { llegides.push(url); return new Response(url.endsWith('/podcast/2/x-y') ? `<iframe src="https://open.spotify.com/embed/episode/${id}?x"></iframe>`
     : url.includes('/programa/vilatges-del-conflent') ? '<img src="img/350/350/4784/force" alt="x">' + fila(2, 'Vilatges del Conflent', 'Escaró amb Nom')
-      : url.includes('/podcasts') ? fila(1, 'Aires del Conflent', 'El convidat') + fila(3, 'Ressona', 'Un disc') : '');
+      : url.includes('/programa/memoria') ? fila(1, 'Memòria', 'Memòria 239: Nom Cognom') : ''); };
   try {
-    const r = await radioarrels.llegeixPodcasts({ avui: '2026-12-23', pagines: 1 });
-    assert.deepStrictEqual(r.map((e) => [e.id, e.poble]), [['radioarrels:podcast-1', '66149'], ['radioarrels:podcast-3', '66195'], ['radioarrels:podcast-2', '66068']]);
-    assert.strictEqual(r[2].audio, `https://open.spotify.com/embed/episode/${id}`);
-    assert.strictEqual(r[2].imatge_font, 'https://www.radioarrels.cat/img/350/350/4784/force');
+    const r = await radioarrels.llegeixPodcasts({ avui: '2026-12-23' });
+    assert.deepStrictEqual(r.map((e) => [e.id, e.poble]), [['radioarrels:podcast-1', undefined], ['radioarrels:podcast-2', '66068']]);
+    assert.strictEqual(r[1].audio, `https://open.spotify.com/embed/episode/${id}`);
+    assert.strictEqual(r[1].imatge_font, 'https://www.radioarrels.cat/img/350/350/4784/force');
+    assert.ok(!llegides.some((u) => u.includes('/podcast/1/'))); // S11: el reproductor de «Memòria» ensenyaria el nom
   } finally { global.fetch = original; }
 });
 
@@ -239,4 +242,11 @@ test('D-41: els territoris que marca la redacció de Ràdio Arrels', () => {
   assert.deepStrictEqual(radioarrels.situa(situat, []), situat);
   const alTitol = { ...e, titol: 'Festa a Toluges', poble: '66213', poble_estat: 'proposat' };
   assert.deepStrictEqual(radioarrels.situa(alTitol, ['Perpinyà']), alTitol);
+});
+
+test('S8: una pàgina amb milers de notícies o de pòdcasts no dispara milers de lectures', () => {
+  const item = (n) => `<item><title>N</title><link>https://www.radioarrels.cat/noticia/${n}/x</link></item>`;
+  assert.strictEqual(radioarrels.interpretaRss(`<rss>${Array.from({ length: 5000 }, (_, n) => item(n)).join('')}</rss>`).length, 60);
+  const fila = (n) => `<a class="link-secundari" href="https://www.radioarrels.cat/podcast/${n}/x"></a>`;
+  assert.strictEqual(radioarrels.interpretaPodcasts(Array.from({ length: 5000 }, (_, n) => fila(n)).join(''), '2026-12-26').length, 60);
 });

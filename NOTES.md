@@ -87,7 +87,7 @@
   → «font»; deduït d'un text (títol, descripció) → «proposat», a validar.
 - **D-15 · 17/12.** Les dades viuen entre nits a la memòria cau de l'Action,
   no al dipòsit: l'Action no té dret d'escriptura al codi (S3).
-- **D-16 · 17/12.** Pòdcasts de Ràdio Arrels: cada nit les 3 primeres pàgines
+- **D-16 · 17/12 · substituïda per D-55.** Pòdcasts de Ràdio Arrels: cada nit les 3 primeres pàgines
   (45), acumulades amb les anteriors; no es recorren les 228 pàgines.
 - **D-17 · 17/12.** S11: «Memòria» es publica com a «Memòria N», amb l'enllaç
   curt `/podcast/<núm>`, fins a l'acord escrit de Ràdio Arrels
@@ -106,7 +106,7 @@
   a «Properes activitats» si té imatge, no és periòdic i dura 5 dies o menys.
   La resta queda a `agenda.clm.cat`. Publicació (repositori públic, DNS) en
   espera: el propietari no té pressa.
-- **D-22 · 20/12.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
+- **D-22 · 20/12 · codi tret, D-56.** OPLC (escoles, noms i gentilicis) en espera fins a l'acord
   escrit: no es llegeix ni es publica, i les dades desades s'esborren
   (`OPLC_EN_ESPERA` a `fonts-dades/index.js`). GuiaCatNord i Singlantana
   Sound: D-29.
@@ -320,6 +320,28 @@
   és de cap sèrie ni de «Memòria» queda a l'arxiu amb un poble dolent que una regla
   nova hauria corregit, o si entra una font nova amb regles pròpies. De passada:
   «Corbera la Cabana» és Corbera les Cabanes, no Corbera (`lloc/alies.json`).
+- **D-55 · 26/12.** Revisió de seguretat i de simplicitat abans d'ensenyar més el web
+  (el propietari accepta perdre funcions si això redueix l'exposició). Atacat amb
+  dades hostils: cap text d'una font no arriba a executar res. El que fallava:
+  - un sol camp de mig mega ple de `<` encallava la nit, i cada nit següent
+    (`textPla` ara mira 20.000 caràcters com a màxim);
+  - un JSON mal fet deixava un tros de la font al registre públic (S11);
+  - cap límit per dalt: 12.000 actes feien un web de 188 MB, i un flux RSS inflat,
+    milers de lectures a Ràdio Arrels. Ara, 1.500 elements per font i 60 per pàgina;
+  - un acte amb un camp impossible callava tot «Què fas?»;
+  - una adreça podia redirigir a qualsevol lloc, amb la clau de YouTube a la
+    capçalera. Ara una redirecció és un error, i la font conserva el que tenia;
+  - els cartells es podien baixar de qualsevol compte de Cloudinary: ara només del nostre;
+  - un acte a Llívia es perdia sencer: ara surt sense poble.
+  Pòdcasts: es deixa d'acumular (D-16) i de llegir `/podcasts`. Només «Memòria» (les 5
+  primeres pàgines) i les tres sèries (D-42): un programa que no és a la llista s'aparta,
+  i el que Ràdio Arrels esborra desapareix. Amb les dades del dia no es perd res; més
+  endavant, cada episodi nou de «Memòria» en farà sortir el més antic dels 50.
+  Un vídeo retirat de Singlantana ja no deixa el títol a la fitxa de l'artista.
+- **D-56 · 26/12.** El codi de l'OPLC es treu (escoles, noms i gentilicis): no s'havia
+  publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a
+  l'historial: `git show edb8787:fonts-dades/oplc.js` i `kml.js`. «espera: true» continua
+  sent l'interruptor de qualsevol altra font (D-29).
 
 ## 3. Fonts: el que se'n sap
 
@@ -372,12 +394,11 @@ Res més que el que la font ja publica. `imatge` és sempre una miniatura local.
 | Font | Capa | Camps publicats | Dades de persones |
 | --- | --- | --- | --- |
 | Què fas? | agenda, aprendre | títol, dates, hora, periodicitat, categoria, lloc, descripció ca/fr, enllaç, imatge, poble o comarca | les que l'organitzador hi ha escrit |
-| OPLC (**en espera**, D-22: res publicat) | aprendre | nom del centre, tipus, descripció ca/fr, poble | cap |
 | GuiaCatNord | en català | nom del comerç, sector, nivell de català, adreça, enllaç, imatge, poble | nom del comerç (sovint el del titular) |
 | Ràdio Arrels | actualitat | títol, data, resum, enllaç, imatge, poble proposat | les de la notícia publicada |
 | Ràdio Arrels | pòdcasts | títol, programa, data, enllaç curt, imatge del programa (D-23) | «Memòria»: cap nom (D-17) |
 | TVallespir | memòria, pòdcasts | títol, data, **descripció sencera del vídeo**, enllaç, imatge, poble proposat | noms citats a la descripció (canal propi) |
-| Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, títol del primer, enllaç, imatge, poble proposat | nom artístic |
+| Singlantana Sound | música | nom de la llista (artista), nombre de vídeos, enllaç, imatge, poble proposat | nom artístic |
 
 ## 6. Revisió de codi, fase 5 (20/12)
 

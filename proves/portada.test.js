@@ -66,5 +66,5 @@ test('les fonts del portal diuen què hi aporta cadascuna; els vídeos llargs ta
   assert.ok(html.split('prestatge-videos')[1].split('</section>')[0].includes('Vídeo llarg'));
   const fonts = html.split('class="fonts"')[1].split('</ul>')[0];
   assert.match(fonts, /href="\/tele\/">TVallespir<[\s\S]*href="\/#memoria"><b>2<\/b>[\s\S]*href="\/#podcasts"><b>1<\/b>/);
-  assert.ok(!fonts.includes('Ràdio Arrels') && !fonts.includes('OPLC'));
+  assert.ok(!fonts.includes('Ràdio Arrels'));
 });

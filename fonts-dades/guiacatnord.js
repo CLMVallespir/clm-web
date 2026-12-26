@@ -62,4 +62,4 @@ function interpreta(html) {
 
 const llegeix = async () => interpreta(await baixaText(URL_FONT));
 
-module.exports = { llegeix, interpreta, nom: 'guiacatnord' };
+module.exports = { llegeix, interpreta };

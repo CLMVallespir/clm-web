@@ -12,13 +12,16 @@
 const fs = require('fs');
 const { textPla } = require('../fonts-dades/comu');
 
+/** Els ids i els errors poden venir de fora: una línia, sense format ni enllaços. El registre és públic. */
+const perAlRegistre = (t, max = 300) => textPla(t, max).replace(/[^\p{L}\p{N} .,:;/?=&'’«»()_-]/gu, '·');
+
 function informa(clau, titol, llista, { GITHUB_STEP_SUMMARY: resum, GITHUB_OUTPUT: sortida } = process.env) {
   if (!llista.length) return;
-  const linies = llista.map((l) => `- ${textPla(l, 300).replace(/[^\p{L}\p{N} .,:;/?=&'’«»()_-]/gu, '·')}`);
+  const linies = llista.map((l) => `- ${perAlRegistre(l)}`);
   const text = [`## ${titol}`, '', ...linies, ''].join('\n');
   console.log(text);
   if (resum) fs.appendFileSync(resum, `${text}\n`);
   if (sortida) fs.appendFileSync(sortida, `${clau}=${llista.length}\n`);
 }
 
-module.exports = { informa };
+module.exports = { informa, perAlRegistre };

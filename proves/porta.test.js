@@ -28,7 +28,7 @@ function projecte({ retirats, font = {} } = {}) {
     const { log } = console;
     console.log = () => {};
     try {
-      const r = await actualitza({ arrel, fonts, avui, toponimia: async () => ({}) });
+      const r = await actualitza({ arrel, fonts, avui });
       construeix({ arrel, sortida: path.join(arrel, '_site'), avui });
       const { elements } = JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'elements.json'), 'utf8'));
       // L'id de cada acte acaba amb el codi del poble, aquí sempre Ceret (D-51).
@@ -74,7 +74,7 @@ test('S6/S7: el que passa surt net; el que no compleix docs/ESQUEMA.md diu per q
   assert.match(passa({ poble: '75056', poble_estat: 'font' }), /INSEE/);
   assert.match(passa({ poble: '66136' }), /poble_estat/);
   assert.match(passa({ capa: 'aprendre', font: 'Acadèmia' }), /cap secció per a la seva font/); // si no, seria un element invisible
-  assert.ok(passa({ capa: 'aprendre', font: 'OPLC' }).id);
+  assert.ok(passa({ capa: 'aprendre', font: 'Què fas?' }).id);
 });
 
 test('mig emoji al títol es treu, i l\'acte surt', async () => {
@@ -124,6 +124,14 @@ test('una font retinguda que es refà surt de seguida, i el compte torna a comen
   assert.strictEqual((await nit(molts(3), '2026-12-30')).ids.length, 18);
 });
 
+test('S8: una font que s\'infla de cop no es publica, i es diu', async () => {
+  const { nit } = projecte();
+  await nit(molts(20));
+  const r = await nit(molts(1501), '2026-12-27');
+  assert.strictEqual(r.ids.length, 20);
+  assert.match(r.informe, /1501, i el màxim és 1500/);
+});
+
 test('els actes que s\'han acabat no compten com a perduts', async () => {
   const { nit } = projecte();
   await nit([...molts(20, { data_inici: AVUI }), acte('a'), acte('b')]);
@@ -168,17 +176,17 @@ test('S11: un contingut retirat no surt enlloc, ni vigent, ni desat, ni passat',
   await assert.rejects(nit(null, '2026-12-27'), /falta la llista/);
 });
 
-test('S11: un nom de «Memòria» no surt amb cap etiqueta, i un pòdcast sense etiqueta s\'aparta sense dir-ne el títol', async () => {
+test('S11: un nom de «Memòria» no surt amb cap etiqueta, i un pòdcast d\'un altre programa s\'aparta sense dir-ne el títol', async () => {
   const podcast = (num, categoria, titol, cua = 'x') => ({ id: `radioarrels:podcast-${num}`, capa: 'podcasts', font: 'Ràdio Arrels', categoria, titol, url: `https://www.radioarrels.cat/podcast/${num}/${cua}` });
   const { nit, arrel } = projecte({ font: { nom: 'p', credit: 'Ràdio Arrels', neteja: amagaNoms, llegeix: async () => [
     podcast(1, 'Memòria', 'Memòria 240: Nom Cognom'), podcast(2, 'MEMÒRIA', 'Memòria 241: Nom Cognom'), podcast(3, 'Memòria oral', 'Nom Cognom, pastor'),
     podcast(4, 'Ressona', 'Memòria 243: Nom Cognom'), podcast(5, 'Ressona', 'Nom Cognom', 'memoria-244-nom-cognom'),
-    podcast(6, '', 'Nom Cognom'), podcast(7, 'Ressona', 'Un disc'),
+    podcast(6, '', 'Nom Cognom'), podcast(7, 'Mémoire', 'Nom Cognom'), podcast(8, 'Rutes amb història', 'Una ruta'),
   ] } });
   const r = await nit([]);
   const elements = JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'elements.json'), 'utf8')).elements;
-  assert.deepStrictEqual(elements.map((e) => e.titol), ['Memòria 240', 'Memòria 241', 'Memòria', 'Memòria 243', 'Memòria 244', 'Un disc']);
-  assert.match(r.informe, /podcast-6.*programa/);
+  assert.deepStrictEqual(elements.map((e) => e.titol), ['Memòria 240', 'Memòria 241', 'Memòria', 'Una ruta']);
+  for (const n of [4, 5, 6, 7]) assert.match(r.informe, new RegExp(`podcast-${n}.*programa`));
   for (const text of [r.informe, ...['elements.json', 'p.json'].map((f) => fs.readFileSync(path.join(arrel, 'dades', f), 'utf8'))]) assert.ok(!/cognom/i.test(text), text);
 });
 

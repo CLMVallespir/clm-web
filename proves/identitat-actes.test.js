@@ -94,7 +94,7 @@ test('de punta a punta: l\'enllaç vell porta a l\'acte, també quan ja ha passa
     const { log } = console;
     console.log = () => {};
     try {
-      await actualitza({ arrel, avui, toponimia: async () => ({}), fonts: [{ nom: 'quefas', credit: 'Què fas?', llegeix: async () => llegeix([PRADA, CERET, rifa('Tuïr', 22, { id: '2027-01-20-altre', data_inici: '2027-01-20' })], avui) }] });
+      await actualitza({ arrel, avui, fonts: [{ nom: 'quefas', credit: 'Què fas?', llegeix: async () => llegeix([PRADA, CERET, rifa('Tuïr', 22, { id: '2027-01-20-altre', data_inici: '2027-01-20' })], avui) }] });
       construeix({ arrel, sortida: path.join(arrel, '_site'), avui });
     } finally { console.log = log; }
   };
