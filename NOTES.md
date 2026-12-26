@@ -313,6 +313,13 @@
   de Perpinyà, no el del servidor ni el del visitant. Límit: les pàgines fetes a la
   nit (`/activitats/`, `/setmana/`, les de cada poble i cada acte) encara esperen la
   publicació del matí.
+- **D-54 · 26/12.** La tria del poble es queda a cada font. La revisió proposava
+  un sol mòdul que tornés a situar cada nit també els pòdcasts desats. Comprovat: les
+  99 fitxes de Ràdio Arrels es tornen a llegir totes cada nit, cap ve només de
+  l'arxiu, i `lloc/validacions.json` ja arriba a tot. Es reobre si un pòdcast que no
+  és de cap sèrie ni de «Memòria» queda a l'arxiu amb un poble dolent que una regla
+  nova hauria corregit, o si entra una font nova amb regles pròpies. De passada:
+  «Corbera la Cabana» és Corbera les Cabanes, no Corbera (`lloc/alies.json`).
 
 ## 3. Fonts: el que se'n sap
 
