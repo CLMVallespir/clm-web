@@ -1,83 +1,72 @@
 'use strict';
-// Construeix el web de debò en una carpeta temporal i el revisa com ho faria
-// un visitant: totes les pàgines hi són, res no ve de fora, cap error conegut.
+// Construeix el web en una carpeta temporal, amb articles de mostra, i el revisa
+// com ho faria un visitant: totes les pàgines hi són, res no ve de fora.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { construeix, dataLlegible } = require('../eines/construeix');
-
-const ARREL = path.join(__dirname, '..');
-
-function copiaProjecte() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(tmp, d), { recursive: true });
-  return tmp;
-}
-
-function htmls(carpeta) {
-  return fs.readdirSync(carpeta, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => path.join(carpeta, f));
-}
+const { revisa } = require('../eines/revisa-web');
+const { copiaProjecte } = require('./mostra/projecte');
 
 const tmp = copiaProjecte();
 const sortida = path.join(tmp, '_site');
 const resultat = construeix({ arrel: tmp, sortida });
-const pagines = htmls(sortida);
 
 test('es fan totes les pàgines', () => {
-  assert.ok(resultat.articles >= 11);
+  assert.strictEqual(resultat.articles, 3);
   for (const r of ['index.html', 'qui-sem/index.html', 'tele/index.html', 'mm/index.html', 'agenda/index.html', 'setmana/index.html', 'associacio/index.html', 'blog/index.html', '404.html']) {
     assert.ok(fs.existsSync(path.join(sortida, r)), r);
   }
 });
 
-test('S5: cada pàgina duu la política de contingut i no carrega res de fora', () => {
-  for (const f of pagines) {
-    const html = fs.readFileSync(f, 'utf8');
-    if (html.includes('http-equiv="refresh"')) continue; // redireccions: cap recurs
-    assert.ok(html.includes("default-src 'self'"), `${f}: falta la CSP`);
-    const fora = [...html.matchAll(/\s(?:src|srcset)="([^"]*)"|<link(?![^>]*rel="(?:canonical|alternate)")[^>]+href="(https?:[^"]*)"/g)].map((m) => m[1] || m[2]).filter((u) => /^(https?:)?\/\//.test(u));
-    assert.deepStrictEqual(fora, [], `${f} carrega recursos de fora`);
-    assert.ok(!/\sstyle="|<style|<script>(?!<\/script>)/.test(html.replace(/<script src="[^"]+"( defer)?><\/script>/g, '')), `${f}: codi o estil en línia`);
-  }
+test('S5, S7: el web construït passa la revisió, i cada enllaç i cada imatge existeixen', () => {
+  const { pagines, errors, avisos } = revisa(sortida);
+  assert.ok(pagines > 230); // una per poble, i les altres
+  assert.deepStrictEqual([errors, avisos], [[], []]);
 });
 
-test('S7: tots els enllaços són https:, del web o el correu de contacte', () => {
-  for (const f of pagines) {
-    for (const [, href] of fs.readFileSync(f, 'utf8').matchAll(/<a [^>]*href="([^"]*)"/g)) {
-      assert.ok(/^(https:\/\/|\/(?!\/)|#|mailto:contacte@clm\.cat$)/.test(href), `${f}: enllaç ${href}`);
-    }
-  }
+const TRAMPES = {
+  'falta la política de contingut': (h) => h.replace("default-src 'self'", ''),
+  'carrega un recurs de fora': (h) => h.replace('</main>', '<img src="https://dolent.example/a.jpg"></main>'),
+  'codi o estil en línia': (h) => h.replace('</main>', '<script>alert(1)</script></main>'),
+  'enllaç no permès': (h) => h.replace('</main>', '<a href="http://dolent.example/">x</a></main>'),
+  'falta la imatge': (h) => h.replace('</main>', '<img src="/img/no-hi-es.jpg"></main>'),
+  'enllaç mort': (h) => h.replace('</main>', '<a href="/blog/no-hi-es/">x</a></main>'),
+  'enllaç mort, /blog/%': (h) => h.replace('</main>', '<a href="/blog/%/">x</a></main>'),
+};
+/** El web amb un sol canvi a la pàgina «Qui sem». */
+function revisaAmb(canvia) {
+  const f = path.join(sortida, 'qui-sem', 'index.html');
+  const bo = fs.readFileSync(f, 'utf8');
+  const dolent = canvia(bo);
+  assert.notStrictEqual(dolent, bo);
+  try { fs.writeFileSync(f, dolent); return revisa(sortida); } finally { fs.writeFileSync(f, bo); }
+}
+for (const [motiu, canvia] of Object.entries(TRAMPES)) {
+  test(`la revisió del web ho veu: ${motiu}`, () => {
+    const { errors } = revisaAmb(canvia);
+    assert.strictEqual(errors.length, 1, errors.join('\n'));
+    assert.ok(errors[0].startsWith('qui-sem/index.html') && errors[0].includes(motiu), errors[0]);
+  });
+}
+
+test('un enllaç cap a un acte que ja no hi és s\'avisa i no atura res', () => {
+  const { errors, avisos } = revisaAmb((h) => h.replace('</main>', '<a href="/acte/ja-no-hi-es/">x</a></main>'));
+  assert.deepStrictEqual([errors, avisos], [[], ['qui-sem/index.html: enllaç mort, /acte/ja-no-hi-es/']]);
 });
 
-test('cada imatge citada existeix', () => {
-  for (const f of pagines) {
-    for (const [, src] of fs.readFileSync(f, 'utf8').matchAll(/src="(\/img\/[^"]+)"/g)) {
-      assert.ok(fs.existsSync(path.join(sortida, src)), `${f}: falta ${src}`);
-    }
-  }
-});
-
-test('cada enllaç intern porta a una pàgina que existeix', () => {
-  for (const f of pagines) {
-    for (const [, href] of fs.readFileSync(f, 'utf8').matchAll(/<a [^>]*href="(\/[^"#]*)/g)) {
-      const desti = path.join(sortida, decodeURIComponent(href));
-      assert.ok(fs.existsSync(href.endsWith('/') ? path.join(desti, 'index.html') : desti), `${f}: enllaç mort ${href}`);
-    }
-  }
-});
-
-test('els errors coneguts del web Framer no hi tornen', () => {
-  const tot = pagines.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+test('els errors coneguts del web Framer no tornen a les pàgines nostres', () => {
+  const htmls = fs.readdirSync(sortida, { recursive: true }).filter((f) => f.endsWith('.html'));
+  const tot = htmls.map((f) => fs.readFileSync(path.join(sortida, f), 'utf8')).join('\n');
   for (const error of ['My Framer Site', 'Membres CML', 'llenga ', 'Prats-de-Molló-la-Preste', '18/04/22', 'framerusercontent', 'continuitat']) {
     assert.ok(!tot.includes(error), `torna a sortir «${error}»`);
   }
 });
 
 test('les adreces antigues del blog redirigeixen', () => {
-  const f = path.join(sortida, 'blog', 'memòria-d-activitats-2024-2025', 'index.html');
-  assert.ok(fs.readFileSync(f, 'utf8').includes('url=/blog/memoria-d-activitats-2024-2025/'));
+  const f = path.join(sortida, 'blog', 'adreça-antiga-amb-accents-à', 'index.html');
+  assert.ok(fs.readFileSync(f, 'utf8').includes('url=/blog/article-de-mostra/'));
 });
 
 test('D-33: l\'adreça antiga del portal porta a la portada', () => {

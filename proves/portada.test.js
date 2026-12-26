@@ -3,17 +3,15 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { construeix } = require('../eines/construeix');
+const { copiaProjecte } = require('./mostra/projecte');
 
-const ARREL = path.join(__dirname, '..');
 const AVUI = '2026-12-21';
 const video = (id, mes = {}) => ({ id: `tvallespir:${id}`, capa: 'memoria', font: 'TVallespir', titol: `Vídeo ${id}`, data_inici: '2026-12-01', url: 'https://www.youtube.com/watch?v=abcdefghijk', ...mes });
 
 function web(elements, canvia) {
-  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-portada-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
+  const t = copiaProjecte();
   if (canvia) {
     const f = path.join(t, 'web', 'pagines.json');
     const p = JSON.parse(fs.readFileSync(f, 'utf8')); canvia(p); fs.writeFileSync(f, JSON.stringify(p));

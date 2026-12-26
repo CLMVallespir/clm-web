@@ -1,0 +1,40 @@
+# A cada pull request: les mateixes proves que cada nit, abans de fusionar.
+# No llegeix cap font, no fa servir cap secret i no publica res (S1, S3).
+# Els articles i les pàgines es revisen sense les dades del dia: un enllaç cap a
+# un acte hi surt com a avís, no com a error.
+name: Proves
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Dependències (versions fixades a package-lock.json)
+        run: npm ci --ignore-scripts
+
+      - name: Criteris S3 i S4 sobre els workflows
+        run: node eines/verifica-workflows.js
+
+      - name: Proves del codi
+        run: node --test
+
+      - name: Construeix el web, amb els articles de debò
+        run: node eines/construeix.js
+
+      - name: Revisa el web construït
+        run: node eines/revisa-web.js

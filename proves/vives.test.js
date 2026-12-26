@@ -3,9 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const { construeix } = require('../eines/construeix');
+const { copiaProjecte } = require('./mostra/projecte');
 const { fesSetmana, llegeixEdicio } = require('../eines/setmana');
 const { posaAdreces, ics } = require('../eines/pagines-vives');
 const { setmana } = require('../eines/dates');
@@ -19,9 +19,7 @@ const POBLES = { 66049: { ca: 'Ceret', co: 'Vallespir' }, 66136: { ca: 'PerpinyÃ
 const acte = (id, mes = {}) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'QuÃ¨ fas?', titol: `Acte ${id}`, data_inici: '2026-12-23', poble: '66049', poble_estat: 'font', ...mes });
 
 function web(elements, edicio, cercadors = true, mes = () => {}) {
-  const t = fs.mkdtempSync(path.join(os.tmpdir(), 'clm-vives-'));
-  for (const d of ['web', 'content']) fs.cpSync(path.join(ARREL, d), path.join(t, d), { recursive: true });
-  fs.rmSync(path.join(t, 'content', 'setmana.json'), { force: true });
+  const t = copiaProjecte();
   if (edicio) fs.writeFileSync(path.join(t, 'content', 'setmana.json'), JSON.stringify(edicio));
   fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
   fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));

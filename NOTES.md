@@ -274,6 +274,12 @@
 - **D-48 · 26/12.** El control dels workflows (S3, S4) deixa de buscar errors
   coneguts i passa a ser una llista tancada: un comentari, unes cometes o una
   altra manera d'escriure el mateix el deixaven passar.
+- **D-49 · 26/12.** El codi i el contingut es jutgen per separat (propietari). Les
+  proves (`proves/`) fan servir articles de mostra; el web de debò el mira
+  `eines/revisa-web.js`, un cop construït. Abans, un article correcte podia aturar
+  cada publicació: només calia la paraula «continuitat» o un enllaç a un acte
+  nostre. Les proves i la revisió corren també a cada pull request
+  (`.github/workflows/proves.yml`), sense cap secret i sense publicar res.
 
 ## 3. Fonts: el que se'n sap
 

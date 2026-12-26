@@ -1,4 +1,4 @@
-# Cada nit: llegeix les fonts, prova, construeix i publica clm.cat.
+# Cada nit: llegeix les fonts, prova, construeix, revisa i publica clm.cat.
 # Criteris: S3 (drets mínims, job per job), S4 (actions fixades per SHA,
 # vegeu eines/verifica-workflows.js), S9 (una font que falla no atura res).
 # Què s'ha apartat cada nit i per què: al resum de l'execució (eines/porta.js).
@@ -55,11 +55,14 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
 
-      - name: Proves (si no passen, no es publica)
+      - name: Proves del codi (si no passen, no es publica)
         run: node --test
 
       - name: Construeix el web
         run: node eines/construeix.js
+
+      - name: Revisa el web construït (si hi ha un error, no es publica)
+        run: node eines/revisa-web.js
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
