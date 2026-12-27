@@ -20,6 +20,7 @@ const { dataLlegible, diaLlegible, diaIMes, suma } = require('./dates');
 const { WEB, aAdreca, adrecaActe, idsDe } = require('./adreca');
 const { duraDies } = require('../web/calendari.js');
 const regles = require('../web/portal-regles.js');
+const { iconaDe } = require('../web/icones.js');
 
 const SUBSCRIPCIO = 'https://agenda.clm.cat/';
 const MAX_SECCIO = 12;
@@ -59,7 +60,8 @@ function quan(e, llengua) {
 }
 
 const fr = (t, classe = 'fr') => (t ? `<p class="${classe}" lang="fr">${escapa(t)}</p>` : '');
-const imatge = (e, alt = '') => (e.imatge ? `<img src="/${escapa(e.imatge)}" alt="${escapa(alt)}" loading="lazy">` : '<span class="sense-imatge" aria-hidden="true">✦</span>');
+const dibuix = (icona) => (icona ? `<svg viewBox="0 0 24 24"><path class="icona-linia" d="${icona.linia}"/><path class="icona-ple" d="${icona.ple}"/></svg>` : '✦');
+const imatge = (e, alt = '') => (e.imatge ? `<img src="/${escapa(e.imatge)}" alt="${escapa(alt)}" loading="lazy">` : `<span class="sense-imatge" aria-hidden="true">${dibuix(iconaDe(e))}</span>`);
 const fora = (url) => ` href="${escapa(urlSegura(url))}" rel="noopener noreferrer" target="_blank"`;
 
 /** Compartir sense cap script de tercers: enllaços normals, i /comparteix.js per copiar. */

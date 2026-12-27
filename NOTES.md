@@ -360,6 +360,10 @@
   resta d'actes surten sense foto, i a «Properes activitats» també (D-21 demana
   imatge: s'hi val la que tenim i no ensenyem). El dia de fer-ho, amb foto i crèdit, 24 dels
   actes de «Què fas?»; amb el cartell de l'entitat, 39. La foto torna sola quan DATAtourisme en dona l'autor.
+- **D-60 · 27/12.** Un acte sense foto porta la icona de la seva categoria, la mateixa que
+  a «Què fas?», en lloc de l'estrella (propietari). Els dibuixos són a
+  `web/icones.js`, i no en un fitxer SVG: S5 no en deixa publicar cap. Un acte
+  sense categoria, o d'una de nova, porta un calendari, com allà.
 - **D-56 · 26/12.** El codi de l'OPLC es treu (escoles, noms i gentilicis): no s'havia
   publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a
   l'historial: `git show edb8787:fonts-dades/oplc.js` i `kml.js`. «espera: true» continua
