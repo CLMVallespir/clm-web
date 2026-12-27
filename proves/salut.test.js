@@ -43,7 +43,7 @@ test('nit rere nit: es publica sempre, l\'alarma sona al tercer dia i calla quan
   const { log } = console;
   console.log = () => {};
   const nit = async (dies) => {
-    const r = await actualitza({ arrel, fonts, toponimia: async () => ({}), avui: new Date(Date.now() + dies * 864e5).toISOString().slice(0, 10) });
+    const r = await actualitza({ arrel, fonts, avui: new Date(Date.now() + dies * 864e5).toISOString().slice(0, 10) });
     assert.strictEqual(r.elements, 1);
     return r.salut.length;
   };

@@ -14,6 +14,7 @@
 //
 // Una font sencera només es reté, i es publica el que ja teníem, si:
 //   - avui no s'ha pogut llegir, o la lectura és buida (S9)
+//   - n'arriben més de MAXIM: cap font no en té tants
 //   - n'arriba menys de la meitat del que teníem i encara no s'ha acabat; com a
 //     màxim NITS nits, i després val la llista nova, si té res de bo
 // ---------------------------------------------------------------------------
@@ -21,6 +22,7 @@
 'use strict';
 
 const { textPla } = require('../fonts-dades/comu');
+const { perAlRegistre: pla } = require('./informa');
 const { urlSegura } = require('./text');
 const { esData, suma } = require('./dates');
 const { vigents } = require('../web/calendari.js');
@@ -29,6 +31,7 @@ const { capes } = require('../web/capes.json');
 
 const NITS = 3;
 const ID = /^[a-z]+:[A-Za-z0-9_.\-]{1,200}$/;
+const MAXIM = 1500; // la més gran en té 250; cada acte és una pàgina, i un web inflat no es podria publicar (S8)
 const MINIM = 10; // amb menys elements, perdre'n la meitat no vol dir res
 
 const CAPES = new Map(capes.map((c) => [c.k, c]));
@@ -111,7 +114,7 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
   }
 
   /**
-   * @param font     { nom, acumula, neteja }, de fonts-dades/index.js
+   * @param font     { nom, neteja }, de fonts-dades/index.js
    * @param nous     el que la font ha retornat avui, sense mirar; si ha fallat, res, i «error» diu per què
    * @param desats   el que hi havia desat de l'última lectura bona
    * @param retinguda_des_de  el dia que es va començar a retenir, si ja ho estava
@@ -121,13 +124,14 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
    *   nota: què cal saber de la font aquesta nit, o ''
    */
   function passa({ font, nous = [], error = '', desats = [], retinguda_des_de = '' }) {
+    if (nous.length > MAXIM) [nous, error] = [[], `n'arriben ${nous.length}, i el màxim és ${MAXIM}`];
     const [dAvui, dAbans] = [[], []]; // apartats
     const bons = tria(nous, font.neteja, dAvui);
     const vells = tria(desats, font.neteja, dAbans);
     const coneguts = vigents(vells, capes, avui).length;
     const recompte = `n'han arribat ${bons.length} de bons, i en teníem ${coneguts} de vigents`;
     let nota = error || (nous.length ? '' : 'cap element: la lectura és buida');
-    let retinguda = !nota && (!bons.length || (!font.acumula && coneguts >= MINIM && bons.length < coneguts / 2));
+    let retinguda = !nota && (!bons.length || (coneguts >= MINIM && bons.length < coneguts / 2));
     const desDe = retinguda_des_de || avui;
     if (retinguda && bons.length && avui >= suma(desDe, NITS)) {
       retinguda = false;
@@ -135,10 +139,9 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
     } else if (retinguda) nota = `retinguda des del ${desDe}: ${recompte}`;
 
     const nova = Boolean(nous.length) && !retinguda;
-    let elements = nova ? bons : vells;
-    if (nova && font.acumula) elements = tria(new Map([...vells, ...bons].map((e) => [e.id, e])).values(), null, []);
+    const elements = nova ? bons : vells;
     for (const e of elements) adreces.add(adrecaActe(e));
-    const apartats = [...dAvui, ...(nova && !font.acumula ? [] : dAbans)];
+    const apartats = [...dAvui, ...(nova ? [] : dAbans)];
     files.push({ nom: font.nom, publicats: elements.length, apartats, nota: nova ? nota : `${nota}. ${elements.length ? 'Es publica el que ja teníem.' : 'No teníem res desat.'}` });
     // Una nit que la font no contesta no torna a posar el compte a zero.
     return { elements, nova, retinguda, retinguda_des_de: nova ? '' : retinguda ? desDe : retinguda_des_de, apartats: apartats.length, nota };
@@ -147,9 +150,8 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
   /** El que ja era publicat i es torna a fer servir (els actes passats). No reserva cap adreça. */
   const bons = (llista) => llista.filter((e) => { try { return !retirat(e) && Boolean(valida(e)); } catch (_) { return false; } });
 
-  /** En Markdown, per a la pàgina de la nit a GitHub. Els ids i els errors vénen de fora: sense format ni salts. */
+  /** En Markdown, per a la pàgina de la nit a GitHub. */
   function informe() {
-    const pla = (t, max = 300) => textPla(t, max).replace(/[^\p{L}\p{N} .,:;/?=&'’«»()_-]/gu, '·');
     const apartats = files.flatMap((f) => f.apartats);
     const perduts = retirats.filter((id) => !vistos.has(id));
     return [`## La porta · ${avui}`, '', '| Font | Publicats | Apartats | |', '| --- | ---: | ---: | --- |',

@@ -51,7 +51,7 @@ function omple(triats, candidats, comarcaDe) {
   return out;
 }
 
-/** Llegeix content/setmana.json. Un fitxer mal fet atura la construcció, com un article. */
+/** Llegeix content/setmana.json. Un fitxer mal fet atura la construcció. */
 function llegeixEdicio(arrel) {
   const f = path.join(arrel, 'content', 'setmana.json');
   if (!fs.existsSync(f)) return null;
@@ -95,4 +95,4 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
   };
 }
 
-module.exports = { fesSetmana, llegeixEdicio, punts, MAX_ACTES };
+module.exports = { fesSetmana, llegeixEdicio, punts };

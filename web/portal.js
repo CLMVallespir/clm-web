@@ -164,7 +164,6 @@
     fitxa.appendChild(el('p', 'comarca', p.co));
     fitxa.appendChild(el('h2', '', p.ca));
     var fr = el('p', 'fr', p.fr); fr.lang = 'fr'; fitxa.appendChild(fr);
-    if (p.gent) { var g = el('p', 'gentilici'); g.appendChild(el('b', '', 'Gentilici · ')); g.appendChild(document.createTextNode(p.gent)); fitxa.appendChild(g); }
     var s = R.seccions(D, actives, actual, avui);
     if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble.'));
     s.forEach(function (x) { fitxa.appendChild(seccio(x)); });

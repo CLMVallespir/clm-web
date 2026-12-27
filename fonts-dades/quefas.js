@@ -11,13 +11,15 @@
 'use strict';
 
 const crypto = require('crypto');
-const { baixaText } = require('./comu');
+const { baixaText, deJson } = require('./comu');
 const { aAdreca } = require('../eines/adreca');
 const { esData } = require('../eines/dates');
+const { urlSegura } = require('../eines/text');
 const { dataFinal, acabat } = require('../web/calendari.js');
 const { pobleDeNom } = require('../lloc/poble');
 
 const URL_FONT = 'https://agenda.clm.cat/events.json';
+const CARTELLS = 'https://res.cloudinary.com/clm-agenda/image/upload/'; // el nostre compte: Cloudinary n'allotja milers d'altres
 
 function esClasseDeCatala(e) {
   return /^Classes de català/i.test(e.titol || '') || (/Òmnium/i.test(e.associacio || '') && e.categoria === 'Taller');
@@ -25,15 +27,20 @@ function esClasseDeCatala(e) {
 
 /** Còpia lleugera a Cloudinary, amb el cartell sencer: la pàgina de l'acte l'ensenya sense tallar. */
 function miniaturaCloudinary(url) {
-  return /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url || '')
-    ? url.replace('/image/upload/', '/image/upload/w_600,h_800,c_limit,q_70,f_jpg/')
-    : url || '';
+  const u = urlSegura(url);
+  return u.startsWith(CARTELLS) ? u.replace(CARTELLS, `${CARTELLS}w_600,h_800,c_limit,q_70,f_jpg/`) : '';
 }
 
-/** Qui organitza. «Contacter Monsieur X» és una persona, no una entitat: no es publica (S11). */
+/**
+ * Qui organitza. «Contacter Monsieur X», un correu o un telèfon són d'una persona, no d'una
+ * entitat: no es publiquen (S11). Un nom i cognom sols no es poden distingir d'una entitat.
+ */
 function organitzador(nom) {
-  return /^contact|\b(monsieur|madame|mme|mr?)\b/i.test(String(nom || '').trim()) ? '' : nom;
+  return /^contact|\b(monsieur|madame|mme|mr?|senyora?|sra?)\b|@|(\+33|\b0)[ .]?\d([ .-]?\d{2}){4}/i.test(String(nom || '').trim()) ? '' : nom;
 }
+
+/** Un camp que no és text ni número no es llegeix: un de sol callava tota la font. */
+const textual = (e) => Object.fromEntries(Object.entries(e).filter(([, v]) => typeof v !== 'object'));
 
 /**
  * L'id de cada acte, tret només de l'acte mateix: el de «Què fas?» i el codi del
@@ -77,11 +84,11 @@ function identifica(actes) {
 }
 
 function interpreta(text, avui) {
-  const dades = JSON.parse(text);
+  const dades = deJson(text, 'Què fas?');
   if (!Array.isArray(dades)) throw new Error('Què fas?: events.json no és una llista');
   // Una data mal escrita no vol dir que hagi passat: segueix, i la porta l'aparta i ho diu.
   const passat = (e) => esData(dataFinal(e)) && acabat(e, avui);
-  const publicats = dades.filter((e) => e && e.estat === 'publicat');
+  const publicats = dades.filter((e) => e && e.estat === 'publicat').map(textual);
   const ids = identifica(publicats); // també els passats: que un acabi no ha de canviar l'id d'un altre
   return publicats
     .filter((e) => !passat(e))
@@ -120,4 +127,4 @@ async function llegeix({ avui, url = URL_FONT } = {}) {
   return interpreta(await baixaText(url), avui);
 }
 
-module.exports = { llegeix, interpreta, exigeixDia, nom: 'quefas' };
+module.exports = { llegeix, interpreta, exigeixDia };

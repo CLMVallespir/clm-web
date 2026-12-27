@@ -247,4 +247,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { construeix, llegeixArticles, dataLlegible };
+module.exports = { construeix, dataLlegible };

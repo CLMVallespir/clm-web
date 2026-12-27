@@ -16,7 +16,6 @@ function ambDades(elements) {
   fs.mkdirSync(path.join(t, 'dades')); fs.mkdirSync(path.join(t, 'imatges'));
   fs.writeFileSync(path.join(t, 'imatges', '0123456789abcdef.jpg'), Buffer.from([0xff, 0xd8, 0xff]));
   fs.writeFileSync(path.join(t, 'dades', 'elements.json'), JSON.stringify({ elements }));
-  fs.writeFileSync(path.join(t, 'dades', 'toponimia.json'), JSON.stringify({ 66049: { nom: 'Ceret', gentilicis: 'ceretans' } }));
   construeix({ arrel: t, sortida: path.join(t, '_site') });
   return t;
 }
@@ -37,7 +36,6 @@ test('el portal es fa amb mapa, dades i miniatures', () => {
   assert.strictEqual(d.elements[2].imatge, undefined);
   assert.ok(fs.existsSync(path.join(t, '_site', 'imatges', '0123456789abcdef.jpg')));
   assert.deepStrictEqual(d.grups.map((g) => g.ca), ['Ahir', 'Avui', 'Demà']);
-  assert.strictEqual(d.pobles['66049'].gent, 'ceretans');
   for (const e of d.elements) for (const k of Object.keys(e)) assert.ok(CAMPS.has(k), `camp no previst ${k}`);
 });
 

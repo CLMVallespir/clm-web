@@ -401,7 +401,6 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .fitxa-pais + .buit { margin: .3rem 0 0; }
 #fitxa .fr { margin: .25rem 0 0; }
 .comarca { font: 600 .72rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suau); margin: 0; }
-.gentilici { font-size: .9rem; margin: .6rem 0 0; }
 .buit { color: var(--tinta-suau); font-size: .9rem; }
 .bloc-fitxa { margin-top: 1.3rem; }
 .bloc-fitxa h3, .bloc-fitxa summary { font: 600 .8rem var(--tipo-ui); margin: 0 0 .4rem; display: flex; align-items: center; gap: .5rem; }

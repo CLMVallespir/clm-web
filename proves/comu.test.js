@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { baixa, textPla } = require('../fonts-dades/comu');
+const { baixa, deJson, textPla } = require('../fonts-dades/comu');
 
 test('S6: el text d\'una font queda en text pla', () => {
   assert.strictEqual(textPla('<b>Hola</b> <script>alert(1)</script>món'), 'Hola món');
@@ -30,11 +30,18 @@ test('S8: una resposta massa lenta s\'atura', () => ambFetch((url, { signal }) =
   await assert.rejects(baixa('https://exemple.cat/', { temps: 50 }), /massa lenta/);
 }));
 
-test('S7/S8: només https, i res redirigit cap a http', async () => {
+test('S7/S8: només https, i cap redirecció', async () => {
   await assert.rejects(baixa('http://exemple.cat/'), /Només https/);
-  await ambFetch(async () => Object.assign(new Response('x'), {}) , async () => {
-    const r = new Response('x'); Object.defineProperty(r, 'url', { value: 'http://exemple.cat/' });
-    global.fetch = async () => r;
-    await assert.rejects(baixa('https://exemple.cat/'), /fora d'https/);
-  });
+  // La clau de YouTube viatja en una capçalera: no ha de seguir mai cap a un altre lloc (S1).
+  await ambFetch(async (url, { redirect }) => { assert.strictEqual(redirect, 'error'); return new Response('x'); }, () => baixa('https://exemple.cat/'));
+});
+
+test('S8: un camp enorme i malintencionat no atura la nit', () => {
+  const inici = Date.now();
+  for (const peca of ['<', '<a ', '<script', '&lt;', '<![CDATA[']) textPla(peca.repeat(1e6 / peca.length));
+  assert.ok(Date.now() - inici < 5000, `${Date.now() - inici} ms`); // abans, minuts
+});
+
+test('S11: una resposta que no és JSON falla sense citar-ne cap tros', () => {
+  assert.throws(() => deJson('{"a": Nom Cognom, tel 06', 'Font'), (e) => e.message === 'Font: la resposta no és JSON');
 });

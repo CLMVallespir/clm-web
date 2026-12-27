@@ -7,6 +7,8 @@
 // Les proves (proves/) jutgen el codi amb articles de mostra; això jutja el web
 // de debò, amb els articles i les dades del dia (D-49):
 //   S5  cada pàgina porta la política de contingut i no carrega res de fora
+//       i no conté cap codi que no sigui un fitxer .js del web, ni cap fitxer
+//       d'un tipus que no esperem (un .svg o un .htm podrien executar codi)
 //   S7  cada enllaç és https:, del web o el correu de contacte
 //       cada imatge i cada pàgina citades existeixen
 // Els dos criteris de seguretat (S5, S7) aturen sempre la publicació. Un enllaç o
@@ -22,11 +24,26 @@ const fs = require('fs');
 const path = require('path');
 const { informa } = require('./informa');
 
+const TIPUS = /\.(html|css|js|json|ics|txt|xml|jpg|jpeg|png|webp|woff2)$/;
+const ETIQUETES = /<[a-z](?:"[^"]*"|'[^']*'|[^"'>])*>/gi;
+const SCRIPT = /^<script (src="\/[a-z-]+\.js"( defer)?|type="application\/ld\+json")>$/;
+
+/** Què té de dolent una etiqueta, o ''. Els valors, sempre entre cometes dobles: les altres regles compten amb això. */
+function codiAmagat(etiqueta) {
+  const nua = etiqueta.replace(/"[^"]*"/g, '""');
+  if (/=(?!"")/.test(nua)) return 'un atribut sense cometes dobles';
+  if (/\s(on\w+|style|srcdoc)=/i.test(nua) || /^<style/i.test(nua)) return 'codi o estil en línia';
+  if (/^<script/i.test(nua) && !SCRIPT.test(etiqueta)) return 'un script que no és del web';
+  return '';
+}
+
 function revisa(sortida) {
   const errors = [];
   const morts = [];
   const avisos = [];
-  const pagines = fs.readdirSync(sortida, { recursive: true }).filter((f) => f.endsWith('.html'));
+  const fitxers = fs.readdirSync(sortida, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => path.relative(sortida, path.join(f.parentPath, f.name)));
+  for (const f of fitxers) if (!TIPUS.test(f)) errors.push(`${f}: tipus de fitxer no previst (S5)`);
+  const pagines = fitxers.filter((f) => f.endsWith('.html'));
   for (const f of pagines) {
     const html = fs.readFileSync(path.join(sortida, f), 'utf8');
     const troba = (regla) => [...html.matchAll(regla)].map((m) => m[1] || m[2]);
@@ -36,8 +53,8 @@ function revisa(sortida) {
       for (const u of troba(/\s(?:src|srcset)="([^"]*)"|<link(?![^>]*rel="(?:canonical|alternate)")[^>]+href="(https?:[^"]*)"/g)) {
         if (/^(https?:)?\/\//.test(u)) errors.push(`${f}: carrega un recurs de fora, ${u} (S5)`);
       }
-      if (/\sstyle="|<style|<script>(?!<\/script>)/.test(html.replace(/<script src="[^"]+"( defer)?><\/script>/g, ''))) errors.push(`${f}: codi o estil en línia (S5)`);
     }
+    for (const mal of new Set((html.match(ETIQUETES) || []).map(codiAmagat).filter(Boolean))) errors.push(`${f}: ${mal} (S5)`);
     for (const href of troba(/<a [^>]*href="([^"]*)"/g)) {
       if (!/^(https:\/\/|\/(?!\/)|#|mailto:contacte@clm\.cat$)/.test(href)) errors.push(`${f}: enllaç no permès, ${href} (S7)`);
     }

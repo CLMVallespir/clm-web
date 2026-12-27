@@ -3,10 +3,10 @@
 //
 //   node eines/verifica-workflows.js
 //
-// És una llista tancada: el que no s'escriu exactament d'una de les maneres
-// previstes és un error, comentaris inclosos. Així no cal endevinar totes les
-// maneres que té YAML de dir el mateix. Si un dia cal una línia nova, s'afegeix
-// aquí, i aquell canvi es veu.
+// Per als drets, els secrets, les actions i els disparadors és una llista tancada:
+// el que no s'escriu exactament d'una de les maneres previstes és un error,
+// comentaris inclosos. Si un dia cal una línia nova, s'afegeix aquí, i aquell canvi
+// es veu. El que no mira són les ordres («run:»): això s'ha de llegir a la pull request.
 //
 // S4: cada «uses:» porta l'empremta SHA de 40 caràcters (una etiqueta com @v4
 //     es pot moure; una empremta no).
@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DRETS = ['permissions: {}', '    permissions: {}', '    permissions:\n      contents: read', '    permissions:\n      pages: write\n      id-token: write'];
+const DISPARADORS = ['schedule', 'workflow_dispatch', 'push', 'pull_request'];
 const SECRET = '${{ secrets.YOUTUBE_API_KEY }}';
 const USES = /^\s*(- )?uses: [\w.-]+(\/[\w.-]+)+@[0-9a-f]{40}( # v[\d.]+)?$/;
 
@@ -30,7 +31,10 @@ function verifica(text, nom) {
   const linies = text.split('\n');
   const quants = (peca) => text.split(peca).length - 1;
   if (!linies.includes('permissions: {}')) errors.push(`${nom}: falta «permissions: {}» a dalt de tot (S3)`);
-  if (/pull_request_target|workflow_run/.test(text)) errors.push(`${nom}: pull_request_target i workflow_run no estan permesos`);
+  const [, quan = ''] = /^on:\n((?:(?: .*)?\n)+)/m.exec(text) || [];
+  const disparadors = [...quan.matchAll(/^ {1,2}([^\s#].*)$/gm)].map(([, l]) => l.replace(/:\s*$/, ''));
+  if (!disparadors.length || !disparadors.every((d) => DISPARADORS.includes(d))) errors.push(`${nom}: disparador no previst a «on:»`);
+  if (/^\s*["']?(container|services)\b/m.test(text)) errors.push(`${nom}: cap contenidor de fora`);
   linies.forEach((l, i) => {
     const falla = (que) => errors.push(`${nom}:${i + 1}: ${que}: «${l.trim()}»`);
     // El bloc sencer de drets: la línia i les que hi pengen, fins a la primera que ja no;

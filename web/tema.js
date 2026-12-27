@@ -3,7 +3,7 @@
 //
 // Còpia del tema.js de «Què fas?». Es carrega al <head> sense `defer` ni `async`, a posta: ha de
 // córrer abans que el navegador pinti res. El botó que canvia el tema és a
-// app.js; aquí només es llegeix el que hi ha desat.
+// boto-tema.js; aquí només es llegeix el que hi ha desat.
 //
 // Fins al 30 d'octubre de 2026 era un <script> en línia d'index.html. Fora,
 // la pàgina pot tenir una CSP que no deixa executar cap codi en línia

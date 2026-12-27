@@ -28,6 +28,7 @@ const PER_NOM = new Map();     // nom normalitzat -> INSEE
 const NOM_CATALA = new Map();  // INSEE -> primer nom (català)
 const COMARCA = new Map();     // INSEE -> comarca
 for (const [insee, comarca, , , noms] of MAPA_POBLES) {
+  if (!insee.startsWith('66')) continue; // Llívia: a la taula de «Què fas?» sí, al nostre mapa no (lloc/fora.json)
   NOM_CATALA.set(insee, noms[0]);
   COMARCA.set(insee, comarca);
   for (const n of noms) PER_NOM.set(normalitza(n), insee);

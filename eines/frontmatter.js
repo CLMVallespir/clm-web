@@ -10,8 +10,8 @@
 //   Text de l'article en Markdown…
 //
 // Només entenem «clau: valor» en una línia, amb el valor entre cometes o sense.
-// Res més: si Pages CMS escrivís una altra cosa, la construcció s'atura amb
-// un missatge clar en lloc de publicar un article a mitges.
+// Res més: si Pages CMS escrivís una altra cosa, l'article s'aparta amb un
+// missatge clar en lloc de publicar-se a mitges (D-50).
 // ---------------------------------------------------------------------------
 
 'use strict';

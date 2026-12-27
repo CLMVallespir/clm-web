@@ -30,7 +30,10 @@ test('S5, S7: el web construït passa la revisió, i cada enllaç i cada imatge 
 const TRAMPES = {
   'falta la política de contingut': (h) => h.replace("default-src 'self'", ''),
   'carrega un recurs de fora': (h) => h.replace('</main>', '<img src="https://dolent.example/a.jpg"></main>'),
-  'codi o estil en línia': (h) => h.replace('</main>', '<script>alert(1)</script></main>'),
+  'un script que no és del web': (h) => h.replace('</main>', '<script>alert(1)</script></main>'),
+  'un script que no és del web, ni com a mòdul': (h) => h.replace('</main>', '<script type="module">alert(1)</script></main>'),
+  'codi o estil en línia': (h) => h.replace('</main>', '<p onclick="alert(1)">x</p></main>'),
+  'un atribut sense cometes dobles': (h) => h.replace('</main>', "<a href='javascript:alert(1)'>x</a></main>"),
   'enllaç no permès': (h) => h.replace('</main>', '<a href="http://dolent.example/">x</a></main>'),
   'falta la imatge': (h) => h.replace('</main>', '<img src="/img/no-hi-es.jpg"></main>'),
   'enllaç mort': (h) => h.replace('</main>', '<a href="/blog/no-hi-es/">x</a></main>'),
@@ -44,13 +47,17 @@ function revisaAmb(canvia) {
   assert.notStrictEqual(dolent, bo);
   try { fs.writeFileSync(f, dolent); return revisa(sortida); } finally { fs.writeFileSync(f, bo); }
 }
+test('la revisió del web ho veu: un fitxer que podria executar codi', () => {
+  const f = path.join(sortida, 'img', 'x.svg');
+  try { fs.writeFileSync(f, '<svg onload="alert(1)"/>'); assert.match(revisa(sortida).errors.join(), /x\.svg: tipus de fitxer no previst/); } finally { fs.rmSync(f); }
+});
 for (const [motiu, canvia] of Object.entries(TRAMPES)) {
   test(`la revisió del web ho veu: ${motiu}`, () => {
     const { errors, morts } = revisaAmb(canvia);
     const vistos = [...errors, ...morts];
     assert.strictEqual(vistos.length, 1, vistos.join('\n'));
     assert.strictEqual(morts.length, /mort|imatge/.test(motiu) ? 1 : 0); // només S5 i S7 aturen la nit
-    assert.ok(vistos[0].startsWith('qui-sem/index.html') && vistos[0].includes(motiu), vistos[0]);
+    assert.ok(vistos[0].startsWith('qui-sem/index.html') && vistos[0].includes(motiu.replace(', ni com a mòdul', '')), vistos[0]);
   });
 }
 
