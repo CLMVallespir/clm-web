@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // CAPÇALERA D'ARTICLE — llegeix el bloc «---» del començament d'un .md
 //
-// Pages CMS escriu els articles així:
+// Un article de content/blog/ comença així:
 //
 //   ---
 //   titol: "El canvi de nom…"
@@ -9,9 +9,12 @@
 //   ---
 //   Text de l'article en Markdown…
 //
+// Obligatoris: titol, autor i data (si és futura, l'article surt aquell dia).
+// Si cal: resum, imatge (/img/…), llengua (ca o fr) i original (https://…).
+//
 // Només entenem «clau: valor» en una línia, amb el valor entre cometes o sense.
-// Res més: si Pages CMS escrivís una altra cosa, l'article s'aparta amb un
-// missatge clar en lloc de publicar-se a mitges (D-50).
+// Qualsevol altra cosa aparta l'article, amb un missatge clar, en lloc de
+// publicar-lo a mitges (D-50).
 // ---------------------------------------------------------------------------
 
 'use strict';
