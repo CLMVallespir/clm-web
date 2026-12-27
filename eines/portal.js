@@ -97,7 +97,7 @@ function dadesPortal(arrel, avui = calendari.avui()) {
     .map((e) => {
       // una miniatura que no és on ha de ser, o amb un nom estrany, no es publica
       if (e.imatge && !(/^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(e.imatge) && fs.existsSync(path.join(arrel, e.imatge)))) {
-        const { imatge, ...sense } = e;
+        const { imatge, credit, credit_font, ...sense } = e;
         return sense;
       }
       return e;

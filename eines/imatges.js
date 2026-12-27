@@ -53,7 +53,7 @@ async function miniatura(url, carpeta, baixaFn = baixa, fallades = new Map()) {
   }
 }
 
-/** Posa `imatge` a cada element, treu `imatge_font` i esborra les miniatures que ja no fa servir ningú. */
+/** Posa `imatge` a cada element (sense imatge, tampoc el crèdit), treu `imatge_font` i esborra les miniatures que ja no fa servir ningú. */
 async function posaMiniatures(elements, carpeta, baixaFn = baixa) {
   fs.mkdirSync(carpeta, { recursive: true });
   const usades = new Set();
@@ -64,10 +64,10 @@ async function posaMiniatures(elements, carpeta, baixaFn = baixa) {
   async function treballa() {
     while (seguent < elements.length) {
       const i = seguent++;
-      const { imatge_font, ...net } = elements[i];
+      const { imatge_font, credit, credit_font, ...net } = elements[i];
       if (imatge_font) {
         const local = await miniatura(imatge_font, carpeta, baixaFn, fallades);
-        if (local) { net.imatge = local; usades.add(path.basename(local)); }
+        if (local) { Object.assign(net, { imatge: local }, credit && { credit, credit_font }); usades.add(path.basename(local)); }
       }
       resultat[i] = net;
     }

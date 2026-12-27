@@ -352,6 +352,14 @@
   Perquè una retirada es pugui fer de seguida sense perdre l'acte, `lloc/retirats.json`
   té una segona llista, `sense_imatge`: el contingut surt i la imatge no. La mateixa
   imatge s'ha de treure també de «Què fas?» (allà, `cartells-retirats.js`).
+- **D-59 · 27/12.** Una foto de Pyrénées-Orientales Tourisme només surt amb l'autor
+  (propietari). «Què fas?» diu quins cartells es poden ensenyar i amb quin crèdit
+  (`credits-cartells.json`, allà D-30), i `fonts-dades/quefas.js` el llegeix amb
+  l'agenda: si no arriba, la font falla i es queda el d'ahir (S9). El crèdit surt a la
+  targeta, a la finestra, a la pàgina de l'acte i al text del kit de la setmana. La
+  resta d'actes surten sense foto, i a «Properes activitats» també (D-21 demana
+  imatge: s'hi val la que tenim i no ensenyem). El dia de fer-ho, amb foto i crèdit, 24 dels
+  actes de «Què fas?»; amb el cartell de l'entitat, 39. La foto torna sola quan DATAtourisme en dona l'autor.
 - **D-56 · 26/12.** El codi de l'OPLC es treu (escoles, noms i gentilicis): no s'havia
   publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a
   l'historial: `git show edb8787:fonts-dades/oplc.js` i `kml.js`. «espera: true» continua

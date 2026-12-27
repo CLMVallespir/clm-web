@@ -78,6 +78,7 @@ function targetaActe(e, pobles, perque = {}) {
   return `<li><a class="cartell" href="${escapa(e.pagina)}">
       <span class="cartell-imatge">${imatge(e)}</span>
       <span class="cartell-text"><span class="tt">${escapa(e.titol)}</span><span class="pl">${escapa(lloc)}</span><span class="dt">${escapa(quan(e, 'ca'))}</span>${
+  e.credit ? `<span class="credit">Foto · Photo © ${escapa(e.credit)}</span>` : ''}${
   perque.ca ? `<span class="perque">${escapa(perque.ca)}</span>` : ''}${perque.fr ? `<span class="perque" lang="fr">${escapa(perque.fr)}</span>` : ''}</span>
     </a></li>`;
 }
@@ -103,7 +104,8 @@ function paginaActe(e, pobles, passat = false) {
   const missatge = `Hi anem? · On y va ?\n${e.titol}\n${[quan(e, 'ca'), nom].filter(Boolean).join(' · ')}`;
   const calendari = !passat && e.data_inici && !e.periodicitat;
   const cos = `<article class="contingut-ample acte">
-  ${passat ? '' : `<div class="acte-cartell">${imatge(e, `Cartell: ${e.titol}`)}</div>`}
+  ${passat ? '' : `<div class="acte-cartell">${imatge(e, `Cartell: ${e.titol}`)}${
+    e.credit ? `<p class="credit">Foto · Photo © ${escapa(e.credit)}. Font · Source : ${escapa(e.credit_font)}</p>` : ''}</div>`}
   <div class="acte-cos">
     ${e.categoria ? `<p class="banderola">${escapa(e.categoria)}</p>` : ''}
     <h1>${escapa(e.titol)}</h1>

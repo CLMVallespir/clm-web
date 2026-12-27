@@ -423,6 +423,7 @@ section.bloc-fitxa + details.bloc-fitxa { margin-top: 1rem; }
 .pl { font: 600 .7rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suau); margin: .2rem 0 0; }
 .dt { color: var(--accent); font-weight: 600; font-size: .82rem; margin: .15rem 0 0; }
 .s { font-size: .82rem; color: var(--tinta-suau); }
+.credit, .previa-cos .credit { display: block; font-size: .72rem; line-height: 1.35; color: var(--tinta-suau); margin: .2rem 0 0; }
 .cartell:hover .tt, .vinyeta:hover .tt, .linia:hover .tt { text-decoration: underline; }
 .mur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .vinyeta { display: flex; flex-direction: column; }

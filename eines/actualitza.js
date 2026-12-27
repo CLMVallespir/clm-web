@@ -54,7 +54,7 @@ function passats(coneguts, avui, fontsEnEspera) {
   const limit = suma(avui, -DIES_PASSATS);
   const darrers = new Map(coneguts.filter((e) => ['agenda', 'aprendre'].includes(e.capa)).map((e) => [e.id, e]));
   return [...darrers.values()].filter((e) => calendari.acabat(e, avui) && !calendari.acabat(e, limit) && !fontsEnEspera.includes(e.font))
-    .map(({ imatge, ...e }) => e);
+    .map(({ imatge, credit, credit_font, ...e }) => e);
 }
 
 const desaJson = (f, dades) => fs.writeFileSync(f, JSON.stringify(dades, null, 1) + '\n');

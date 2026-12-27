@@ -1,11 +1,13 @@
 // ---------------------------------------------------------------------------
-// FONT «Què fas?» — l'agenda d'agenda.clm.cat (events.json públic)
+// FONT «Què fas?» — l'agenda d'agenda.clm.cat (events.json i credits-cartells.json, públics)
 //
 // Capa «agenda». Les classes de català d'Òmnium, que «Què fas?» publica com a
 // activitats permanents, van a la capa «aprendre» (D-07).
 // El poble el dona la font (camp «municipi»): estat «font».
 // Només els actes que no han acabat abans d'avui. Un acte sense dia no surt: la
 // porta (eines/porta.js) l'aparta i el posa a la llista.
+// Un cartell surt amb la mateixa regla que a «Què fas?» (D-59): el de l'entitat de
+// l'acte, o la foto que té l'autor conegut, i llavors amb el crèdit.
 // ---------------------------------------------------------------------------
 
 'use strict';
@@ -19,6 +21,7 @@ const { dataFinal, acabat } = require('../web/calendari.js');
 const { pobleDeNom } = require('../lloc/poble');
 
 const URL_FONT = 'https://agenda.clm.cat/events.json';
+const URL_CREDITS = 'https://agenda.clm.cat/credits-cartells.json'; // el refà «Què fas?» cada nit
 const CARTELLS = 'https://res.cloudinary.com/clm-agenda/image/upload/'; // el nostre compte: Cloudinary n'allotja milers d'altres
 
 function esClasseDeCatala(e) {
@@ -29,6 +32,23 @@ function esClasseDeCatala(e) {
 function miniaturaCloudinary(url) {
   const u = urlSegura(url);
   return u.startsWith(CARTELLS) ? u.replace(CARTELLS, `${CARTELLS}w_600,h_800,c_limit,q_70,f_jpg/`) : '';
+}
+
+/** El nom del fitxer d'un cartell, sense l'extensió: la clau de credits-cartells.json. */
+const nomDeCartell = (url) => String(url || '').split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+
+/**
+ * La imatge d'un acte. De l'entitat, tal com és. De Pyrénées-Orientales Tourisme, només si
+ * DATAtourisme en dona l'autor, i amb la font i la data que demana la Licence Ouverte 2.0.
+ * Si no, `imatge_amagada`: l'acte té cartell, però no es pot ensenyar.
+ */
+function imatgeDe(e, credits) {
+  const imatge_font = miniaturaCloudinary(e.imatge_url);
+  const c = credits.get(nomDeCartell(e.imatge_url));
+  if (!imatge_font || e.origen === 'entitat' || (c && c.origen === 'entitat')) return { imatge_font };
+  if (!c || !c.credit) return { imatge_amagada: 'si' };
+  const data = String(c.actualitzat || '').split('-').reverse().join('/');
+  return { imatge_font, credit: c.credit, credit_font: ['Pyrénées-Orientales Tourisme, DATAtourisme (Licence Ouverte 2.0)', data].filter(Boolean).join(', ') };
 }
 
 /**
@@ -83,9 +103,12 @@ function identifica(actes) {
   return ids;
 }
 
-function interpreta(text, avui) {
+function interpreta(text, avui, textCredits = '[]') {
   const dades = deJson(text, 'Què fas?');
   if (!Array.isArray(dades)) throw new Error('Què fas?: events.json no és una llista');
+  const llistaCredits = deJson(textCredits, 'Què fas?');
+  if (!Array.isArray(llistaCredits)) throw new Error('Què fas?: credits-cartells.json no és una llista');
+  const credits = new Map(llistaCredits.filter((c) => c && typeof c === 'object').map((c) => [c.cartell, c]));
   // Una data mal escrita no vol dir que hagi passat: segueix, i la porta l'aparta i ho diu.
   const passat = (e) => esData(dataFinal(e)) && acabat(e, avui);
   const publicats = dades.filter((e) => e && e.estat === 'publicat').map(textual);
@@ -109,7 +132,7 @@ function interpreta(text, avui) {
         descripcio_ca: e.descripcio_ca,
         descripcio_fr: e.descripcio_fr,
         url: e.font_url,
-        imatge_font: miniaturaCloudinary(e.imatge_url),
+        ...imatgeDe(e, credits),
         poble,
         poble_estat: poble ? 'font' : undefined,
         comarca: poble ? undefined : e.comarca,
@@ -123,8 +146,10 @@ function exigeixDia(e) {
   return e;
 }
 
-async function llegeix({ avui, url = URL_FONT } = {}) {
-  return interpreta(await baixaText(url), avui);
+/** Sense els crèdits no se sap què es pot ensenyar: la font falla, i es queda el d'ahir (S9). */
+async function llegeix({ avui, url = URL_FONT, urlCredits = URL_CREDITS } = {}) {
+  const [actes, credits] = await Promise.all([url, urlCredits].map((u) => baixaText(u)));
+  return interpreta(actes, avui, credits);
 }
 
 module.exports = { llegeix, interpreta, exigeixDia };

@@ -138,6 +138,17 @@ test('mentre és una mostra, cap pàgina no surt als cercadors i no hi ha sitema
   assert.ok(!web([acte('a')])('index.html').includes('noindex'));
 });
 
+test('D-59: el crèdit de la foto, a la pàgina de l\'acte, a la targeta i al post; mai sense la foto', () => {
+  const credit = { credit: 'Vila <i>', credit_font: 'La font (Licence Ouverte 2.0), 17/09/2026' };
+  const pagina = web([acte('amb', { ...credit, imatge: 'imatges/0123456789abcdef.jpg' }), acte('sense', { ...credit, titol: 'Un altre', imatge: 'imatges/ffffffffffffffff.jpg' })]);
+  assert.ok(pagina('acte/amb/index.html').includes('Foto · Photo © Vila &lt;i&gt;. Font · Source : La font (Licence Ouverte 2.0), 17/09/2026'));
+  assert.ok(pagina('poble/ceret/index.html').includes('<span class="credit">Foto · Photo © Vila &lt;i&gt;</span>'));
+  assert.ok(!pagina('acte/sense/index.html').includes('Foto · Photo'));
+  const e = acte('amb', { titol: 'Visita', credit: 'Vila', credit_font: 'La font', pagina: '/acte/amb/' });
+  const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements: [e], edicio: { del: AVUI, fins: '2026-12-27', actes: [{ id: 'quefas:amb' }] } });
+  assert.ok(fesKit({ setmana: s, pobles: POBLES }).text.includes('Foto · Photo «Visita» © Vila. Font · Source : La font'));
+});
+
 test('un acte passat conserva la pàgina, ho diu, i no surt ni al sitemap ni al mapa (D-45)', () => {
   const passats = [
     acte('vell', { titol: '<b>Rifa</b>', data_inici: '2026-12-01', poble: '66049' }),
