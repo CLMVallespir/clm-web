@@ -11,6 +11,7 @@ const { posaAdreces, ics } = require('../eines/pagines-vives');
 const { setmana } = require('../eines/dates');
 const { WEB } = require('../eines/adreca');
 const { fesKit, perAlCarrusel } = require('../eines/kit-setmana');
+const { iconaDe } = require('../web/icones');
 const quefas = require('../fonts-dades/quefas');
 
 const ARREL = path.join(__dirname, '..');
@@ -147,6 +148,19 @@ test('D-59: el crèdit de la foto, a la pàgina de l\'acte, a la targeta i al po
   const e = acte('amb', { titol: 'Visita', credit: 'Vila', credit_font: 'La font', pagina: '/acte/amb/' });
   const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements: [e], edicio: { del: AVUI, fins: '2026-12-27', actes: [{ id: 'quefas:amb' }] } });
   assert.ok(fesKit({ setmana: s, pobles: POBLES }).text.includes('Foto · Photo «Visita» © Vila. Font · Source : La font'));
+});
+
+test('D-60: sense foto, la icona de la categoria a la pàgina de l\'acte i a la targeta; sense categoria, un calendari', () => {
+  const pagina = web([acte('ball', { categoria: 'Dansa i ball', imatge: undefined }), acte('altre', { titol: 'Un altre', categoria: undefined, imatge: undefined })]);
+  const icona = iconaDe(acte('ball', { categoria: 'Dansa i ball' })).linia;
+  assert.ok(pagina('acte/ball/index.html').includes(icona) && pagina('poble/ceret/index.html').includes(icona));
+  const calendari = iconaDe(acte('altre', { categoria: undefined }));
+  assert.ok(pagina('acte/altre/index.html').includes(calendari.linia));
+  const categories = ['Música', 'Teatre', 'Dansa i ball', 'Conferència', 'Exposició', 'Mercat', 'Cinema', 'Taller', 'Activitat infantil',
+    'Patrimoni i tradicions', 'Concentració', 'Esports', 'Vida associativa'];
+  assert.strictEqual(new Set(categories.map((categoria) => iconaDe(acte('a', { categoria })).linia)).size, 13);
+  for (const categoria of ['Nova', 'constructor']) assert.strictEqual(iconaDe(acte('a', { categoria })), calendari);
+  assert.strictEqual(iconaDe({ font: 'GuiaCatNord', categoria: 'Mercat' }), null);
 });
 
 test('un acte passat conserva la pàgina, ho diu, i no surt ni al sitemap ni al mapa (D-45)', () => {

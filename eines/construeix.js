@@ -222,7 +222,7 @@ function construeix({ arrel = ARREL, sortida = path.join(ARREL, '_site'), avui =
   if (cercadors) fs.writeFileSync(path.join(sortida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rutes.map((r) => `<url><loc>${escapa(WEB + r)}</loc></url>`).join('\n')}\n</urlset>\n`);
 
   // 6. Fitxers estàtics
-  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'menu.js', 'calendari.js', 'portal-regles.js', 'previa.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
+  for (const f of ['estil.css', 'tema.js', 'boto-tema.js', 'menu.js', 'calendari.js', 'portal-regles.js', 'icones.js', 'previa.js', 'portal.js', 'comparteix.js']) fs.copyFileSync(path.join(web, f), path.join(sortida, f));
   for (const d of ['fonts', 'img']) fs.cpSync(path.join(web, d), path.join(sortida, d), { recursive: true });
 
   // 7. Dades del portal i miniatures (fetes cada nit per eines/actualitza.js)

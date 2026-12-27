@@ -51,11 +51,24 @@
     });
     return play;
   }
+  function dibuix(icona) {
+    var SVG = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(SVG, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    ['linia', 'ple'].forEach(function (com) {
+      var p = document.createElementNS(SVG, 'path');
+      p.setAttribute('class', 'icona-' + com); p.setAttribute('d', icona[com]); s.appendChild(p);
+    });
+    return s;
+  }
   function imatge(x) {
     if (x.imatge && /^imatges\/[0-9a-f]{16}\.(jpg|png|webp)$/.test(x.imatge)) {
       var i = el('img'); i.src = '/' + x.imatge; i.alt = ''; i.loading = 'lazy'; return i;
     }
-    return el('span', 'sense-imatge', x.capa === 'podcasts' ? '🎙' : '✦');
+    var icona = window.Icones.iconaDe(x);
+    var buit = el('span', 'sense-imatge', icona ? '' : x.capa === 'podcasts' ? '🎙' : '✦');
+    if (icona) buit.appendChild(dibuix(icona));
+    return buit;
   }
 
   function obreFinestra() {
