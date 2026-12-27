@@ -103,6 +103,12 @@
       "descripcio": "Qui és l'associació Cultures, Llengües i Memòries del Vallespir (CLM), què fa i qui la porta."
     },
     {
+      "fitxer": "mencions-legals.html",
+      "ruta": "/mencions-legals/",
+      "titol": "Mencions legals · CLM",
+      "descripcio": "Qui edita aquest web, qui l'allotja, d'on venen els continguts i com demanar una retirada. Mentions légales."
+    },
+    {
       "fitxer": "404.html",
       "ruta": "/404.html",
       "titol": "Pàgina no trobada · CLM",

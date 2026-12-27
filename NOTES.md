@@ -346,6 +346,12 @@
   quants píxels fa. Una de feta expressament per una font assaltada podria alentir un
   telèfon; no pot executar res. Llegir-ho demanaria més codi que el risc que treu.
   Un vídeo retirat de Singlantana ja no deixa el títol a la fitxa de l'artista.
+- **D-58 · 27/12.** Pàgina de mencions legals (`web/pagines/mencions-legals.html`), amb
+  enllaç al peu: editor, director de la publicació, allotjador, origen dels continguts,
+  com demanar una retirada, dades personals, i els reproductors de YouTube i de Spotify.
+  Perquè una retirada es pugui fer de seguida sense perdre l'acte, `lloc/retirats.json`
+  té una segona llista, `sense_imatge`: el contingut surt i la imatge no. La mateixa
+  imatge s'ha de treure també de «Què fas?» (allà, `cartells-retirats.js`).
 - **D-56 · 26/12.** El codi de l'OPLC es treu (escoles, noms i gentilicis): no s'havia
   publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a
   l'historial: `git show edb8787:fonts-dades/oplc.js` i `kml.js`. «espera: true» continua

@@ -78,19 +78,22 @@ function valida(e) {
 
 /**
  * @param retirats   els ids de lloc/retirats.json (S11)
+ * @param senseImatge  els ids del mateix fitxer que surten, però sense la imatge (D-58)
  * @param trobats    els que ja s'havien trobat altres nits: un id que no s'ha trobat mai és mal escrit
  */
-function obrePorta({ avui, retirats = [], trobats = [] }) {
+function obrePorta({ avui, retirats = [], senseImatge = [], trobats = [] }) {
+  const triats = [...retirats, ...senseImatge]; // tot el que una persona hi ha escrit
   const vistos = new Set(trobats);
   const adreces = new Set(); // de tota la nit: dues fonts no poden fer la mateixa pàgina
   const files = [];          // una per font, per a l'informe
 
-  /** Retirat per una persona, amb l'id d'ara o amb un que havia tingut. */
-  const retirat = (e) => {
-    const seus = idsDe(e).filter((id) => retirats.includes(id));
+  /** És en una llista que ha escrit una persona, amb l'id d'ara o amb un que havia tingut. */
+  const es = (llista, e) => {
+    const seus = idsDe(e).filter((id) => llista.includes(id));
     seus.forEach((id) => vistos.add(id));
     return seus.length > 0;
   };
+  const retirat = (e) => es(retirats, e);
 
   /** Els bons d'una llista; els altres, a «apartats» amb el motiu. */
   function tria(llista, regla, apartats) {
@@ -105,6 +108,7 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
         if (bons.has(e.id)) throw new Error('id repetit');
         if (adreca && (adreces.has(adreca) || seves.has(adreca))) throw new Error('un altre acte ja té la mateixa adreça');
         if (adreca) seves.add(adreca);
+        if (es(senseImatge, e)) delete e.imatge_font;
         bons.set(e.id, e);
       } catch (error) {
         apartats.push({ id: String((cru && cru.id) || 'sense id'), motiu: error.message });
@@ -153,15 +157,15 @@ function obrePorta({ avui, retirats = [], trobats = [] }) {
   /** En Markdown, per a la pàgina de la nit a GitHub. */
   function informe() {
     const apartats = files.flatMap((f) => f.apartats);
-    const perduts = retirats.filter((id) => !vistos.has(id));
+    const perduts = triats.filter((id) => !vistos.has(id));
     return [`## La porta · ${avui}`, '', '| Font | Publicats | Apartats | |', '| --- | ---: | ---: | --- |',
       ...files.map((f) => `| ${f.nom} | ${f.publicats} | ${f.apartats.length} | ${f.nota ? `⚠ ${pla(f.nota)}` : ''} |`), '',
       ...(apartats.length ? ['Apartats: no surten al web fins que es corregeixin a la font.', '', ...apartats.map((a) => `- \`${pla(a.id, 220)}\`: ${pla(a.motiu)}`)] : ['Cap element apartat.']), '',
       ...(perduts.length ? ['⚠ Ids de `lloc/retirats.json` que no s\'han trobat mai: són mal escrits, o el contingut ja no hi era.', '', ...perduts.map((id) => `- \`${pla(id, 220)}\``), ''] : [])].join('\n');
   }
 
-  /** Els ids retirats que s'han trobat, avui o una altra nit. */
-  const retiratsTrobats = () => retirats.filter((id) => vistos.has(id));
+  /** Els ids de lloc/retirats.json que s'han trobat, avui o una altra nit. */
+  const retiratsTrobats = () => triats.filter((id) => vistos.has(id));
 
   return { passa, bons, informe, retiratsTrobats };
 }

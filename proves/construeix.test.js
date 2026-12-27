@@ -27,6 +27,14 @@ test('S5, S7: el web construït passa la revisió, i cada enllaç i cada imatge 
   assert.deepStrictEqual([errors, morts, avisos], [[], [], []]);
 });
 
+test('les mencions legals porten el que la llei demana, i hi ha un enllaç al peu de cada pàgina (D-58)', () => {
+  const legal = fs.readFileSync(path.join(sortida, 'mencions-legals', 'index.html'), 'utf8');
+  for (const dada of [/Directeur de la publication<\/h3>\s*<p>Miquel Rodrigues/, /GitHub, Inc\., 88 Colin/, /W661007263/, /mailto:contacte@clm\.cat/]) assert.match(legal, dada);
+  for (const r of ['index.html', 'qui-sem/index.html', 'blog/index.html', '404.html']) {
+    assert.match(fs.readFileSync(path.join(sortida, r), 'utf8'), /<footer[^]*href="\/mencions-legals\/"/, r);
+  }
+});
+
 const TRAMPES = {
   'falta la política de contingut': (h) => h.replace("default-src 'self'", ''),
   'carrega un recurs de fora': (h) => h.replace('</main>', '<img src="https://dolent.example/a.jpg"></main>'),

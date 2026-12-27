@@ -1,4 +1,13 @@
 {
-  "_nota": "Continguts que no han de sortir mai més al web, encara que la font els publiqui o siguin d'un acte passat (S11). Una línia per id, el mateix que porten a dades/: «quefas:2026-12-23-rifa-66049». L'adreça /acte/2026-12-23-rifa-66049/ és l'id sense la font. Fa efecte a la publicació següent.",
-  "retirats": []
+  "_nota": "retirats: continguts que no han de sortir mai més al web, encara que la font els publiqui o siguin d'un acte passat (S11). sense_imatge: continguts que surten, però sense la seva imatge (D-58). Una línia per id, el mateix que porten a dades/: «quefas:2026-12-23-rifa-66049». L'adreça /acte/2026-12-23-rifa-66049/ és l'id sense la font. Fa efecte a la publicació següent.",
+  "retirats": [],
+  "sense_imatge": [
+    "quefas:2026-12-30-quand-le-hasard-66136",
+    "quefas:2026-12-31-revetlla-de-sant-66053",
+    "quefas:2027-01-01-dali-al-musee-66136",
+    "quefas:2027-01-04-tarda-de-jocs-66003",
+    "quefas:2027-01-06-lhora-del-joc-66212",
+    "quefas:2027-01-18-taller-descriptura-niki-66074",
+    "quefas:2027-01-21-la-mediterrania-en-66190"
+  ]
 }
