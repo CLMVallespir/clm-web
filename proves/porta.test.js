@@ -176,6 +176,25 @@ test('S11: un contingut retirat no surt enlloc, ni vigent, ni desat, ni passat',
   await assert.rejects(nit(null, '2026-12-27'), /falta la llista/);
 });
 
+test('D-58: «sense_imatge» treu la imatge i deixa l\'acte, avui, desat i amb un id que havia tingut', async () => {
+  const amb = (id, mes) => ({ id: `quefas:${id}`, capa: 'agenda', font: 'Què fas?', titol: id, data_inici: '2026-12-30', imatge_font: 'https://res.cloudinary.com/clm-agenda/image/upload/a.webp', ...mes });
+  const llista = [amb('a'), amb('b'), amb('c', { abans: ['quefas:vell'] })];
+  const senseImatge = ['quefas:b', 'quefas:vell', 'quefas:mal-escrit'];
+  for (const lectura of [{ nous: llista }, { error: 'muda', desats: llista }]) {
+    const porta = obrePorta({ avui: AVUI, senseImatge });
+    const { elements } = porta.passa({ font: { nom: 'quefas' }, ...lectura });
+    assert.deepStrictEqual(elements.map((e) => [e.titol, Boolean(e.imatge_font)]), [['a', true], ['b', false], ['c', false]]);
+    assert.match(porta.informe(), /no s'han trobat mai[^]*mal-escrit/);
+    assert.doesNotMatch(porta.informe(), /quefas:b`/);
+  }
+  const { nit, arrel, retira } = projecte();
+  retira('{ "retirats": [], "sense_imatge": ["quefas:b-66049"] }');
+  assert.deepStrictEqual((await nit([acte('b')])).ids, ['b']);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(arrel, 'dades', 'estat.json'), 'utf8')).retirats, { trobats: ['quefas:b-66049'] });
+  retira('{ "retirats": [], "sense_imatge": "quefas:b" }');
+  await assert.rejects(nit([acte('b')]), /no és una llista/);
+});
+
 test('S11: un nom de «Memòria» no surt amb cap etiqueta, i un pòdcast d\'un altre programa s\'aparta sense dir-ne el títol', async () => {
   const podcast = (num, categoria, titol, cua = 'x') => ({ id: `radioarrels:podcast-${num}`, capa: 'podcasts', font: 'Ràdio Arrels', categoria, titol, url: `https://www.radioarrels.cat/podcast/${num}/${cua}` });
   const { nit, arrel } = projecte({ font: { nom: 'p', credit: 'Ràdio Arrels', neteja: amagaNoms, llegeix: async () => [

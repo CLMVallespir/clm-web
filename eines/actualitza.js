@@ -68,9 +68,10 @@ async function actualitza({ arrel = ARREL, fonts = FONTS, avui = calendari.avui(
   const ara = new Date().toISOString();
   // Un error d'escriptura aquí atura la nit: el que s'ha retirat no pot tornar a sortir sense avís (S11).
   const llista = path.join(arrel, 'lloc', 'retirats.json');
-  const { retirats } = fs.existsSync(llista) ? JSON.parse(fs.readFileSync(llista, 'utf8')) : { retirats: [] };
+  const { retirats, sense_imatge: senseImatge = [] } = fs.existsSync(llista) ? JSON.parse(fs.readFileSync(llista, 'utf8')) : { retirats: [] };
   if (!Array.isArray(retirats)) throw new Error('lloc/retirats.json: falta la llista «retirats»');
-  const porta = obrePorta({ avui, retirats, trobats: (estat.retirats || {}).trobats });
+  if (!Array.isArray(senseImatge)) throw new Error('lloc/retirats.json: «sense_imatge» no és una llista');
+  const porta = obrePorta({ avui, retirats, senseImatge, trobats: (estat.retirats || {}).trobats });
   const tots = [];
   const retingudes = [];
 

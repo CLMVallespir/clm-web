@@ -71,7 +71,8 @@ poble (`/poble/…/`): l'adreça que es pot enviar a algú (D-27). Les adreces d
 - `noms.json`: `{ "<codi INSEE>": { "ca": "…", "fr": "…" } }`, només el nom que cal
   corregir (D-46). Si un nom català canvia, l'adreça vella va a
   `content/redireccions.json`.
-- `retirats.json`: llista d'`id` que no han de sortir més al web (S11, D-45). Un id que
+- `retirats.json`: dues llistes d'`id`. `retirats`, els que no han de sortir més al web
+  (S11, D-45). `sense_imatge`, els que surten sense la seva imatge (D-58). Un id que
   no s'ha trobat mai surt al resum de la nit: segurament és mal escrit.
 
 ## L'edició de la setmana: `content/setmana.json`
