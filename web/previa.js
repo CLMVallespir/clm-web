@@ -90,6 +90,7 @@
     if (x.categoria && x.capa !== 'agenda') cos.appendChild(el('p', 'pl', x.categoria));
     if (x.descripcio_ca) cos.appendChild(el('p', '', x.descripcio_ca));
     if (x.descripcio_fr) { var f = el('p', 'fr', x.descripcio_fr); f.lang = 'fr'; cos.appendChild(f); }
+    if (x.credit) cos.appendChild(el('p', 'credit', 'Foto · Photo © ' + x.credit + '. Font · Source : ' + x.credit_font));
     if (window.ReglesPortal.aValidar(x)) cos.appendChild(el('p', 'nota-validar', 'Poble proposat automàticament: a validar. · Village proposé automatiquement : à valider.'));
     var accions = el('div', 'previa-accions');
     var url = segura(x.url);

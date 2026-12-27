@@ -21,6 +21,8 @@ la porta (més avall).
 | `url` | adreça `https:` (S7) | no | |
 | `audio` | reproductor de Spotify, `https://open.spotify.com/embed/episode/<id>`; cap altra adreça no passa (D-40) | no | |
 | `imatge` | camí local d'una miniatura generada | no | `imatges/a1b2c3.jpg` |
+| `credit`, `credit_font` | text pla, màx. 120: l'autor de la imatge, i la font, la llicència i la data que s'hi han de citar (D-59). Sense `imatge` no hi són | no | `Ville de Perpignan` |
+| `imatge_amagada` | `si`: la font en té una, però no se'n sap l'autor i no s'ensenya (D-59) | no | `si` |
 | `poble` | codi INSEE, o buit si no n'hi ha | no | `66136` |
 | `comarca` | quan no hi ha poble però sí comarca | no | `Conflent` |
 | `poble_estat` | `font` (el dona la font) · `proposat` (deduït, a validar) · `validat` | sí si hi ha `poble` | `proposat` |

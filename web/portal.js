@@ -119,6 +119,7 @@
     return s;
   }
   function on(x) { return actual ? '' : nomPoble(x.poble); } // a la fitxa d'un poble, ja se sap
+  function credit(x) { return x.credit ? el('span', 'credit', 'Foto · Photo © ' + x.credit) : ''; } // D-59
   function avalida(x) { return R.aValidar(x) ? el('span', 'a-validar', 'a validar') : null; }
   function cartell(x) { // estil «Què fas?»: cartell inclinat + banderola
     var b = el('button', 'cartell'); b.type = 'button';
@@ -129,6 +130,7 @@
     t.appendChild(el('span', 'tt', x.titol));
     t.appendChild(el('span', 'pl', [nomPoble(x.poble) || x.comarca, x.lloc].filter(Boolean).join(' · ')));
     t.appendChild(el('span', 'dt', quan(x)));
+    t.append(credit(x));
     b.appendChild(t);
     b.addEventListener('click', function () { mostra(x); });
     return b;
@@ -140,6 +142,7 @@
     if (on(x)) b.appendChild(el('span', 'pl', on(x)));
     var v = avalida(x); if (v) b.appendChild(v);
     if (x.data_inici) b.appendChild(el('span', 'dt', data(x.data_inici)));
+    b.append(credit(x));
     b.addEventListener('click', function () { mostra(x); });
     return b;
   }

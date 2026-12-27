@@ -36,6 +36,11 @@ test('D-21: a «Properes activitats», només amb imatge, no periòdics, de 5 di
   assert.deepStrictEqual(s.elements.map((e) => e.id), ['abans', 'cinc-dies', 'despres']);
 });
 
+test('D-59: un acte que té imatge i no la podem ensenyar surt igualment a «Properes activitats»', () => {
+  const d = dades([acte('amagada', { imatge: undefined, imatge_amagada: 'si' }), acte('sense', { imatge: undefined })]);
+  assert.deepStrictEqual(seccions(d, totes, '', AVUI)[0].elements.map((e) => e.id), ['amagada']);
+});
+
 test('D-36: la vida del país dels set dies que vénen va primer; després, per ordre de data', () => {
   const d = dades([
     acte('Donació de sang', { data_inici: '2026-12-21' }),

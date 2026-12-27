@@ -38,8 +38,8 @@ const CAPES = new Map(capes.map((c) => [c.k, c]));
 const ESTATS = new Set(['font', 'proposat', 'validat']);
 const AUDIO = /^https:\/\/open\.spotify\.com\/embed\/episode\/[A-Za-z0-9]{22}$/; // l'únic reproductor permès (S5)
 const CAMPS = ['id', 'capa', 'font', 'titol', 'data_inici', 'data_fi', 'hora', 'periodicitat', 'categoria', 'lloc', 'organitza',
-  'descripcio_ca', 'descripcio_fr', 'url', 'audio', 'imatge_font', 'poble', 'comarca', 'poble_estat'];
-const LLARGS = { titol: 200, hora: 120, periodicitat: 120, categoria: 120, lloc: 120, organitza: 120, comarca: 120, descripcio_ca: 600, descripcio_fr: 600 };
+  'descripcio_ca', 'descripcio_fr', 'url', 'audio', 'imatge_font', 'credit', 'credit_font', 'imatge_amagada', 'poble', 'comarca', 'poble_estat'];
+const LLARGS = { titol: 200, hora: 120, periodicitat: 120, categoria: 120, lloc: 120, organitza: 120, comarca: 120, credit: 120, credit_font: 120, imatge_amagada: 2, descripcio_ca: 600, descripcio_fr: 600 };
 
 /**
  * Un element net, amb només els camps de docs/ESQUEMA.md, o un error que diu què

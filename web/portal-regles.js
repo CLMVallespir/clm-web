@@ -75,13 +75,14 @@
 
   /**
    * D-21: per a tot el país, només els actes amb imatge, no periòdics i de 5 dies o menys.
+   * D-59: també els que tenen imatge i no la podem ensenyar perquè no se'n sap l'autor.
    * D-36: primer la vida del país dels set dies que vénen; després, tot per ordre de data.
    */
   function properes(dades, avui) {
     var limit = new Date(Date.parse(avui + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
     function clau(e) { return (e.data_inici < limit && delPais(e) ? '0' : '1') + e.data_inici; }
     return dades.elements.filter(function (e) {
-      return e.capa === 'agenda' && !e.periodicitat && e.imatge && e.data_inici >= avui && calendari.dies(e) <= 5;
+      return e.capa === 'agenda' && !e.periodicitat && (e.imatge || e.imatge_amagada) && e.data_inici >= avui && calendari.dies(e) <= 5;
     }).sort(function (a, b) { return clau(a) < clau(b) ? -1 : clau(a) > clau(b) ? 1 : 0; });
   }
 

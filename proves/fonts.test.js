@@ -17,7 +17,7 @@ const senseScripts = (elements) => assert.ok(!/<|javascript:|http:\/\//.test(JSO
 
 test('Què fas?: agenda, classes d\'Òmnium a «aprendre», trampes netejades', () => {
   const actes = [
-    { id: 'a', titol: '<script>alert(1)</script>Concert', estat: 'publicat', data_inici: '2026-12-20', municipi: 'Ceret', font_url: 'javascript:alert(1)', imatge_url: 'https://res.cloudinary.com/clm-agenda/image/upload/v1/a.webp' },
+    { id: 'a', titol: '<script>alert(1)</script>Concert', estat: 'publicat', data_inici: '2026-12-20', municipi: 'Ceret', font_url: 'javascript:alert(1)', origen: 'entitat', imatge_url: 'https://res.cloudinary.com/clm-agenda/image/upload/v1/a.webp' },
     { id: 'b', titol: 'Classes de català a Illa', estat: 'publicat', data_inici: '2026-09-21', data_fi: '2027-06-30', municipi: 'Illa', associacio: 'Òmnium Catalunya Nord', categoria: 'Taller' },
     { id: 'b', titol: 'Classes de català a Elna', estat: 'publicat', data_inici: '2026-09-21', data_fi: '2027-06-30', municipi: 'Elna' },
     { id: 'c', titol: 'Passat', estat: 'publicat', data_inici: '2026-01-01', municipi: 'Ceret' },
@@ -44,9 +44,24 @@ test('Què fas?: un acte amb un camp impossible no calla els altres; cap cartell
     acte('titol', { titol: estrany }), acte('poble', { municipi: estrany }), acte('hora', { hora: estrany })]), '2026-12-17'));
   assert.deepStrictEqual(r.map((e) => e.id.replace(/^quefas:|-66049$/g, '')), ['bo', 'imatge', 'poble', 'hora']);
   const [cartell, qui] = ['imatge_font', 'organitza'].map((camp) => (mes) => passa('quefas', quefas.interpreta(JSON.stringify([acte('a', mes)]), '2026-12-17'))[0][camp]);
-  for (const u of ['https://res.cloudinary.com/altri/image/upload/x.png', 'https://res.cloudinary.com/clm-agenda/image/upload/../../../altri/x.png', 'https://res.cloudinary.com/clm-agenda/raw/upload/x']) assert.strictEqual(cartell({ imatge_url: u }), undefined, u);
+  for (const u of ['https://res.cloudinary.com/altri/image/upload/x.png', 'https://res.cloudinary.com/clm-agenda/image/upload/../../../altri/x.png', 'https://res.cloudinary.com/clm-agenda/raw/upload/x']) assert.strictEqual(cartell({ imatge_url: u, origen: 'entitat' }), undefined, u);
   for (const a of ['Jean Dupont 06 12 34 56 78', 'Nom +33 6 12 34 56 78', 'nom.cognom@exemple.cat', 'Senyora Puig', 'Contacter M. Puig']) assert.strictEqual(qui({ associacio: a }), undefined, a);
   for (const a of ['Aire Nou de Bao', 'Memorial 1939-1945', 'Association Mosaïque 66']) assert.strictEqual(qui({ associacio: a }), a);
+});
+
+test('D-59: d\'un acte de l\'oficina de turisme, la foto només surt amb l\'autor, la font i la data', () => {
+  const llegeix = (credits, mes = {}) => {
+    const acte = { id: 'a', titol: 'Visita', estat: 'publicat', data_inici: '2026-12-20', municipi: 'Ceret', imatge_url: 'https://res.cloudinary.com/clm-agenda/image/upload/v1/castell_abc123.webp', ...mes };
+    const [e] = passa('quefas', quefas.interpreta(JSON.stringify([acte]), '2026-12-17', JSON.stringify(credits)));
+    return [Boolean(e.imatge_font), e.credit, e.credit_font, e.imatge_amagada];
+  };
+  const amb = (mes) => [{ cartell: 'castell_abc123', origen: 'datatourisme', credit: 'Vila <b>de Prova</b>', actualitzat: '2026-09-17', ...mes }];
+  assert.deepStrictEqual(llegeix(amb()), [true, 'Vila de Prova', 'Pyrénées-Orientales Tourisme, DATAtourisme (Licence Ouverte 2.0), 17/09/2026', undefined]);
+  assert.deepStrictEqual(llegeix(amb({ origen: 'entitat', credit: '' })), [true, undefined, undefined, undefined]);
+  assert.deepStrictEqual(llegeix([], { origen: 'entitat' }), [true, undefined, undefined, undefined]);
+  for (const credits of [[], [null], amb({ cartell: 'un-altre_abc123' }), amb({ credit: '' })]) assert.deepStrictEqual(llegeix(credits), [false, undefined, undefined, 'si']);
+  assert.deepStrictEqual(llegeix([], { imatge_url: '' }), [false, undefined, undefined, undefined]);
+  assert.throws(() => quefas.interpreta('[]', '2026-12-17', '{}'), /no és una llista/);
 });
 
 test('Llívia no és al mapa: l\'acte surt igualment, sense poble', () => {

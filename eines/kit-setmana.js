@@ -36,11 +36,13 @@ function fesKit({ setmana, pobles, senseWeb = false }) {
   const linia = (a, l) => `• ${a.e.titol}, ${on(a.e)}, ${quan(a.e, l)}${a[l] ? `\n  ${a[l]}` : ''}`;
   const adreca = (e) => (senseWeb ? AGENDA : WEB + e.pagina);
   const setmanal = senseWeb ? AGENDA : `${WEB}/setmana/`;
+  // La font i la data de cada foto amb crèdit: la llicència les demana també a les xarxes (D-59).
+  const fotos = actes.filter((a) => a.e.credit).map((a) => `Foto · Photo «${a.e.titol}» © ${a.e.credit}. Font · Source : ${a.e.credit_font}`);
   const post = [
     setmana.intro_ca, '', ...actes.map((a) => linia(a, 'ca')), '',
     "Amb qui hi vas? Envia-l'hi.", '', '—', '',
     setmana.intro_fr, '', ...actes.map((a) => linia(a, 'fr')), '',
-    'Tu y vas avec qui ? Envoie-lui.', '', setmanal,
+    'Tu y vas avec qui ? Envoie-lui.', '', setmanal, ...(fotos.length ? ['', ...fotos] : []),
   ].join('\n');
   const whatsapp = [setmana.intro_ca, `_${setmana.intro_fr}_`, '', ...actes.map((a) => `• *${a.e.titol}*, ${on(a.e)}, ${quan(a.e, 'ca')}`), '', setmanal].join('\n');
   const entitats = actes.filter((a) => a.e.organitza).map((a) => `### ${a.e.organitza}\n\n${[
