@@ -23,10 +23,10 @@ domini (*Remove*), torna'l a escriure i desa. GitHub torna a demanar el certific
 
 El bloqueig al registrador (S14, punt 1) no depèn del subdomini, però fes-lo igualment.
 
-## S13 · Qui pot editar el blog
+## S13 · Qui pot escriure al web
 
-Pages CMS escriu al repositori amb el compte GitHub de qui hi entra. Protegir
-el blog és, doncs, protegir els comptes GitHub que tenen accés al repositori.
+Els articles i el codi entren per pull request (D-57). Protegir el web és, doncs,
+protegir els comptes GitHub que tenen accés al repositori.
 
 1. **Doble autenticació al teu compte.** github.com → foto (dalt a la dreta) →
    *Settings* → *Password and authentication* → *Two-factor authentication*.
@@ -39,13 +39,11 @@ el blog és, doncs, protegir els comptes GitHub que tenen accés al repositori.
    *Collaborators*. Hi ha d'haver només persones que coneixes pel nom, cadascuna
    amb doble autenticació (demana-los la captura del pas 1). Ningú amb
    *Admin* si no cal: *Write* basta per escriure articles.
-4. **Connecta Pages CMS** (només cal per escriure al blog; no atura la
-   publicació). Entra a `app.pagescms.org` amb GitHub, instal·la-hi la seva
-   aplicació al compte `CLMVallespir`, tria *Only select repositories* i marca
-   només `clm-web`. Després obre `clm-web` des de Pages CMS.
-   És una *GitHub App*: surt a *Settings* (del compte) → *Applications* →
-   *Installed GitHub Apps*, no a *Authorized OAuth Apps*. Demana escriptura al
-   contingut i a les Actions: per això, un sol repositori.
+4. **Una regla a `main`** (recomanat). Tot el que arriba a `main` es publica.
+   Repositori → *Settings* → *Rules* → *Rulesets* → *New branch ruleset*:
+   *Enforcement status* «Active», *Target branches* «Include default branch», i
+   marca *Require a pull request before merging*, amb 0 aprovacions, i *Block
+   force pushes*.
 5. **Repassa les tres pestanyes** d'*Applications* i revoca el que no reconeguis.
 
 Captura a enviar: la pàgina *Two-factor authentication* (Enabled) i la llista de

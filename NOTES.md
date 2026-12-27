@@ -72,8 +72,8 @@
 - **D-09 · 16/12.** Enllaços només `https:` (més estricte que «Què fas?», que
   accepta `http:`).
 - **D-10 · 16/12.** Les pàgines de l'aparador són fragments HTML a
-  `web/pagines/`, pintats dins `web/plantilla.html`. Només el blog passa per
-  Pages CMS: és l'únic contingut que canvia sovint.
+  `web/pagines/`, pintats dins `web/plantilla.html`. ~~Només el blog passa per
+  Pages CMS: és l'únic contingut que canvia sovint~~ (D-57).
 - **D-11 · 16/12.** Adreces del blog sense accents (`/blog/memoria-…/`). Les
   adreces antigues de Framer redirigeixen (`content/redireccions.json`).
   L'adreça d'un article surt del nom del fitxer, normalitzat.
@@ -350,6 +350,11 @@
   publicat mai (D-22) i calia mantenir-lo. Si un dia hi ha l'acord escrit, és a
   l'historial: `git show edb8787:fonts-dades/oplc.js` i `kml.js`. «espera: true» continua
   sent l'interruptor de qualsevol altra font (D-29).
+- **D-57 · 27/12.** Es renuncia a Pages CMS (propietari). Demanava permís per escriure
+  a tot el repositori, i el que arriba a `main` es publica: era una porta més per
+  protegir, només per estalviar una pull request per article. No s'havia connectat
+  mai. Els articles es continuen escrivint a `content/blog/`, per pull request; els
+  camps són a la capçalera d'`eines/frontmatter.js`.
 
 ## 3. Fonts: el que se'n sap
 
