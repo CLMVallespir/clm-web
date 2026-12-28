@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { capes } = require('../web/capes.json');
-const { activesPerDefecte, nomesCapa, trobaPobles, compta, seccions, aValidar } = require('../web/portal-regles');
+const { activesPerDefecte, nomesCapa, trobaPobles, poblesSemblants, escriuAdreca, llegeixAdreca, compta, seccions, aValidar } = require('../web/portal-regles');
 
 const AVUI = '2026-12-21';
 const acte = (id, extra) => ({ id, capa: 'agenda', font: 'Què fas?', titol: id, data_inici: '2026-12-24', imatge: 'imatges/x.jpg', ...extra });
@@ -58,6 +58,25 @@ test('trobar un poble: en català o en francès, sense accents, amb Sant, Saint 
   assert.deepStrictEqual(['St Cyprien', 'sant cebria', 'boulou', 'el volo', 'MOLLO'].map((t) => trobaPobles(d, t)), [['1'], ['1'], ['4'], ['4'], ['2']]);
   assert.deepStrictEqual(trobaPobles(d, 'prats'), ['2', '3']);
   assert.deepStrictEqual([trobaPobles(d, ''), trobaPobles(d, '  -'), trobaPobles(d, 'xyz')], [[], [], []]);
+});
+
+test('trobar un poble: els dona tots, i una lletra de més o de menys en proposa de semblants', () => {
+  const pobles = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i, { ca: `Sant Nom ${i}`, fr: `Saint-Nom ${i}` }]));
+  assert.strictEqual(trobaPobles({ pobles }, 'sant').length, 9);
+  const d = { pobles: { a: { ca: 'Perpinyà', fr: 'Perpignan' }, b: { ca: 'Ur', fr: 'Ur' }, c: { ca: 'Prada', fr: 'Prades' } } };
+  assert.deepStrictEqual(['Perpinà', 'Perpinan', 'Prda', 'Us', 'xyzxyz'].map((t) => poblesSemblants(d, t)), [['a'], ['a'], ['c'], [], []]);
+});
+
+test("D-61: l'adreça guarda el poble i les capes, i el que s'escriu es torna a llegir igual", () => {
+  const d = dades([]);
+  const sempre = activesPerDefecte(capes);
+  const cap = nomesCapa(capes, '');
+  for (const [actives, poble, adreca] of [[sempre, '', ''], [sempre, '66049', '66049'], [nomesCapa(capes, 'memoria'), '', 'memoria'],
+    [{ ...cap, agenda: true, musica: true }, '66049', '66049.agenda.musica'], [cap, '66049', '66049.cap'], [nomesCapa(capes, 'en-catala'), '', 'en-catala']]) {
+    assert.strictEqual(escriuAdreca(capes, actives, poble), adreca);
+    assert.deepStrictEqual(llegeixAdreca(d, adreca), { poble, actives });
+  }
+  for (const dolenta of ['99999', '66049.res', 'constructor', '66049.cap.agenda', '66049.', '66049.toString']) assert.strictEqual(llegeixAdreca(d, dolenta), null, dolenta);
 });
 
 test('la fitxa d\'un poble porta tots els seus actes i res dels altres', () => {

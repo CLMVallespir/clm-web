@@ -26,7 +26,11 @@
   function data(d) { if (!d) return ''; var p = d.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function quan(x) {
     if (x.periodicitat) return x.periodicitat;
-    if (window.Calendari.duraDies(x)) return data(x.data_inici) + ' → ' + data(x.data_fi);
+    if (window.Calendari.duraDies(x)) {
+      var anys = [x.data_inici.slice(0, 4), x.data_fi.slice(0, 4)]; // l'any, només si en canvia
+      if (anys[0] === anys[1]) return data(x.data_inici) + ' → ' + data(x.data_fi);
+      return data(x.data_inici) + ' ' + anys[0] + ' → ' + data(x.data_fi) + ' ' + anys[1];
+    }
     return data(x.data_inici) + (x.hora ? ' · ' + x.hora : '');
   }
   function idYoutube(url) {

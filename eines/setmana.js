@@ -16,7 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { suma, setmana } = require('./dates');
+const { suma, setmana, teSessio, diaAnunciat } = require('./dates');
 const { acabat, dies } = require('../web/calendari.js');
 const { idsDe } = require('./adreca');
 const { delPais } = require('../web/portal-regles.js'); // la mateixa llista de mots que ordena la portada
@@ -78,18 +78,20 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
     .sort((a, b) => punts(b) - punts(a) || perData(a, b));
 
   const de = (capa) => elements.filter((e) => e.capa === capa);
+  const fins = suma(avui, DIES - 1);
+  const jaPassada = (e) => { const dia = diaAnunciat(`${e.titol} ${e.descripcio_ca || ''}`, e.data_inici); return dia !== '' && dia < avui; };
   const recents = (capa) => de(capa).filter((e) => e.data_inici).sort((a, b) => (a.data_inici < b.data_inici ? 1 : -1));
   return {
     actes: omple(triats, candidats, comarcaDe).sort(perData)
       .map((e) => ({ e, ca: (triada(e) || {}).ca || '', fr: (triada(e) || {}).fr || '' })),
-    noticies: recents('actualitat').filter((e) => e.data_inici >= suma(avui, -DIES)).slice(0, 3),
+    noticies: recents('actualitat').filter((e) => e.data_inici >= suma(avui, -DIES) && !jaPassada(e)).slice(0, 3),
     video: recents('memoria')[0] || null,
     musica: gira(de('musica'), avui),
     lloc: gira(de('en-catala'), avui),
-    curs: gira(de('aprendre').filter((e) => e.font === 'Què fas?'), avui),
+    curs: gira(de('aprendre').filter((e) => e.font === 'Què fas?' && teSessio(e, avui, fins)), avui),
     triada: triats.length > 0,
-    del: vigent ? vigent.del : avui,
-    fins: vigent ? vigent.fins : suma(avui, DIES - 1),
+    del: avui, // la pàgina diu el que ve: el que l'edició tenia d'abans ja no hi surt
+    fins: vigent && vigent.fins > fins ? vigent.fins : fins,
     intro_ca: (vigent && vigent.intro_ca) || '',
     intro_fr: (vigent && vigent.intro_fr) || '',
   };
