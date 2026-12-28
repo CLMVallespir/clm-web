@@ -64,7 +64,8 @@ test('sense cap curs anunciat, la pàgina ho diu i no compta res', () => {
 
 test("l'horari en francès: sencer o res", () => {
   assert.strictEqual(horariFr('dimarts, 17.30-19 h (nivell C) i dijous, 9-10.30 h'), 'mardi, 17h30-19h (niveau C) et jeudi, 9h-10h30');
-  assert.strictEqual(horariFr('dijous, 12.15-13.45 h (nivell 1, Micro-folie)'), '');
+  assert.strictEqual(horariFr('dijous, 12.15-13.45 h (nivell 1, Micro-folie) i 17-18.30 h'), 'jeudi, 12h15-13h45 (niveau 1, Micro-folie) et 17h-18h30');
+  assert.strictEqual(horariFr('dijous, 12.15-13.45 h (cal reservar)'), '');
   assert.strictEqual(talla('Una frase, curta', 11), 'Una frase…');
   assert.strictEqual(talla('Curta', 11), 'Curta');
 });

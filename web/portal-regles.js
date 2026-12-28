@@ -38,7 +38,7 @@
 
   /**
    * Els pobles que responen a un text, en català o en francès, del més semblant
-   * al menys. Un nom exacte surt sol; si no, fins a 6 per triar.
+   * al menys. Un nom exacte surt sol.
    */
   function trobaPobles(dades, text) {
     var q = pla(text);
@@ -53,7 +53,60 @@
     }).filter(function (x) { return x.punts < 9; })
       .sort(function (a, b) { return a.punts - b.punts || a.nom.localeCompare(b.nom, 'ca'); });
     if (trobats.length && trobats[0].punts === 0) trobats = trobats.filter(function (x) { return x.punts === 0; });
-    return trobats.slice(0, 6).map(function (x) { return x.k; });
+    return trobats.map(function (x) { return x.k; });
+  }
+
+  /** Lletres que s'han de canviar, treure o posar per anar d'un text a l'altre. */
+  function lletresDeDiferencia(a, b) {
+    var fila = [];
+    for (var j = 0; j <= b.length; j++) fila[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var abans = fila[0]; fila[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        var canvi = abans + (a[i - 1] === b[j - 1] ? 0 : 1);
+        abans = fila[j];
+        fila[j] = Math.min(canvi, fila[j] + 1, fila[j - 1] + 1);
+      }
+    }
+    return fila[b.length];
+  }
+
+  /** «Perpinà»: els tres pobles més semblants, a una lletra (dues, si el nom és llarg). */
+  function poblesSemblants(dades, text) {
+    var q = pla(text); var marge = q.length < 4 ? 0 : q.length < 8 ? 1 : 2;
+    return Object.keys(dades.pobles).map(function (k) {
+      var p = dades.pobles[k];
+      return { k: k, d: Math.min(lletresDeDiferencia(q, pla(p.ca)), lletresDeDiferencia(q, pla(p.fr))) };
+    }).filter(function (x) { return marge && x.d <= marge; })
+      .sort(function (a, b) { return a.d - b.d; }).slice(0, 3).map(function (x) { return x.k; });
+  }
+
+  // L'adreça del portal, darrere del #, a trossos separats per punts:
+  //   66049              un poble, amb les capes de sempre
+  //   memoria            una sola capa, tot el país
+  //   66049.agenda.musica   un poble i unes capes; «cap» si no n'hi ha cap d'activa
+  function claus(actives) { return Object.keys(actives).filter(function (k) { return actives[k]; }); }
+
+  function escriuAdreca(capes, actives, poble) {
+    var obertes = claus(actives).join('.');
+    var trossos = poble ? [poble] : [];
+    if (obertes !== claus(activesPerDefecte(capes)).join('.')) trossos.push(obertes || 'cap');
+    return trossos.join('.');
+  }
+
+  /** { poble, actives }, o null si l'adreça diu alguna cosa que no existeix. */
+  function llegeixAdreca(dades, adreca) {
+    var trossos = adreca ? adreca.split('.') : [];
+    var poble = Object.prototype.hasOwnProperty.call(dades.pobles, trossos[0]) ? trossos.shift() : '';
+    if (!trossos.length) return { poble: poble, actives: activesPerDefecte(dades.capes) };
+    var actives = nomesCapa(dades.capes, '');
+    var bones = trossos.every(function (k) {
+      if (k === 'cap') return trossos.length === 1;
+      if (!Object.prototype.hasOwnProperty.call(actives, k)) return false;
+      actives[k] = true;
+      return true;
+    });
+    return bones ? { poble: poble, actives: actives } : null;
   }
 
   /** El poble d'un element, o '' si no en té o no és al mapa. */
@@ -113,7 +166,7 @@
   /** S12: el poble s'ha deduït i ningú no l'ha confirmat. */
   function aValidar(e) { return e.poble_estat === 'proposat'; }
 
-  var regles = { activesPerDefecte: activesPerDefecte, nomesCapa: nomesCapa, trobaPobles: trobaPobles, compta: compta, seccions: seccions, delPais: delPais, aValidar: aValidar };
+  var regles = { activesPerDefecte: activesPerDefecte, nomesCapa: nomesCapa, trobaPobles: trobaPobles, poblesSemblants: poblesSemblants, escriuAdreca: escriuAdreca, llegeixAdreca: llegeixAdreca, compta: compta, seccions: seccions, delPais: delPais, aValidar: aValidar };
   if (typeof module !== 'undefined' && module.exports) module.exports = regles;
   else arrel.ReglesPortal = regles;
 })(typeof window !== 'undefined' ? window : globalThis);

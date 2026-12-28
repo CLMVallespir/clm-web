@@ -374,6 +374,16 @@
   mai. Els articles es continuen escrivint a `content/blog/`, per pull request; els
   camps són a la capçalera d'`eines/frontmatter.js`.
 
+- **D-61 · 28/12.** Correccions després de fer provar el web a un visitant extern.
+  *La setmana*: comença sempre avui, encara que l'edició sigui d'abans; no recomana cap curs
+  que no es faci aquests set dies (`lloc/vacances.json`, que cal allargar cada estiu) ni
+  cap notícia que anunciï «aquest dissabte» quan ja ha passat. Si dubta, ho ensenya.
+  *El mapa*: el camp de cerca diu sempre el poble que es veu; una cerca sense resposta
+  tanca el poble d'abans; cada poble obert és un pas enrere del navegador; l'adreça
+  guarda també les capes (`#66049.agenda.musica`, a `web/portal-regles.js`); amb el
+  teclat es poden saltar els 226 pobles. *Un acte*: el fitxer de calendari ja no
+  s'inventa dues hores de durada, perquè cap font no diu quan s'acaba.
+
 ## 3. Fonts: el que se'n sap
 
 - **Què fas?**: `events.json` públic, camp `municipi` en català; 0 actes sense

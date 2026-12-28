@@ -22,7 +22,8 @@ const { duraDies } = require('../web/calendari.js');
 const regles = require('../web/portal-regles.js');
 const { iconaDe } = require('../web/icones.js');
 
-const SUBSCRIPCIO = 'https://agenda.clm.cat/';
+// El formulari de Brevo, el mateix que obre el botó de subscripció de «Què fas?».
+const SUBSCRIPCIO = 'https://f9bc9f9d.sibforms.com/serve/MUIFAIHaD39NvG-rdtk3KHbiOT8uomU70pKPAwSySNFopL0TP21ej-amyakMTRfRIZmEYViaWiNHGFsAiiePTf3WUMX8D6PxtcoyWRkMz6QoGUQXswZYmfRv5rjr5lnv2buIcSoHnQ7kco6LzNVrEK4cNv-hlb8tl14B9oFlprB3EeFcaGQiUZt_bauL5EuyRUkHY1iQFTLIZZm-ng==';
 const MAX_SECCIO = 12;
 
 /**
@@ -54,7 +55,8 @@ function quan(e, llengua) {
   if (e.periodicitat) return e.periodicitat;
   if (!e.data_inici) return '';
   if (duraDies(e)) {
-    return llengua === 'fr' ? `du ${diaIMes(e.data_inici, 'fr')} au ${diaIMes(e.data_fi, 'fr')}` : `${diaIMes(e.data_inici, 'ca')} → ${diaIMes(e.data_fi, 'ca')}`;
+    const dia = e.data_inici.slice(0, 4) === e.data_fi.slice(0, 4) ? diaIMes : dataLlegible; // l'any, només si en canvia
+    return llengua === 'fr' ? `du ${dia(e.data_inici, 'fr')} au ${dia(e.data_fi, 'fr')}` : `${dia(e.data_inici, 'ca')} → ${dia(e.data_fi, 'ca')}`;
   }
   return diaLlegible(e.data_inici, llengua) + (e.hora ? ` · ${e.hora}` : '');
 }
@@ -88,7 +90,7 @@ function targetaActe(e, pobles, perque = {}) {
 /** Targeta del que és en un altre web (notícia, vídeo, comerç…). */
 function targetaFora(e) {
   const cos = `<span class="tt">${escapa(e.titol)}</span><span class="s">${escapa([e.font, e.categoria, e.data_inici && !e.periodicitat ? diaIMes(e.data_inici, 'ca') : ''].filter(Boolean).join(' · '))}</span>${
-    regles.aValidar(e) ? '<span class="a-validar">a validar</span>' : ''}`;
+    regles.aValidar(e) ? '<span class="a-validar">poble a validar <span lang="fr">· village à valider</span></span>' : ''}`;
   return `<li>${urlSegura(e.url) ? `<a class="linia"${fora(e.url)}>${cos}</a>` : `<span class="linia">${cos}</span>`}</li>`;
 }
 
@@ -121,6 +123,7 @@ function paginaActe(e, pobles, passat = false) {
     ${passat ? '' : comparteix(e.pagina, missatge)}
     <p class="acte-accions">${calendari ? `<a href="${escapa(e.pagina)}acte.ics">Afegeix-ho al calendari <span lang="fr">· Ajouter au calendrier</span></a>` : ''}${
   urlSegura(e.url) ? `<a${fora(e.url)}>Veure a la font <span lang="fr">· Voir la source</span> ↗</a>` : ''}</p>
+    ${passat ? '' : '<p class="s">Hi ha un error? Escriu-nos i digues-nos quin acte és <span lang="fr">· Une erreur ? Écrivez-nous</span>: <a href="mailto:contacte@clm.cat">contacte@clm.cat</a></p>'}
   </div>
 </article>
 <p class="contingut-ample centrat bloc"><a class="boto" href="/setmana/">Què més hi ha aquesta setmana <span lang="fr">· Cette semaine</span></a></p>
@@ -151,13 +154,13 @@ function dadesEstructurades(e, nom) {
   return `<script type="application/ld+json">${JSON.stringify(dades).replace(/</g, '\\u003c')}</script>`;
 }
 
-/** Fitxer de calendari. Sense zona: l'hora és la del lloc, que és la del telèfon de qui hi va. */
+/** Fitxer de calendari. Sense final, perquè les fonts no el diuen. Sense zona: l'hora és la del lloc, que és la del telèfon de qui hi va. */
 function ics(e, nom) {
   const net = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/([;,])/g, '\\$1').replace(/\r?\n/g, ' ');
   const dia = (d) => d.replace(/-/g, '');
   const h = horaIso(e.hora).replace(':', '');
   const dates = h && !duraDies(e)
-    ? [`DTSTART:${dia(e.data_inici)}T${h}00`, 'DURATION:PT2H']
+    ? [`DTSTART:${dia(e.data_inici)}T${h}00`]
     : [`DTSTART;VALUE=DATE:${dia(e.data_inici)}`, `DTEND;VALUE=DATE:${dia(suma(e.data_fi || e.data_inici, 1))}`];
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CLM//Catalunya del Nord viva//CA', 'BEGIN:VEVENT', `UID:${net(e.id)}@clm.cat`,
     `DTSTAMP:${dia(e.data_inici)}T000000Z`, ...dates, `SUMMARY:${net(e.titol)}`, `LOCATION:${net([e.lloc, nom].filter(Boolean).join(', '))}`,

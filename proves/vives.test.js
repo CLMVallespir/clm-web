@@ -7,7 +7,7 @@ const path = require('path');
 const { construeix } = require('../eines/construeix');
 const { copiaProjecte } = require('./mostra/projecte');
 const { fesSetmana, llegeixEdicio } = require('../eines/setmana');
-const { posaAdreces, ics } = require('../eines/pagines-vives');
+const { posaAdreces, ics, quan } = require('../eines/pagines-vives');
 const { setmana } = require('../eines/dates');
 const { WEB } = require('../eines/adreca');
 const { fesKit, perAlCarrusel } = require('../eines/kit-setmana');
@@ -46,6 +46,17 @@ test('un acte té pàgina, cartell per a WhatsApp, calendari i cap HTML de la fo
   assert.strictEqual(dades.startDate, '2026-12-23T20:30');
   const cal = llegeix('acte/festa/acte.ics');
   assert.ok(cal.includes('DTSTART:20261223T203000') && cal.includes('LOCATION:Sala\\; gran\\, Ceret'));
+});
+
+test('D-61: el calendari no diu quan s\'acaba un acte si la font no ho diu', () => {
+  const cal = ics(acte('x', { hora: '20:30', pagina: '/acte/x/' }), 'Ceret');
+  assert.ok(cal.includes('DTSTART:20261223T203000') && !cal.includes('DURATION') && !cal.includes('DTEND'));
+});
+
+test("D-61: l'any surt quan un acte passa d'un any a l'altre", () => {
+  assert.strictEqual(quan(acte('x', { data_fi: '2027-02-14' }), 'ca'), '23 de desembre de 2026 → 14 de febrer de 2027');
+  assert.strictEqual(quan(acte('x', { data_fi: '2027-02-14' }), 'fr'), 'du 23 décembre 2026 au 14 février 2027');
+  assert.strictEqual(quan(acte('x', { data_fi: '2026-12-31' }), 'ca'), '23 de desembre → 31 de desembre');
 });
 
 test('sense hora, o de diversos dies, el calendari porta dies sencers', () => {
@@ -88,6 +99,18 @@ test("l'edició triada mana mentre és vigent; un acte que ja no hi és no trenc
   assert.strictEqual(s.intro_ca, 'Hola');
   assert.deepStrictEqual([s.del, s.fins], ['2026-12-21', '2026-12-27']);
   assert.deepStrictEqual(fesSetmana({ avui: '2026-12-28', pobles: POBLES, elements, edicio }).actes, []);
+});
+
+test('D-61: la setmana comença avui, i cap curs de vacances ni cap notícia d\'un dia passat', () => {
+  const curs = (id, periodicitat, mes) => acte(id, { capa: 'aprendre', data_inici: '2026-09-21', data_fi: '2027-06-15', periodicitat, descripcio_ca: 'De setembre a juny fora de les vacances escolars.', ...mes });
+  const noticia = (id, titol) => ({ id, capa: 'actualitat', font: 'Ràdio Arrels', titol, data_inici: '2026-12-24' });
+  const elements = [curs('dijous', 'dijous, 18-19.30 h'), noticia('passada', 'Rifla aquest dissabte'), noticia('cap', 'Festa aquest cap de setmana'), noticia('dema', 'Concert aquest dimarts'), noticia('altra', 'Una marca nova')];
+  const fes = (avui, mes = []) => fesSetmana({ avui, pobles: POBLES, elements: [...elements, ...mes], edicio: { del: '2026-12-22', fins: '2026-12-30', actes: [] } });
+  const s = fes('2026-12-28');
+  assert.deepStrictEqual([s.del, s.fins, s.curs], ['2026-12-28', '2027-01-03', null]);
+  assert.deepStrictEqual(s.noticies.map((e) => e.id).sort(), ['altra', 'dema']);
+  assert.strictEqual(fes('2027-01-04').curs.id, 'quefas:dijous');
+  assert.strictEqual(fes('2026-12-28', [curs('sempre', 'cada setmana')]).curs.id, 'quefas:sempre'); // si no se sap el dia, no s'amaga
 });
 
 test('una edició mal feta atura la construcció i ho diu', () => {

@@ -355,6 +355,7 @@ main:has(> .xarxa:last-child) + .peu { margin-top: 0; }
 .portal-nom { padding-top: 1.6rem; }
 #portal { scroll-margin-top: .5rem; }
 #fitxa { scroll-margin-top: 1rem; }
+#fitxa:focus { outline: none; } /* hi porta el teclat; no és cap botó */
 .accent { color: var(--accent); }
 .fr-petit { display: block; font-family: var(--tipo-fr); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; }
 .capes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } /* tres columnes: ahir, avui, demà */
@@ -417,7 +418,7 @@ section.bloc-fitxa + details.bloc-fitxa { margin-top: 1rem; }
 .cartell { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: .9rem; padding: .75rem 0; border-bottom: 1px solid var(--vora); }
 .cartell-imatge { position: relative; display: block; width: 76px; height: 76px; transform: rotate(-2.5deg); box-shadow: 0 2px 6px rgb(0 0 0 / .18); background: var(--placeholder-fons); overflow: hidden; }
 .cartell-imatge img, .vinyeta-imatge img, .previa-imatge img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.banderola-petita { position: absolute; left: 0; bottom: 6px; background: var(--banderola-fons); color: var(--banderola-text); font: 600 9px var(--tipo-ui); padding: 2px 8px 2px 5px; clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.banderola-petita { position: absolute; left: 0; bottom: 6px; background: var(--banderola-fons); color: var(--banderola-text); font: 600 9px var(--tipo-ui); padding: 2px 8px 2px 5px; clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); max-width: 92%; line-height: 1.15; }
 .tt, .pl, .dt, .s { display: block; }
 .tt { font-weight: 600; font-size: .95rem; line-height: 1.3; }
 .pl { font: 600 .7rem var(--tipo-ui); text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suau); margin: .2rem 0 0; }

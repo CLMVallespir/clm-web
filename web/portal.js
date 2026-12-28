@@ -7,6 +7,8 @@
 // eines/construeix.js). L'adreça diu què hi ha obert:
 //   /#66049     la fitxa d'un poble
 //   /#memoria   una sola capa (les claus de web/capes.json)
+//   /#66049.agenda.musica   un poble i les capes que s'han triat
+// Cada poble obert és un pas enrere del navegador; canviar de capa, no.
 // Regles que no es toquen:
 //   S6  tot text de les fonts entra amb textContent, MAI amb innerHTML
 //   S12 un poble deduït automàticament porta «a validar»
@@ -63,7 +65,7 @@
     var b = ev.target.closest('button[data-capa]');
     if (!b) return;
     actives[b.dataset.capa] = !actives[b.dataset.capa];
-    marcaCapes(); obre(actual);
+    marcaCapes(); pinta(); desaAdreca(false);
   });
 
   // --- mapa -------------------------------------------------------------------
@@ -89,8 +91,9 @@
     if (p && window.innerWidth < 860) fitxa.scrollIntoView({ behavior: 'smooth' });
   });
   mapa.addEventListener('keydown', function (ev) {
-    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.poble) { ev.preventDefault(); obre(ev.target.dataset.poble); }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.poble) { ev.preventDefault(); obre(ev.target.dataset.poble); alaFitxa(); }
   });
+  document.getElementById('salta-mapa').addEventListener('click', function (ev) { ev.preventDefault(); alaFitxa(); }); // sense tocar l'adreça
   mapa.addEventListener('mousemove', function (ev) {
     var p = ev.target.closest('path[data-poble]');
     if (!p || !D) { etiqueta.hidden = true; return; }
@@ -112,15 +115,30 @@
     elements.slice(0, MAX).forEach(function (x) { cos.appendChild(pinta(x)); });
     s.appendChild(cos);
     if (elements.length > MAX) {
-      var mes = el('button', 'boto-mes', "Veure'n " + (elements.length - MAX) + ' més · voir plus'); mes.type = 'button';
-      mes.addEventListener('click', function () { elements.slice(MAX).forEach(function (x) { cos.appendChild(pinta(x)); }); mes.remove(); });
+      var mes = el('button', 'boto-mes'); mes.type = 'button';
+      var desplegada = false;
+      var retol = function () {
+        mes.textContent = desplegada ? 'Plega la llista · replier' : "Veure'n " + (elements.length - MAX) + ' més · voir plus';
+        mes.setAttribute('aria-expanded', desplegada ? 'true' : 'false');
+      };
+      mes.addEventListener('click', function () {
+        desplegada = !desplegada; retol();
+        if (desplegada) {
+          elements.slice(MAX).forEach(function (x) { cos.appendChild(pinta(x)); });
+          cos.children[MAX].focus({ preventScroll: true }); // el teclat continua pel primer de nou
+        } else {
+          while (cos.children.length > MAX) cos.lastChild.remove();
+          mes.scrollIntoView({ block: 'center' });
+        }
+      });
+      retol();
       s.appendChild(mes);
     }
     return s;
   }
   function on(x) { return actual ? '' : nomPoble(x.poble); } // a la fitxa d'un poble, ja se sap
   function credit(x) { return x.credit ? el('span', 'credit', 'Foto · Photo © ' + x.credit) : ''; } // D-59
-  function avalida(x) { return R.aValidar(x) ? el('span', 'a-validar', 'a validar') : null; }
+  function avalida(x) { return R.aValidar(x) ? el('span', 'a-validar', 'poble a validar · village à valider') : null; }
   function cartell(x) { // estil «Què fas?»: cartell inclinat + banderola
     var b = el('button', 'cartell'); b.type = 'button';
     var p = el('span', 'cartell-imatge'); p.appendChild(imatge(x));
@@ -154,44 +172,91 @@
     return li;
   }
   var TARGETES = { cartell: cartell, vinyeta: vinyeta, linia: linia };
+  function alaFitxa() { fitxa.focus(); }
+  /** Obre un poble, o tot el país amb '', com un pas nou: el botó «enrere» torna al d'abans. */
   function obre(insee) {
-    actual = D && D.pobles[insee] ? insee : '';
+    if (!D) return;
+    var nou = D.pobles[insee] ? insee : '';
+    var canvia = nou !== actual;
+    actual = nou;
+    if (canvia) { respostes.replaceChildren(); cerca.value = nomPoble(actual); } // el camp diu sempre el poble que es veu
+    pinta(); desaAdreca(canvia);
+  }
+  /** L'adreça diu el poble i les capes: es pot copiar i recarregar. */
+  function desaAdreca(pas) {
+    var h = R.escriuAdreca(D.capes, actives, actual);
+    history[pas ? 'pushState' : 'replaceState']({ portal: true }, '', h ? '#' + h : location.pathname);
+  }
+  function capCapa() { return !D.capes.some(function (c) { return actives[c.k]; }); }
+  function pinta() {
     marca(actual); pintaCercles();
-    history.replaceState(null, '', actual ? '#' + actual : location.pathname); // l'adreça del poble obert es pot copiar
     fitxa.replaceChildren();
     if (!actual) return tot();
     var p = D.pobles[actual];
     var torna = el('button', 'boto-mes', '← Tota Catalunya del Nord'); torna.type = 'button';
-    torna.addEventListener('click', function () { obre(''); });
+    torna.addEventListener('click', function () { obre(''); alaFitxa(); });
     fitxa.appendChild(torna);
     fitxa.appendChild(el('p', 'comarca', p.co));
     fitxa.appendChild(el('h2', '', p.ca));
     var fr = el('p', 'fr', p.fr); fr.lang = 'fr'; fitxa.appendChild(fr);
     var s = R.seccions(D, actives, actual, avui);
-    if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble.'));
+    if (capCapa()) fitxa.appendChild(avisCapes());
+    else if (!s.length) fitxa.appendChild(el('p', 'buit', 'Res a les capes actives per a aquest poble. · Rien pour ce village.'));
     s.forEach(function (x) { fitxa.appendChild(seccio(x)); });
+  }
+  function avisCapes() { return el('p', 'buit', "Cap capa activa: tria'n una als botons d'Ahir, Avui o Demà. · Aucune couche active : choisissez-en une."); }
+  function resta(mostrats) { // el botó compta tots els actes; la llista de tot el país, no (D-21)
+    var n = compta('agenda') - mostrats;
+    if (n <= 0) return null;
+    var p = el('p', 'buit', 'I ' + n + ' més, de llarga durada, que es repeteixen o sense cartell: ');
+    var a = el('a', '', 'totes les activitats · toutes les activités'); a.href = '/activitats/';
+    p.appendChild(a);
+    return p;
   }
   function tot() { // la primera secció oberta; les altres, plegades: les darreres novetats ja són als prestatges de sota
     fitxa.appendChild(el('h2', 'fitxa-pais', 'Tota Catalunya del Nord'));
     var ajuda = el('p', 'buit', 'Tria un poble al mapa. '); var fr = el('span', '', 'Choisissez un village sur la carte.'); fr.lang = 'fr';
     ajuda.appendChild(fr); fitxa.appendChild(ajuda);
-    R.seccions(D, actives, '', avui).forEach(function (x, i) { fitxa.appendChild(seccio(x, i > 0)); });
+    if (capCapa()) fitxa.appendChild(avisCapes());
+    R.seccions(D, actives, '', avui).forEach(function (x, i) {
+      var s = seccio(x, i > 0); fitxa.appendChild(s);
+      var nota = i === 0 && actives.agenda ? resta(x.elements.length) : null;
+      if (nota) s.appendChild(nota);
+    });
   }
 
   // --- cerca ------------------------------------------------------------------
   var cerca = document.getElementById('cerca');
   var respostes = document.getElementById('cerca-respostes');
   function ves(insee) { // del camp de cerca al que s'ha trobat
-    respostes.replaceChildren(); cerca.value = nomPoble(insee); cerca.blur();
     obre(insee);
+    respostes.replaceChildren(); cerca.value = nomPoble(insee); // també si ja era el poble obert
+    fitxa.focus({ preventScroll: true });
     (window.innerWidth < 860 ? fitxa : portal).scrollIntoView({ behavior: 'smooth' });
   }
   function busca() {
-    if (!D || !cerca.value.trim()) return;
-    var trobats = R.trobaPobles(D, cerca.value);
+    if (!D) return;
+    var text = cerca.value;
+    if (!text.trim()) return respostes.replaceChildren(el('span', '', "Escriu el nom d'un poble · Écrivez le nom d'un village"));
+    var trobats = R.trobaPobles(D, text);
     if (trobats.length === 1) return ves(trobats[0]);
-    respostes.replaceChildren(el('span', '', trobats.length ? 'Quin? · Lequel ?' : 'Cap poble amb aquest nom · Aucun village de ce nom'));
-    trobats.forEach(function (insee) {
+    if (trobats.length) {
+      respostes.replaceChildren(el('span', '', trobats.length > MAX ? trobats.length + ' pobles. Quin? · ' + trobats.length + ' villages. Lequel ?' : 'Quin? · Lequel ?'));
+      proposa(trobats.slice(0, MAX));
+      if (trobats.length > MAX) {
+        var tots = el('button', '', 'Tots · Tous'); tots.type = 'button';
+        tots.addEventListener('click', function () { tots.remove(); proposa(trobats.slice(MAX)); respostes.children[MAX + 1].focus(); }); // després del text i dels primers
+        respostes.appendChild(tots);
+      }
+      return;
+    }
+    obre(''); cerca.value = text; // el poble d'abans no respon al que s'ha buscat
+    var semblants = R.poblesSemblants(D, text);
+    respostes.replaceChildren(el('span', '', 'Cap poble amb aquest nom · Aucun village de ce nom' + (semblants.length ? '. Potser · Peut-être :' : '')));
+    proposa(semblants);
+  }
+  function proposa(pobles) {
+    pobles.forEach(function (insee) {
       var b = el('button', '', nomPoble(insee)); b.type = 'button';
       b.addEventListener('click', function () { ves(insee); });
       respostes.appendChild(b);
@@ -203,28 +268,36 @@
     if (t.length === 1 && nomPoble(t[0]) === cerca.value) ves(t[0]);
   });
 
-  // --- l'adreça: un poble, o una sola capa --------------------------------------
+  // --- l'adreça: el poble i les capes (com s'escriu: portal-regles.js) -----------
   function segonsAdreca() {
     var h = location.hash.slice(1);
-    var capa = D.capes.some(function (c) { return c.k === h; });
-    if (!capa && !D.pobles[h]) return false;
-    if (capa) { actives = R.nomesCapa(D.capes, h); marcaCapes(); }
-    obre(capa ? '' : h);
-    portal.scrollIntoView();
-    return true;
+    var diu = R.llegeixAdreca(D, h);
+    actual = diu ? diu.poble : '';
+    actives = diu ? diu.actives : R.activesPerDefecte(D.capes);
+    respostes.replaceChildren(); cerca.value = nomPoble(actual);
+    marcaCapes(); pinta(); desaAdreca(false);
+    if (!diu) fitxa.prepend(el('p', 'buit', "Aquesta adreça no porta a cap poble del mapa. · Cette adresse ne mène à aucun village de la carte."));
+    return h !== '';
   }
-  window.addEventListener('hashchange', function () { if (D) segonsAdreca(); });
+  /** «#principal» i companyia porten a un lloc de la pàgina, no són del portal. */
+  function esDeLaPagina() { return location.hash.length > 1 && document.getElementById(location.hash.slice(1)) !== null; }
+  // Enrere i endavant, o un enllaç «Al mapa» d'aquesta pàgina. L'enllaç no porta estat, i cal baixar fins al mapa.
+  window.addEventListener('popstate', function (ev) {
+    if (!D || esDeLaPagina()) return;
+    segonsAdreca();
+    if (!ev.state) portal.scrollIntoView();
+  });
 
   // --- inici ------------------------------------------------------------------
   fetch('/portal/dades.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (dades) {
     D = dades;
     D.elements = window.Calendari.vigents(D.elements, D.capes, avui); // els cercles, els nombres i les fitxes surten d'aquí
-    actives = R.activesPerDefecte(D.capes);
     var noms = document.getElementById('noms-pobles');
     Object.keys(D.pobles).map(function (k) { return D.pobles[k].ca; }).sort(function (a, b) { return a.localeCompare(b, 'ca'); })
       .forEach(function (n) { var o = document.createElement('option'); o.value = n; noms.appendChild(o); });
     pintaCapes();
-    if (!segonsAdreca()) obre('');
+    if (esDeLaPagina()) { actives = R.activesPerDefecte(D.capes); marcaCapes(); pinta(); }
+    else if (segonsAdreca()) portal.scrollIntoView();
   }).catch(function () {
     fitxa.replaceChildren(el('p', 'buit', "No s'han pogut carregar les dades. Torna-ho a provar més tard."));
   });

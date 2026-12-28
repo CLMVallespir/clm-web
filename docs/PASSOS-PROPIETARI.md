@@ -90,4 +90,5 @@ al resum de l'execució, llegeix «Cal que algú ho miri».
 La llista de pobles i horaris es fa sola amb el que publica «Què fas?». Els preus,
 les dates i les inscripcions són escrits a mà: repassa `web/pagines/cursos.html` i
 `web/pagines/cours.html` (la mateixa pàgina en francès) amb la pàgina de les
-classes d'Òmnium.
+classes d'Òmnium. Afegeix també les vacances escolars del curs nou a
+`lloc/vacances.json`: sense, la pàgina de la setmana recomana cursos que no es fan.
