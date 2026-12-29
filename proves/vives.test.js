@@ -132,15 +132,32 @@ test("S11: qui organitza és una entitat, mai una persona de contacte", () => {
   assert.strictEqual(fila('Madame Durand'), undefined);
 });
 
-test("el kit porta el post, el WhatsApp, els cartells al carrusel i un missatge per entitat", () => {
+test("el kit porta el post, el WhatsApp, els cartells al carrusel i cap missatge privat", () => {
   const elements = [acte('rifla', { titol: 'Rifla', organitza: 'Aire Nou de Bao', hora: '20:30', imatge: 'imatges/a.jpg', pagina: '/acte/rifla/' }), acte('cantada', { titol: 'Cantada', poble: '66136', pagina: '/acte/cantada/' })];
   const edicio = { del: '2026-12-21', fins: '2026-12-27', intro_ca: 'Hola', intro_fr: 'Salut', actes: [{ id: 'quefas:rifla', ca: 'Perquè sí', fr: 'Parce que' }] };
   const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio });
   const kit = fesKit({ setmana: s, pobles: POBLES });
   assert.ok(kit.text.includes(`${WEB}/setmana/`) && kit.text.includes('Parce que') && kit.text.includes('mercredi 23'));
-  assert.strictEqual((kit.text.match(/^### /gm) || []).length, 1);
+  assert.ok(kit.text.includes('Ho organitza Aire Nou de Bao\n') && kit.text.includes('no etiquetis cap compte') && !kit.text.includes('Per a les entitats'));
   assert.strictEqual(perAlCarrusel('https://res.cloudinary.com/x/image/upload/w_600,h_800,c_limit/v1/a.webp'), 'https://res.cloudinary.com/x/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/v1/a.webp');
   assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes(WEB));
+});
+
+test('el post esmenta només qui organitza, un cop per compte, i el web no ho porta (D-62)', () => {
+  const elements = [acte('a', { organitza: 'Gegants', pagina: '/acte/a/' }), acte('b', { pagina: '/acte/b/' }), acte('c', { pagina: '/acte/c/' })];
+  const edicio = { del: '2026-12-21', fins: '2026-12-27', actes: [{ id: 'quefas:a', instagram: 'gegants.elna' }, { id: 'quefas:b', organitza: 'Gegants', instagram: 'gegants.elna' }, { id: 'quefas:c', instagram: 'sense_entitat' }] };
+  const { text } = fesKit({ setmana: fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio }), pobles: POBLES });
+  const [post, muse] = text.split('## Per a Muse');
+  assert.strictEqual(post.split('@gegants.elna').length - 1, 1);
+  assert.strictEqual(post.split('Ho organitza Gegants').length - 1, 2);
+  assert.ok(post.includes('Organisé par Gegants\n') && muse.includes('només aquest compte: @gegants.elna.') && !text.includes('sense_entitat'));
+  assert.ok(!web([acte('a')], edicio)('setmana/index.html').includes('gegants.elna'));
+});
+
+test('un compte d’Instagram mal escrit atura la construcció (D-62)', () => {
+  for (const instagram of ['@gegants', 'https://www.instagram.com/gegants/', 'Gegants', 'gegants.', 'a b']) {
+    assert.throws(() => web([acte('a')], { del: '2026-12-21', fins: '2026-12-27', actes: [{ id: 'quefas:a', instagram }] }), /instagram/, instagram);
+  }
 });
 
 test("la frase de l'edició és per al post, no surt a la pàgina de la setmana (D-30)", () => {
