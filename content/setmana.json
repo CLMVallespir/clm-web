@@ -1,33 +1,36 @@
 {
-  "del": "2026-12-22",
-  "fins": "2026-12-30",
-  "intro_ca": "Entre Nadal i Cap d'Any, el país juga a la rifla. Te'n proposem dues, i tres sortides més per anar-hi acompanyat.",
-  "intro_fr": "Entre Noël et le Nouvel An, le pays joue à la rifle. En voici deux, et trois autres sorties à faire à plusieurs.",
+  "del": "2026-12-31",
+  "fins": "2027-01-06",
+  "intro_ca": "L'any comença amb sardanes, un pessebre vivent, contes de muntanya i els Reis Mags: cinc sortides en quatre comarques.",
+  "intro_fr": "L'année commence avec des sardanes, une crèche vivante, des contes de montagne et les Rois mages : cinq sorties dans quatre comarques.",
   "actes": [
     {
-      "id": "quefas:2026-12-24-concert-de-cantics",
-      "ca": "Càntics de Nadal antics en català, a l'orgue, just abans de la missa.",
-      "fr": "Des cantiques de Noël anciens en catalan, à l'orgue, juste avant la messe."
+      "id": "quefas:2027-01-01-sardanes-de-cap-66049",
+      "ca": "Amb la Cobla Principal del Rosselló. Després, l'aperitiu l'ofereix la vila.",
+      "fr": "Avec la Cobla Principal del Rosselló. Ensuite, la ville offre l'apéritif."
     },
     {
-      "id": "quefas:2026-12-26-rifla-a-favor",
-      "ca": "Vi i cambajó a cada partida, i els beneficis són per a Ràdio Arrels.",
-      "fr": "Du vin et un cambajou à chaque partie, et les bénéfices vont à Ràdio Arrels."
+      "id": "quefas:2027-01-02-pessebre-vivent-66093",
+      "ca": "La tradició catalana del pessebre, representada davant teu.",
+      "fr": "La tradition catalane de la crèche, jouée devant toi.",
+      "organitza": "Grup Cantarelles de Sant Andreu"
     },
     {
-      "id": "quefas:2026-12-26-el-cami-de",
-      "ca": "El pessebre surt al carrer: passa una sola vegada, se segueix des de la sortida.",
-      "fr": "La crèche descend dans la rue : un seul passage, à suivre dès le départ."
+      "id": "quefas:2027-01-03-ballada-del-reis-66016",
+      "ca": "Sardanes amb la Cobla Mil·lenària, coca de Reis i xocolata calenta. Si fa mal temps, a la sala Bartissol.",
+      "fr": "Des sardanes avec la Cobla Mil·lenària, la galette des Rois et un chocolat chaud. En cas de mauvais temps, salle Bartissol."
     },
     {
-      "id": "quefas:2026-12-27-rifle-dantan-en",
-      "ca": "La mateixa partida, jugada alhora en cinc bars de Banyuls. No s'hi pot reservar: cal arribar d'hora.",
-      "fr": "La même partie, jouée en même temps dans cinq bars de Banyuls. Pas de réservation possible : venez tôt."
+      "id": "quefas:2027-01-04-vetlla-en-catala-66124",
+      "ca": "Contes i llegendes de muntanya, explicats en totes dues llengües. Cal inscriure-s'hi abans.",
+      "fr": "Des contes et légendes de montagne, racontés dans les deux langues. Inscription préalable.",
+      "organitza": "Oficina de Turisme de Font-romeu"
     },
     {
-      "id": "quefas:2026-12-30-visita-contada-del",
-      "ca": "Tres contes i cants en català dins el castell, amb en Jordi i en Bruno.",
-      "fr": "Trois contes et des chants en catalan dans le château, avec Jordi et Bruno."
+      "id": "quefas:2027-01-05-els-reis-mags-66004",
+      "ca": "Melcior, Gaspar i Baltasar passegen pel poble i reparteixen llaminadures. A l'arribada, xocolata calenta.",
+      "fr": "Melchior, Gaspard et Balthazar traversent le village et distribuent des bonbons. À l'arrivée, un chocolat chaud.",
+      "organitza": "Oficina de Turisme dels Angles"
     }
   ]
 }

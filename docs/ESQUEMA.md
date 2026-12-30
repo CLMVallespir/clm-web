@@ -87,6 +87,8 @@ Si no hi és o ha caducat, `eines/setmana.js` tria sol.
 | `del`, `fins` | `2026-12-24`, `2026-12-30` |
 | `intro_ca`, `intro_fr` | una frase, opcional; només surt al kit (post i WhatsApp), no al web (D-30) |
 | `actes` | de 1 a 5: `{ "id": "quefas:…", "ca": "per què val la pena", "fr": "…" }` |
+| `actes[].organitza` | opcional: l'entitat que diu el cartell, si l'acte no la porta. Només surt al kit (D-62) |
+| `actes[].instagram` | opcional: el compte de l'entitat, comprovat, sol i en minúscules (`gegants.elna`). Només surt al kit (D-62) |
 
 ## Camp de pas: `imatge_font`
 

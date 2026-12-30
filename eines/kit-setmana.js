@@ -4,8 +4,8 @@
 //   node eines/kit-setmana.js <carpeta> [--sense-web]
 //
 // Llegeix content/setmana.json i dades/elements.json i deixa a <carpeta>:
-//   kit.md      text del post (català i francès), missatge de WhatsApp i un
-//               missatge per a cada entitat que organitza un acte triat
+//   kit.md      text del post (català i francès) amb qui organitza cada acte,
+//               l'encàrrec per a Muse i el missatge de WhatsApp
 //   1.jpg …     els cartells sencers sobre blanc, 1080 × 1350 (carrusel
 //               d'Instagram), en ordre de calendari
 //
@@ -33,8 +33,14 @@ const perAlCarrusel = (url) => url.replace(/\/image\/upload\/[^/]*,[^/]*\//, '/i
 function fesKit({ setmana, pobles, senseWeb = false }) {
   const actes = setmana.actes;
   const on = (e) => (pobles[e.poble] ? pobles[e.poble].ca : e.comarca || '');
-  const linia = (a, l) => `• ${a.e.titol}, ${on(a.e)}, ${quan(a.e, l)}${a[l] ? `\n  ${a[l]}` : ''}`;
-  const adreca = (e) => (senseWeb ? AGENDA : WEB + e.pagina);
+  // Un compte s'esmenta un sol cop, al text català: repetir-lo sembla correu brossa (D-62).
+  const primers = actes.filter((a, i) => a.organitza && a.instagram && actes.findIndex((x) => x.organitza && x.instagram === a.instagram) === i);
+  const comptes = primers.map((a) => `@${a.instagram}`);
+  const qui = (a, l) => {
+    if (!a.organitza) return '';
+    return l === 'fr' ? `\n  Organisation : ${a.organitza}` : `\n  Organitza: ${a.organitza}${primers.includes(a) ? ` (@${a.instagram})` : ''}`;
+  };
+  const linia = (a, l) => `• ${a.e.titol}, ${on(a.e)}, ${quan(a.e, l)}${a[l] ? `\n  ${a[l]}` : ''}${qui(a, l)}`;
   const setmanal = senseWeb ? AGENDA : `${WEB}/setmana/`;
   // La font i la data de cada foto amb crèdit: la llicència les demana també a les xarxes (D-59).
   const fotos = actes.filter((a) => a.e.credit).map((a) => `Foto · Photo «${a.e.titol}» © ${a.e.credit}. Font · Source : ${a.e.credit_font}`);
@@ -45,12 +51,16 @@ function fesKit({ setmana, pobles, senseWeb = false }) {
     'Tu y vas avec qui ? Envoie-lui.', '', setmanal, ...(fotos.length ? ['', ...fotos] : []),
   ].join('\n');
   const whatsapp = [setmana.intro_ca, `_${setmana.intro_fr}_`, '', ...actes.map((a) => `• *${a.e.titol}*, ${on(a.e)}, ${quan(a.e, 'ca')}`), '', setmanal].join('\n');
-  const entitats = actes.filter((a) => a.e.organitza).map((a) => `### ${a.e.organitza}\n\n${[
-    `Bon dia! Aquesta setmana recomanem «${a.e.titol}» (${quan(a.e, 'ca')}, ${on(a.e)}).`,
-    `Si us va bé, reenvieu-ho a la vostra gent: ${adreca(a.e)}`,
-    'I quin és el vostre pròxim acte? Envieu-nos el cartell i el posem.'].join('\n')}`);
+  const muse = [
+    "Prepara un carrusel d'Instagram i una publicació de Facebook amb aquests cartells, en aquest ordre, i el text d'aquí dalt. No canviïs cap paraula ni cap imatge.",
+    comptes.length
+      ? `A Instagram, etiqueta a la imatge només ${comptes.length === 1 ? 'aquest compte' : 'aquests comptes'}: ${comptes.join(', ')}. No n'afegeixis cap altre.`
+      : 'A Instagram, no etiquetis cap compte.',
+    "A Facebook, treu els parèntesis amb @, que són comptes d'Instagram: és l'únic canvi. Esmenta la pàgina d'una entitat només si la trobes i n'estàs segur que és la seva; si no, deixa el nom sense enllaç.",
+    "Ensenya-m'ho tot abans de programar o publicar res.",
+  ].join('\n');
   return {
-    text: `# Kit de la setmana · ${setmana.del} → ${setmana.fins}\n\n## Post (Instagram i Facebook)\n\n${post}\n\n## Per a Muse (adjunta-hi els cartells i enganxa-hi el text d'aquí dalt)\n\nPrepara un carrusel d'Instagram i una publicació de Facebook amb aquests cartells i aquest text, sense canviar-ne cap paraula. Ensenya-m'ho abans de publicar.\n\n## WhatsApp\n\n${whatsapp}\n\n## Per a les entitats\n\n${entitats.join('\n\n') || 'Cap acte triat no diu quina entitat l’organitza.'}\n`,
+    text: `# Kit de la setmana · ${setmana.del} → ${setmana.fins}\n\n## Post (Instagram i Facebook)\n\n${post}\n\n## Per a Muse (adjunta-hi els cartells i enganxa-hi el text d'aquí dalt)\n\n${muse}\n\n## WhatsApp\n\n${whatsapp}\n`,
   };
 }
 

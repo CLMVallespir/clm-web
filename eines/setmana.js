@@ -59,6 +59,7 @@ function llegeixEdicio(arrel) {
   const dia = /^\d{4}-\d{2}-\d{2}$/;
   if (!dia.test(e.del || '') || !dia.test(e.fins || '') || e.fins < e.del) throw new Error('content/setmana.json: «del» i «fins» han de ser AAAA-MM-DD, en ordre');
   if (!Array.isArray(e.actes) || e.actes.some((a) => !a || typeof a.id !== 'string')) throw new Error('content/setmana.json: cada acte ha de portar «id»');
+  if (e.actes.some((a) => a.instagram && !/^[a-z0-9_](?:[a-z0-9._]{0,28}[a-z0-9_])?$/.test(a.instagram))) throw new Error('content/setmana.json: «instagram» és el nom del compte sol, en minúscules, sense @ ni adreça');
   return e;
 }
 
@@ -66,7 +67,8 @@ const gira = (llista, avui) => (llista.length ? llista[setmana(avui) % llista.le
 
 /**
  * @returns {{ actes, noticies, musica, lloc, curs, video, triada: boolean, del, fins, intro_ca, intro_fr }}
- *   actes: [{ e, ca, fr }] en ordre de calendari; ca i fr són el perquè, si n'hi ha
+ *   actes: [{ e, ca, fr, organitza, instagram }] en ordre de calendari; ca i fr són el perquè,
+ *   si n'hi ha; organitza i instagram, l'entitat que el post esmenta (D-62)
  */
 function fesSetmana({ elements, pobles, edicio = null, avui }) {
   const comarcaDe = (e) => (pobles[e.poble] ? pobles[e.poble].co : e.comarca || '');
@@ -83,7 +85,10 @@ function fesSetmana({ elements, pobles, edicio = null, avui }) {
   const recents = (capa) => de(capa).filter((e) => e.data_inici).sort((a, b) => (a.data_inici < b.data_inici ? 1 : -1));
   return {
     actes: omple(triats, candidats, comarcaDe).sort(perData)
-      .map((e) => ({ e, ca: (triada(e) || {}).ca || '', fr: (triada(e) || {}).fr || '' })),
+      .map((e) => {
+        const t = triada(e) || {};
+        return { e, ca: t.ca || '', fr: t.fr || '', organitza: t.organitza || e.organitza || '', instagram: t.instagram || '' };
+      }),
     noticies: recents('actualitat').filter((e) => e.data_inici >= suma(avui, -DIES) && !jaPassada(e)).slice(0, 3),
     video: recents('memoria')[0] || null,
     musica: gira(de('musica'), avui),

@@ -383,6 +383,10 @@
   guarda també les capes (`#66049.agenda.musica`, a `web/portal-regles.js`); amb el
   teclat es poden saltar els 226 pobles. *Un acte*: el fitxer de calendari ja no
   s'inventa dues hores de durada, perquè cap font no diu quan s'acaba.
+- **D-62 · 29/12.** El post de la setmana diu qui organitza cada acte i n'esmenta el compte
+  d'Instagram, perquè les entitats descobreixin l'agenda (propietari). Per no semblar correu
+  brossa: només qui organitza l'acte, només un compte comprovat, un sol cop per post. Sense
+  compte comprovat, el nom sol. El kit ja no porta missatges privats per a les entitats.
 
 ## 3. Fonts: el que se'n sap
 
