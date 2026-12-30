@@ -38,7 +38,7 @@ function fesKit({ setmana, pobles, senseWeb = false }) {
   const comptes = primers.map((a) => `@${a.instagram}`);
   const qui = (a, l) => {
     if (!a.organitza) return '';
-    return l === 'fr' ? `\n  Organisé par ${a.organitza}` : `\n  Ho organitza ${a.organitza}${primers.includes(a) ? ` (@${a.instagram})` : ''}`;
+    return l === 'fr' ? `\n  Organisation : ${a.organitza}` : `\n  Organitza: ${a.organitza}${primers.includes(a) ? ` (@${a.instagram})` : ''}`;
   };
   const linia = (a, l) => `• ${a.e.titol}, ${on(a.e)}, ${quan(a.e, l)}${a[l] ? `\n  ${a[l]}` : ''}${qui(a, l)}`;
   const setmanal = senseWeb ? AGENDA : `${WEB}/setmana/`;

@@ -138,7 +138,7 @@ test("el kit porta el post, el WhatsApp, els cartells al carrusel i cap missatge
   const s = fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio });
   const kit = fesKit({ setmana: s, pobles: POBLES });
   assert.ok(kit.text.includes(`${WEB}/setmana/`) && kit.text.includes('Parce que') && kit.text.includes('mercredi 23'));
-  assert.ok(kit.text.includes('Ho organitza Aire Nou de Bao\n') && kit.text.includes('no etiquetis cap compte') && !kit.text.includes('Per a les entitats'));
+  assert.ok(kit.text.includes('Organitza: Aire Nou de Bao\n') && kit.text.includes('no etiquetis cap compte') && !kit.text.includes('Per a les entitats'));
   assert.strictEqual(perAlCarrusel('https://res.cloudinary.com/x/image/upload/w_600,h_800,c_limit/v1/a.webp'), 'https://res.cloudinary.com/x/image/upload/w_1080,h_1350,c_pad,b_white,q_85,f_jpg/v1/a.webp');
   assert.ok(!fesKit({ setmana: s, pobles: POBLES, senseWeb: true }).text.includes(WEB));
 });
@@ -149,8 +149,8 @@ test('el post esmenta només qui organitza, un cop per compte, i el web no ho po
   const { text } = fesKit({ setmana: fesSetmana({ avui: AVUI, pobles: POBLES, elements, edicio }), pobles: POBLES });
   const [post, muse] = text.split('## Per a Muse');
   assert.strictEqual(post.split('@gegants.elna').length - 1, 1);
-  assert.strictEqual(post.split('Ho organitza Gegants').length - 1, 2);
-  assert.ok(post.includes('Organisé par Gegants\n') && muse.includes('només aquest compte: @gegants.elna.') && !text.includes('sense_entitat'));
+  assert.strictEqual(post.split('Organitza: Gegants').length - 1, 2);
+  assert.ok(post.includes('Organisation : Gegants\n') && muse.includes('només aquest compte: @gegants.elna.') && !text.includes('sense_entitat'));
   assert.ok(!web([acte('a')], edicio)('setmana/index.html').includes('gegants.elna'));
 });
 
